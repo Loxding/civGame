@@ -1,5 +1,5 @@
 function clearMap() {
-    line spacing: num = 250;
+    line spacing: num = 200;
     line XCoord1: num = Corner1.getCoordinate(coord="X");
     line XCoord2: num = Corner2.getCoordinate(coord="X");
     line Path1: loc = Corner2.setCoordinate(XCoord1, coord="X");

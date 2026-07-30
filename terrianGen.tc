@@ -1,10 +1,10 @@
-function terrianGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,10000)"): num {
+function terrianGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)"): num {
     global roofCount: num = (game.plotSize * game.plotSize);
     global waitBy: num = roofCount * 0.001;
     line blockCount: num = 0;
     line waitedTimes: num = 0;
     line curIteration: num = 0;
-    global realWait = waitBy * 0.85;
+    line realWait = waitBy * 0.9;
     line blockLocation: loc;
     line voidCheck: num;
 
@@ -35,14 +35,16 @@ function terrianGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,10000)")
         // Checks to insure that the roof is not being generated too fast, and that the roof is not being generated too slow
         if ((line curIteration > (realWait * (line waitedTimes += 1))) || game.cpuUsage >= 85 && voidCheck == 0) {
             wait(1);
-            voidCheck -= 1;
+            if (voidCheck > 0) {voidCheck -= 1;}
             if (line curIteration > (realWait * (line waitedTimes += 1))) {waitedTimes += 1;}
             if (game.cpuUsage >= 85 && game.cpuUsage <= 100 && voidCheck == 0) {
-                realWait = realWait * 0.9; 
-                voidCheck = 19;
+                realWait = realWait * 0.98; 
+                voidCheck = 20;
+                print(realWait);
             } else if (game.cpuUsage >= 100 && voidCheck == 0) {
-                realWait = realWait * 0.8; 
-                voidCheck = 19;
+                realWait = realWait * 0.95; 
+                voidCheck = 20;
+                print(realWait);
             }
         }
         

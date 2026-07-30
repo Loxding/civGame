@@ -4,13 +4,13 @@ gameevent startup {
 
     call clearMap();
     saved performance: list[num];
-    repeat (line index to 10) {
+    repeat (line index to 5) {
         performance.append(terrianGen(Corner1.setCoordinate(0, coord="Y"), Corner2.setCoordinate(0, coord="Y"))); 
         wait(1, unit="Seconds"); 
         call clearMap(); 
         wait(3, unit="Seconds");
     }
-    print(s"Generated Wait: ", num.divide(performance.len(), performance));
+    print(s"Generated Wait: ", num.divide(performance.len(), num.add(performance)));
 }
 
 playerevent join {
