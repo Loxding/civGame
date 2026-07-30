@@ -10,7 +10,7 @@ gameevent startup {
         call clearMap(); 
         wait(3, unit="Seconds");
     }
-    print(s"Generated Wait: ", num.divide(performance.len(), num.add(performance)));
+    print(s"<green>Generated Wait:", num.divide(performance.len(), num.add(performance)), performance.len(), num.add(performance));
 }
 
 playerevent join {
