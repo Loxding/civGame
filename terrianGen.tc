@@ -1,0 +1,93 @@
+function terrianGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,10000)"): num {
+    global roofCount: num = (game.plotSize * game.plotSize);
+    global waitBy: num = roofCount * 0.001;
+    line blockCount: num = 0;
+    line waitedTimes: num = 0;
+    line curIteration: num = 0;
+    global realWait = waitBy * 0.85;
+    line blockLocation: loc;
+    line voidCheck: num;
+
+    // Gradient Values:
+    line Frequency: num = 0.15;        // 1
+    // Modifies the scale that the noise generates at. Default = 1
+    line Marbling: num = 0.35;          // 0.5
+    // Every 0.5 adds an additional ring to the noise output. Default = 0.5
+    line Octaves: num = 1;             // 1 (1-16)
+    // Adds an additional layer of gradient noise to the output. 1-16, Default = 1
+    line Lacunarity: num = 1.5;        // 1.5
+    // Every time a new octave is added, the frequency is multiplied by this value. Default = 1.5
+    line Gain: num = 0.5;              // 0.5
+    // Every time a new octave is added, the weight of it is multiplied by this value. Default = 0.5
+    line Warping: num = 0;             // 0
+    // Distorts the noise output. Default = 0
+    line Resonance: num = 1;           // 1
+    // Modifies the frequency of warping. Default = 1
+    line Domains: num = 1;             // 1
+    // Adds an additional layer of warping to the output. Default = 1
+    line Domain_Lacunarity: num = 1.5; // 1.5
+    // Every time a new domain is added, the resonance is multiplied by this value. Default = 1.5
+    line Domain_Gain: num = 0.5;       // 0.5
+    // Every time a new domain is added, the weight of it is multiplied by this value. Default = 0.5
+
+    for (line currentGridLocation of grid(Corner1, Corner2)) {
+
+        // Checks to insure that the roof is not being generated too fast, and that the roof is not being generated too slow
+        if ((line curIteration > (realWait * (line waitedTimes += 1))) || game.cpuUsage >= 85 && voidCheck == 0) {
+            wait(1);
+            voidCheck -= 1;
+            if (line curIteration > (realWait * (line waitedTimes += 1))) {waitedTimes += 1;}
+            if (game.cpuUsage >= 85 && game.cpuUsage <= 100 && voidCheck == 0) {
+                realWait = realWait * 0.9; 
+                voidCheck = 19;
+            } else if (game.cpuUsage >= 100 && voidCheck == 0) {
+                realWait = realWait * 0.8; 
+                voidCheck = 19;
+            }
+        }
+        
+        // Creates a progress bar for the roof generation, and sends it to all players
+        curIteration += 1;
+        allPlayers.setBossBar(s"<green>Terrian Generating", curIteration, roofCount, style="10 segments", color="Green");
+
+        // Gets the temperature of the current block based on the gradient noise
+        line FrequencyModifier: num = 1;
+        line MarblingModifier: num = 1;
+        line OctavesModifier: num = 1;
+        if (!currentGridLocation.isNear(loc.getCenter(Corner2, Corner1), 400)) {
+            FrequencyModifier = 3.5;
+            MarblingModifier = 3.5;
+            OctavesModifier = 2;
+        } else if (!currentGridLocation.isNear(loc.getCenter(Corner2, Corner1), 200)) {
+            FrequencyModifier = 2;
+            MarblingModifier = 2;
+        }
+        line temperature = num.getGradientNoise(
+            currentGridLocation, 
+            Frequency * FrequencyModifier, 
+            Marbling * MarblingModifier, 
+            Octaves * OctavesModifier, 
+            Lacunarity, 
+            Gain, 
+            Warping, 
+            Resonance, 
+            Domains, 
+            Domain_Lacunarity, 
+            Domain_Gain, 
+            seed, 
+            dimensions="2D"
+        );
+        line temperatureRounded = num.round(temperature, 0.025, mode="Floor");
+
+        // Sets the block to the appropriate block based on the temperature
+        blockLocation = currentGridLocation.shiftOnAxis(temperatureRounded * 20, coord="Y");
+
+        game.setBlock(item("smooth_stone"), blockLocation);
+        if !(game.blockEquals(currentGridLocation, item("smooth_stone"))) {
+            game.setRegion(item("waxed_cut_copper"), blockLocation.shiftOnAxis(-1, coord="Y"), blockLocation.setCoordinate(0, coord="Y"));
+        }
+    }
+    allPlayers.removeBossBar();
+    declare global currentSeed = seed;
+    return realWait;
+}

@@ -1,0 +1,27 @@
+function clearMap() {
+    line spacing: num = 250;
+    line XCoord1: num = Corner1.getCoordinate(coord="X");
+    line XCoord2: num = Corner2.getCoordinate(coord="X");
+    line Path1: loc = Corner2.setCoordinate(XCoord1, coord="X");
+    line path2: loc;
+    line set1: loc;
+    line set2: loc;
+    line amountFinished: num = 0;
+    line progressBarMax: num = 1000 / spacing;
+
+    for (line p1 of path(Corner1, Path1, spacing)) {
+        path2 = p1.setCoordinate(XCoord2, coord="X");
+
+        for (line p2 of path(p1, path2, spacing)) {
+            set1 = p1.shiftAllAxes(spacing, 0, spacing).setCoordinate(0, coord="Y");
+            set2 = p2.setCoordinate(50, coord="Y");
+            game.writeTransaction(item("air"), set1, set2);
+        }
+        amountFinished += 1;
+        game.applyTransaction();
+        allPlayers.setBossBar(s"<aqua>Clearing Map", amountFinished, progressBarMax, color="Blue");
+        if !(amountFinished >= progressBarMax) {wait(1, unit="Seconds");}
+    }
+
+    allPlayers.removeBossBar(1);
+}

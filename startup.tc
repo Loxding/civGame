@@ -1,0 +1,18 @@
+gameevent startup {
+    Corner1 = loc(0.5, 49.5, 0.5);
+    Corner2 = loc(1000.5, 49.5, 1000.5);
+
+    call clearMap();
+    saved performance: list[num];
+    repeat (line index to 10) {
+        performance.append(terrianGen(Corner1.setCoordinate(0, coord="Y"), Corner2.setCoordinate(0, coord="Y"))); 
+        wait(1, unit="Seconds"); 
+        call clearMap(); 
+        wait(3, unit="Seconds");
+    }
+    print(s"Generated Wait: ", num.divide(performance.len(), performance));
+}
+
+playerevent join {
+    player.setToSpectatorMode();
+}

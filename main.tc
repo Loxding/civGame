@@ -1,0 +1,2 @@
+declare global Corner1: loc;
+declare global Corner2: loc;
