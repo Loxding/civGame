@@ -1,12 +1,17 @@
-function terrianGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)"): num {
+function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", waittime: num = -1) {
     global roofCount: num = (game.plotSize * game.plotSize);
     global waitBy: num = roofCount * 0.001;
     line blockCount: num = 0;
     line waitedTimes: num = 0;
     line curIteration: num = 0;
-    line realWait = waitBy * 0.9;
+    line realWait: list[num];
+    realWait.set(1, (waitBy * 0.9));
+    realWait.set(2, (waitBy * 0.7));
+    realWait.set(3, (waitBy * 0.5));
     line blockLocation: loc;
     line voidCheck: num;
+    line mapCenter: loc = loc.getCenter(Corner2, Corner1);
+    line useWait: num;
 
     // Gradient Values:
     line Frequency: num = 0.15;        // 1
@@ -32,54 +37,59 @@ function terrianGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)"):
 
     for (line currentGridLocation of grid(Corner1, Corner2)) {
 
+        line FrequencyModifier: num = 1;
+        line MarblingModifier: num = 1;
+        line OctavesModifier: num = 1;
+
+        if (!currentGridLocation.isNear(mapCenter, 400)) {
+            FrequencyModifier = 3.5;
+            MarblingModifier = 3.5;
+            OctavesModifier = 2;
+            useWait = 3;
+        } else if (!currentGridLocation.isNear(mapCenter, 200)) {
+            FrequencyModifier = 2;
+            MarblingModifier = 2;
+            useWait = 2;
+        } else {
+            useWait = 1;
+        }
+
         // Checks to insure that the roof is not being generated too fast, and that the roof is not being generated too slow
-        if ((line curIteration > (realWait * (line waitedTimes += 1))) || game.cpuUsage >= 85 && voidCheck == 0) {
+        if (((line curIteration > (realWait[useWait] * (line waitedTimes += 1))) || game.cpuUsage >= 85 && voidCheck == 0) && waittime == -1) {
             wait(1);
             if (voidCheck > 0) {voidCheck -= 1;}
-            if (line curIteration > (realWait * (line waitedTimes += 1))) {waitedTimes += 1;}
+            if (line curIteration > (realWait[useWait] * (line waitedTimes += 1))) {waitedTimes += 1;}
             if (game.cpuUsage >= 85 && game.cpuUsage <= 100 && voidCheck == 0) {
-                realWait = realWait * 0.98; 
+                realWait.set(useWait, realWait[useWait] * 0.98);
                 voidCheck = 20;
-                print(realWait);
             } else if (game.cpuUsage >= 100 && voidCheck == 0) {
-                realWait = realWait * 0.95; 
+                realWait.set(useWait, realWait[useWait] * 0.95);
                 voidCheck = 20;
-                print(realWait);
             }
         }
-        
+
         // Creates a progress bar for the roof generation, and sends it to all players
         curIteration += 1;
         allPlayers.setBossBar(s"<green>Terrian Generating", curIteration, roofCount, style="10 segments", color="Green");
 
         // Gets the temperature of the current block based on the gradient noise
-        line FrequencyModifier: num = 1;
-        line MarblingModifier: num = 1;
-        line OctavesModifier: num = 1;
-        if (!currentGridLocation.isNear(loc.getCenter(Corner2, Corner1), 400)) {
-            FrequencyModifier = 3.5;
-            MarblingModifier = 3.5;
-            OctavesModifier = 2;
-        } else if (!currentGridLocation.isNear(loc.getCenter(Corner2, Corner1), 200)) {
-            FrequencyModifier = 2;
-            MarblingModifier = 2;
-        }
         line temperature = num.getGradientNoise(
-            currentGridLocation, 
-            Frequency * FrequencyModifier, 
-            Marbling * MarblingModifier, 
-            Octaves * OctavesModifier, 
-            Lacunarity, 
-            Gain, 
-            Warping, 
-            Resonance, 
-            Domains, 
-            Domain_Lacunarity, 
-            Domain_Gain, 
-            seed, 
+            currentGridLocation,
+            Frequency * FrequencyModifier,
+            Marbling * MarblingModifier,
+            Octaves * OctavesModifier,
+            Lacunarity,
+            Gain,
+            Warping,
+            Resonance,
+            Domains,
+            Domain_Lacunarity,
+            Domain_Gain,
+            seed,
             dimensions="2D"
         );
-        line temperatureRounded = num.round(temperature, 0.025, mode="Floor");
+        //line temperatureRounded = num.round(temperature, 0.025, mode="Floor");
+        line temperatureRounded = temperature;
 
         // Sets the block to the appropriate block based on the temperature
         blockLocation = currentGridLocation.shiftOnAxis(temperatureRounded * 20, coord="Y");
@@ -90,6 +100,9 @@ function terrianGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)"):
         }
     }
     allPlayers.removeBossBar();
-    declare global currentSeed = seed;
-    return realWait;
+    global currentSeed = seed;
+}
+
+process terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", waittime: num = -1) {
+    call terrainGen(Corner1, Corner2, seed, waittime);
 }

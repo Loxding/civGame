@@ -3,14 +3,7 @@ gameevent startup {
     Corner2 = loc(1000.5, 49.5, 1000.5);
 
     call clearMap();
-    saved performance: list[num];
-    repeat (line index to 5) {
-        performance.append(terrianGen(Corner1.setCoordinate(0, coord="Y"), Corner2.setCoordinate(0, coord="Y"))); 
-        wait(1, unit="Seconds"); 
-        call clearMap(); 
-        wait(3, unit="Seconds");
-    }
-    print(s"<green>Generated Wait:", num.divide(performance.len(), num.add(performance)), performance.len(), num.add(performance));
+    call terrainGen(Corner1.setCoordinate(0, coord="Y"), Corner2.setCoordinate(0, coord="Y"));
 }
 
 playerevent join {

@@ -1,0 +1,33 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Format Terracotta File",
+            "type": "shell",
+            "command": "node",
+            "args": ["${workspaceFolder}/tools/format-tc.js", "${file}"],
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Format All Terracotta Files",
+            "type": "shell",
+            "command": "node",
+            "args": [
+                "${workspaceFolder}/tools/format-tc.js",
+                "${workspaceFolder}/main.tc",
+                "${workspaceFolder}/startup.tc",
+                "${workspaceFolder}/clearMap.tc",
+                "${workspaceFolder}/terrianGen.tc"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

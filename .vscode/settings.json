@@ -1,0 +1,6 @@
+{
+    "[terracotta]": {
+        "editor.defaultFormatter": "local.civgame-tc-formatter",
+        "editor.formatOnSave": true
+    }
+}

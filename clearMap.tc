@@ -20,7 +20,7 @@ function clearMap() {
         amountFinished += 1;
         game.applyTransaction();
         allPlayers.setBossBar(s"<aqua>Clearing Map", amountFinished, progressBarMax, color="Blue");
-        if !(amountFinished >= progressBarMax) {wait(1, unit="Seconds");}
+        if !(amountFinished >= progressBarMax) {wait(2, unit="Seconds");}
     }
 
     allPlayers.removeBossBar(1);
