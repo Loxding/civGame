@@ -10,6 +10,7 @@ function clearMap() {
     line progressBarMax: num = 1000 / spacing;
 
     for (line p1 of path(Corner1, Path1, spacing)) {
+        doClearWait();
         path2 = p1.setCoordinate(XCoord2, coord="X");
 
         for (line p2 of path(p1, path2, spacing)) {
@@ -23,5 +24,13 @@ function clearMap() {
         if !(amountFinished >= progressBarMax) {wait(2, unit="Seconds");}
     }
 
+    doClearWait();
+
     allPlayers.removeBossBar(1);
+}
+
+function doClearWait() {
+    while (game.activeBlockTransactions > 0) {
+        wait(1);
+    }
 }

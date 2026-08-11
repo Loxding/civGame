@@ -2,8 +2,11 @@ gameevent startup {
     Corner1 = loc(0.5, 49.5, 0.5);
     Corner2 = loc(1000.5, 49.5, 1000.5);
 
-    call clearMap();
-    call terrainGen(Corner1.setCoordinate(0, coord="Y"), Corner2.setCoordinate(0, coord="Y"));
+    if (!var.exists(saved testFloor)) {
+        call clearMap();
+        call "terrainGen-beta"(Corner1.setCoordinate(0, coord="Y"), Corner2.setCoordinate(0, coord="Y"));
+        saved testFloor: num = 1;
+    }
 }
 
 playerevent join {

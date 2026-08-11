@@ -5,9 +5,9 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
     line waitedTimes: num = 0;
     line curIteration: num = 0;
     line realWait: list[num];
-    realWait.set(1, (waitBy * 0.9));
-    realWait.set(2, (waitBy * 0.7));
-    realWait.set(3, (waitBy * 0.5));
+    realWait.set(1, n"%math(%var(waitBy) * 0.9)");
+    realWait.set(2, n"%math(%var(waitBy) * 0.7)");
+    realWait.set(3, n"%math(%var(waitBy) * 0.5)");
     line blockLocation: loc;
     line voidCheck: num;
     line mapCenter: loc = loc.getCenter(Corner2, Corner1);

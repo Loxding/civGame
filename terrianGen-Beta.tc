@@ -1,0 +1,17 @@
+function "terrainGen-beta"(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)") {
+    line size: num = (game.plotSize * game.plotSize);
+    line dividedWait: num = size * 0.001;
+    line finalWait: num = dividedWait * (game.serverTPS / 5);
+    line count: num;
+
+    for(line g of grid(Corner1, Corner2)) {
+        game.setBlock(item("smooth_stone"), g);
+        count++;
+        if (count >= finalWait) {
+            count = 0;
+            wait(1);
+            finalWait = dividedWait * (game.serverTPS / 5);
+            allPlayers.sendActionBar(s"<aqua>" + game.serverTPS + s"<dark_aqua>/20", s" <red>" + game.cpuUsage + s"<dark_red>%", s" <green>" + finalWait);
+        }
+    }
+}
