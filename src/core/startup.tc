@@ -1,0 +1,39 @@
+declare global Corner1: loc;
+declare global Corner2: loc;
+declare global currentSeed: num;
+
+gameevent startup {
+  call commandList();
+  call textColors();
+  Corner1 = loc(0.5, 49.5, 0.5);
+  Corner2 = loc(1000.5, 49.5, 1000.5);
+
+  if (!var.exists(saved testFloor)) {
+    call clearMap();
+    call "terrainGen-beta"(Corner1.setCoordinate(0, coord="Y"), Corner2.setCoordinate(0, coord="Y"));
+    saved testFloor: num = 1;
+  }
+  global terrainGenerated = 1;
+}
+
+playerevent join {
+  joinLeaveMessage();
+  player.setToSpectatorMode();
+
+  while (!var.exists(global terrainGenerated)) {wait(5);}
+
+  call spawnPlayer();
+  selected.setToSurvivalMode();
+}
+
+function joinLeaveMessage(isJoin?: num) {
+  if (!var.exists(isJoin)) {
+    player.sendMessage(s"<green>+ <gray>%default</gray></green>");
+  } else {
+    player.sendMessage(s"<red>- <gray>%default</gray></red>");
+  }
+}
+
+playerevent command {
+  commandRunner(event.command, player.uuid, event.commandArguments, getPermissions());
+}

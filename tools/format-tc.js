@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const INDENT = '    '; // 4 spaces, matches this project's existing style
+const INDENT = '  '; // 2 spaces, matches this project's existing style
 
 function formatSource(source) {
     const hasCRLF = /\r\n/.test(source);

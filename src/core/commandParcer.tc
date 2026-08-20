@@ -1,0 +1,95 @@
+declare global commands: dict[dict[any]];
+declare global noticeColors: list[str];
+declare global textColors: list[str];
+
+function textColors() {
+  noticeColors = [
+    "#FF6972", // Red
+    "#FFC969", // Orange
+    "#FFF069", // Yellow
+    "#69FF69", // Green
+    "#69FFD2", // Mint
+    "#69B4FF", // Blue
+    "#69F0FF", // Cyan
+    "#69E1FF", // Light Blue
+    "#B469FF", // Purple
+    "#FF69B4", // Pink
+  ];
+
+  textColors = [
+    "#EAE4E9",
+    "#fff1e6",
+    "#fde2e4",
+    "#fad2e1",
+    "#e2ece9",
+    "#bee1e6",
+    "#f0efeb",
+    "#dfe7fd",
+    "#CDDAFD"
+  ];
+}
+
+function getPermissions(): num {
+  // Declare Permission Level
+  line permLvl: num = 0; //                                                  0 = Normal Player / No Permissions
+
+  if (player.hasPlotPermission(permission="Developer or builder")) {
+    permLvl++; //                                                            1 = Special Player (+1)
+    if (player.hasPlotPermission(permission="Builder")) {permLvl++;} //      2 = Builder        (+1)
+    if (player.hasPlotPermission(permission="Developer")) {permLvl += 2;} // 3 = Developer      (+2)
+  }//                                                                        4 = All Permissions
+  return permLvl;
+}
+
+function commandList() {
+  commands = {
+    "help": {"permLvl": 0, "description": "Displays help information.", "atlases": ["info", "?"], "icon": item("book"), "pos": 4},
+    "commands": {"permLvl": 0, "description": "Displays all usable commands.", "atlases": ["command", "cmd", "cmds", "chelp"], "args": {"commandName": "string"}, "icon": item("knowledge_book"), "pos": 5},
+    "settings": {"permLvl": 0, "description": "Shows the settings menu", "atlases": ["shelp", "setting", "!"], "args": {"settingName": "string, ?value"}, "icon": item("iron_ingot"), "pos": 6},
+    "testLevel": {"permLvl": 3, "description": "Spawns the test Level", "icon": item("slime_spawn_egg")},
+  };
+
+  line tempCommands = commands;
+  for (line key, line value of tempCommands) { // Make an atlas for each command
+    line atlases: list = list.create(value["atlases"]).flatten(); // ensures that the atlases are a single list
+
+    for (line atlas of atlases) { // adds an atlas for each command
+      commands.set(str.setToString(atlas), {"permLvl": value["permLvl"], "pointer": "true", "pointsTo": key});
+    }
+  }
+}
+
+function commandRunner(command: str, playerUUID: str, commandArguments: list[str], permLvl?: num) {
+
+  if (validateCommand(command, permLvl) == 1) {
+
+    if (commands[command]["pointer"] == "true") { // Parses the pointer if it exists
+      line command = str.setToString(commands[command]["pointsTo"]);
+    }
+    // Executes the command
+    call "%var(command)"(commandArguments);
+    endthread;
+  } else {
+
+    // sends an error message if the command doesn't exist or the player doesn't have sufficient permissions
+    notice(s"You either do not have sufficient permissions to execute this command, or the command does not exist.", 1);
+    notice(s"<click:run_command:@commands><i>Show Commands</i></click>", 3);
+    player.playSound(snd("Wooden Button Click Off", 0.5));
+    endthread;
+  }
+
+}
+
+function validateCommand(command: str, permLvl: num): num { // 0 = Does not Exist or does not have permission, 1 = Has permission
+  if (!commands.hasKey(command)) {return 0;} // Ensures the command exists
+  line commandPermLvl: str = str.setToString(commands[command]["permLvl"]);
+  if (n"%var(commandPermLvl)" > permLvl) {return 0;} // Ensures the player has the permissions required to execute the command
+  return 1; // Command exists and player has sufficient permissions
+}
+
+function notice(message: txt, color: num) {
+  player.sendMessage(
+    txt.parseExpression("<%index(noticeColors,%var(color))>")
+    + s"<b>! </b><#a0ffff>%var(message)</#a0ffff>"
+  );
+}

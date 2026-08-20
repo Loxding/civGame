@@ -2,5 +2,13 @@
     "[terracotta]": {
         "editor.defaultFormatter": "local.civgame-tc-formatter",
         "editor.formatOnSave": true
+    },
+    "color-picker-universal.customRegexes": {
+        "rgb": [
+            {
+                "regex": "var\\.setToRGBColor\\(\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*\\)",
+                "languages": ["terracotta"]
+            }
+        ]
     }
 }

@@ -1,0 +1,37 @@
+function commands(args: list[str]) {
+  line a: item = litem("menuItems", "blank_slot");
+  player.showInventoryMenu(
+    a, a, a, a, a, a, a, a, a
+  );
+  player.removeInventoryMenuRow();
+  player.setInventoryMenuName(s"Commands <gray>(Click to execute)</gray>");
+
+  line count = 0;
+  line rows = 1;
+
+  for (line k, line v of global commands) {
+
+    if (v.hasKey("pointer") || getPermissions() < v["permLvl"] as num) {continue;} // If the command is just an atlas, it will not be displayed in the menu.
+
+    if (v.hasKey("atlases")) {
+      line atlases = "%entry(v,atlases)".remove("[").remove("]").remove(",");
+    } else {line atlases = "None";}
+
+    line icon = v["icon"] as item
+    .setName(txt.parseExpression("<#525252>@<gradient:#C45050:#FF5C5C>" + k.setCase(case="Proper Case") + "<reset>"))
+    .addLore(s"<#86C6A9>%entry(v,description)<reset>")
+    .addLore(s"<#684646>Atlases: <#8B8173>%var(atlases)<reset>")
+    .setTag("command", k);
+
+    if (!v.hasKey("pos")) { // If the command does not have a position, it will be added to the end of the menu.
+      count++;
+      if (count > 9 * rows) { // If the command exceeds the number of slots in the menu, a new row will be added.
+        player.addInventoryMenuRow();
+        rows++;
+      }
+      player.setInventoryMenuItem((count + 9), icon);
+    } else { //  If the command has a position, it will be added to that position in the menu.
+      player.setInventoryMenuItem(v["pos"] as num, icon);
+    }
+  }
+}

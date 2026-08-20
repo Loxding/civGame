@@ -1,0 +1,19 @@
+function spawnPlayer(
+    Corner1: loc = Corner1,
+    Corner2: loc = Corner2,
+    Player: str = default.uuid
+) {
+    if (Corner1 == global Corner1 && Corner2 == global Corner2) {
+        Corner1.y = 0;
+        Corner2.y = 0;
+    }
+
+    select playersByName(Player);
+    line spawnPoint: loc = loc.random(Corner1, Corner2);
+
+    while (!game.blockEquals(spawnPoint, item("air"))) {
+        spawnPoint.y++;
+    }
+
+    selected.teleport(spawnPoint);
+}
