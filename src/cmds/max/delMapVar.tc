@@ -1,0 +1,3 @@
+function delmapvar(args: list[str]) {
+  var.purgeMatching("saved testFloor");
+}

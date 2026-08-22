@@ -1,0 +1,15 @@
+function creative() {
+  player.setToCreativeMode();
+}
+
+function adventure() {
+  player.setToAdventureMode();
+}
+
+function survival() {
+  player.setToSurvivalMode();
+}
+
+function spectator() {
+  player.setToSpectatorMode();
+}

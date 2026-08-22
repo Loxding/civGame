@@ -1,0 +1,5 @@
+function regenmap(args: list[str]) {
+  call clearMap();
+  call "terrainGen-beta"(Corner1.setCoordinate(0, coord="Y"), Corner2.setCoordinate(0, coord="Y"));
+  saved testFloor: num = 1;
+}
