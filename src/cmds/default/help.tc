@@ -5,5 +5,5 @@ function help(args: list[str]) {
     a, a, a, a, a, a, a, a, a,
     a, a, a, a, a, a, a, a, a,
   );
-  player.setInventoryMenuName(s"<gradient:light_purple:white:light_purple>ʜᴇʟᴘ ᴍᴇɴᴜ", align="Centered");
+  player.setInventoryMenuName(s"ʜᴇʟᴘ ᴍᴇɴᴜ", align="Centered");
 }

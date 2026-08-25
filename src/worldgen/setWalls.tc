@@ -1,0 +1,11 @@
+function genWalls() {
+
+  line count: num = 0;
+
+  for (line g of grid(MAP_CORNER_1, MAP_CORNER_2)) {
+    count++;
+    if (count >= 2000) {wait(1); count = 0;}
+    if (loc.isNear(g, MAP_CENTER, 499, shape="Square")) {continue;}
+    game.setRegion(item("stone_bricks"), g.setCoordinate(0, coord="Y"), g);
+  }
+}

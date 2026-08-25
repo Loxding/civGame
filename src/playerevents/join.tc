@@ -1,0 +1,28 @@
+playerevent join {
+  joinLeaveMessage();
+  player.setToSpectatorMode();
+
+  while (!var.exists(global terrainGenerated)) {wait(5);}
+
+  call spawnPlayer();
+  call playerSettings();
+  selected.setToSurvivalMode();
+}
+
+playerevent leave {
+  joinLeaveMessage(1);
+}
+
+function joinLeaveMessage(isJoin?: num) {
+  if (!var.exists(isJoin)) {
+    player.sendMessage(s"<green>+ <gray>%default</gray></green>");
+  } else {
+    player.sendMessage(s"<red>- <gray>%default</gray></red>");
+  }
+}
+
+function playerSettings() {
+  player.enableBlockModification();
+  player.setCurrentHealth(16);
+  player.setMaxHealth(16);
+}

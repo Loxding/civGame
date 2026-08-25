@@ -50,7 +50,7 @@ function commandList() {
     "adventure": {"permLvl": 1, "description": "Gives the player adventure mode", "atlases": ["gma", "a"], "icon": item("map")},
     "survival": {"permLvl": 1, "description": "Gives the player survival mode", "atlases": ["gms", "s"], "icon": item("iron_sword")},
     "spectator": {"permLvl": 1, "description": "Gives the player spectator mode", "atlases": ["gmsp", "sp"], "icon": item("ender_eye")},
-    "gamemode": {"permLvl": 1, "description": "Opens the gamemode switcher", "atlases": ["gm", "gamemode", "switcher", "switch", "gamemodes"], "icon": item("ender_eye")},
+    "gamemode": {"permLvl": 1, "description": "Opens the gamemode switcher", "atlases": ["gm", "switcher", "switch", "gamemodes"], "icon": item("command_block_minecart")},
     "testlevel": {"permLvl": 3, "description": "Spawns the test Level", "icon": item("slime_spawn_egg")},
     "regenmap": {"permLvl": 4, "description": "Regenerates the Map", "icon": item("smooth_stone")},
     "delmapvar": {"permLvl": 4, "description": "Deletes the map already generated var", "icon": item("barrier")},

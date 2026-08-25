@@ -1,0 +1,3 @@
+playerevent command {
+  commandRunner(event.command, player.uuid, event.commandArguments, getPermissions());
+}
