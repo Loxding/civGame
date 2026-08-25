@@ -1,0 +1,20 @@
+/**
+ * Changes the font of a given message.
+ * @param msg The message to change the font of.
+ * @param font The new font to apply.
+ * @param oldfont The old font to replace (default is 1).
+ * @returns The message with the new font applied.
+ */
+
+function fontChanger(msg: str, font: num = 3, oldfont: num = 1): str {
+
+  line fromStr = fonts[oldfont].remove(" ").split("");
+  line intoStr = fonts[font].remove(" ").split("");
+
+  line stringChangers: dict = dict.create(fromStr, intoStr);
+
+  for (line k, line v of stringChangers) {
+    msg = msg.replace(k, v as str);
+  }
+  return msg;
+}

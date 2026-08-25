@@ -1,15 +1,50 @@
 function creative() {
+  if (player.gameMode == "creative") {
+    notice(s"You are already in creative mode.", 3);
+    return;
+  }
   player.setToCreativeMode();
+  notice(s"Gamemode set to creative.", 5);
 }
 
 function adventure() {
+  if (player.gameMode == "adventure") {
+    notice(s"You are already in adventure mode.", 3);
+    return;
+  }
   player.setToAdventureMode();
+  notice(s"Gamemode set to adventure.", 5);
 }
 
 function survival() {
+  if (player.gameMode == "survival") {
+    notice(s"You are already in survival mode.", 3);
+    return;
+  }
   player.setToSurvivalMode();
+  notice(s"Gamemode set to survival.", 5);
 }
 
 function spectator() {
+  if (player.gameMode == "spectator") {
+    notice(s"You are already in spectator mode.", 3);
+    return;
+  }
   player.setToSpectatorMode();
+  notice(s"Gamemode set to spectator.", 5);
+}
+
+function gamemode() {
+  line a = litem("menuItems", "blank_slot");
+
+  line creative = commands["creative"]["icon"] as item.setTag("command", "creative").setName(s"<gradient:blue:aqua>Creative");
+  line survival = commands["survival"]["icon"] as item.setTag("command", "survival").setName(s"<gradient:dark_green:green>Survival");
+  line adventure = commands["adventure"]["icon"] as item.setTag("command", "adventure").setName(s"<gradient:gold:yellow>Adventure");
+  line spectator = commands["spectator"]["icon"] as item.setTag("command", "spectator").setName(s"<gradient:dark_gray:gray>Spectator");
+
+  player.showInventoryMenu(
+    a, creative, a, survival, a, adventure, a, spectator, a
+  );
+  player.setInventoryMenuName(s"<gradient:green:dark_green>ɢᴀᴍᴇᴍᴏᴅᴇ ᴍᴇɴᴜ", align="Centered");
+  player.removeInventoryMenuRow(2);
 }

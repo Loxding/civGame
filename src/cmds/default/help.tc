@@ -1,0 +1,9 @@
+function help(args: list[str]) {
+  line a = litem("menuItems", "blank_slot");
+  player.showInventoryMenu(
+    a, a, a, a, a, a, a, a, a,
+    a, a, a, a, a, a, a, a, a,
+    a, a, a, a, a, a, a, a, a,
+  );
+  player.setInventoryMenuName(s"<gradient:light_purple:white:light_purple>ʜᴇʟᴘ ᴍᴇɴᴜ", align="Centered");
+}

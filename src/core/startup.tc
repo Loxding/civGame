@@ -3,6 +3,7 @@ declare global Corner2: loc;
 declare global currentSeed: num;
 
 gameevent startup {
+  call varsOnLoad();
   call commandList();
   call textColors();
   Corner1 = loc(0.5, 49.5, 0.5);
