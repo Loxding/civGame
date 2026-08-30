@@ -1,0 +1,17 @@
+playerevent placeBlock {
+  if (event.blockLocation.y < 1) {event.cancel(); endthread;}
+  if !(event.blockLocation.isNear(MAP_CENTER, safeDistance, shape="Circle")) {
+    start breakPlacedBlock(event.blockLocation);
+  }
+}
+
+process breakPlacedBlock(blockLoc: loc, waitbetween: num = 5) {
+  repeat (line index to 10) {
+    if (game.blockEquals(blockLoc, item("air"))) {break;}
+    allPlayers.displayBlockFracture(blockLoc, index);
+    wait(waitbetween, unit="Ticks");
+  }
+  if (!game.blockEquals(blockLoc, item("air"))) {
+    game.spawnFallingBlock(blockLoc, reformOn="False");
+  }
+}

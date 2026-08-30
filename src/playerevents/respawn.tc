@@ -1,0 +1,8 @@
+playerevent respawn {
+  player.setToSpectatorMode();
+
+  while (!var.exists(global terrainGenerated)) {wait(5);}
+
+  call spawnPlayer();
+  player.setToSurvivalMode();
+}

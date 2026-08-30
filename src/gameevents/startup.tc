@@ -1,20 +1,11 @@
-declare global MAP_CORNER_1: loc;
-declare global MAP_CORNER_2: loc;
-declare global MAP_CENTER: loc;
-declare global currentSeed: num;
-
 gameevent startup {
   call varsOnLoad();
   call commandList();
   call textColors();
-  MAP_CORNER_1 = loc(0.5, 49.5, 0.5);
-  MAP_CORNER_2 = loc(1000.5, 49.5, 1000.5);
-  MAP_CENTER = loc.getCenter(MAP_CORNER_1, MAP_CORNER_2);
+  game.enableBlockDrops();
 
   if (!var.exists(saved testFloor)) {
-    call clearMap();
-    call "terrainGen-beta"(MAP_CORNER_1.setCoordinate(0, coord="Y"), MAP_CORNER_2.setCoordinate(0, coord="Y"));
-    call genWalls();
+    call "terrainGen-beta"(MAP_CORNER_1.setCoordinate(0, coord="Y"), MAP_CORNER_2.setCoordinate(0, coord="Y"), n"%random(0,1000)", 1);
     saved testFloor: num = 1;
   }
   global terrainGenerated = 1;

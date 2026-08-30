@@ -7,7 +7,7 @@ function clearMap() {
   line set1: loc;
   line set2: loc;
   line amountFinished: num = 0;
-  line progressBarMax: num = 1000 / spacing;
+  line progressBarMax: num = (game.plotSize - 1) / spacing;
 
   for (line p1 of path(MAP_CORNER_1, Path1, spacing)) {
     doClearWait();
@@ -20,7 +20,7 @@ function clearMap() {
     }
     amountFinished += 1;
     game.applyTransaction();
-    allPlayers.setBossBar(s"<aqua>Clearing Map", amountFinished, progressBarMax, color="Blue");
+    allPlayers.setBossBar(s"<aqua>Clearing Map</aqua>", amountFinished, progressBarMax, color="White");
     if !(amountFinished >= progressBarMax) {wait(2, unit="Seconds");}
   }
 

@@ -9,7 +9,10 @@ function spawnPlayer(
   }
 
   select playersByName(Player);
-  line spawnPoint: loc = loc.random(Corner1, Corner2);
+  line spawnPoint: loc;
+  do {
+    spawnPoint = loc.random(Corner1, Corner2);
+  } while (!spawnPoint.isNear(MAP_CENTER, safeDistance, shape="Circle"))
 
   while (!game.blockEquals(spawnPoint, item("air"))) {
     spawnPoint.y++;

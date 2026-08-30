@@ -1,0 +1,34 @@
+function genWalls() {
+
+  line count: num = 0;
+
+  for (line g of grid(MAP_CORNER_1, MAP_CORNER_2)) {
+    count++;
+    if (count >= 6000) {wait(1); count = 0;}
+    if (loc.isNear(g, MAP_CENTER, 499, shape="Square")) {continue;}
+    game.writeTransaction(item("stone_bricks"), g.setCoordinate(0, coord="Y"), g);
+    allPlayers.setBossBar(s"<gold>Generating Walls</gold>", g.z, 1000, 1, color="Yellow");
+  }
+
+  game.applyTransaction();
+  while (game.activeBlockTransactions > 0) {
+    allPlayers.setBossBar(s"<gold>Placing</gold>", 1, 1, 1, color="Yellow");
+    endIfPlaingDone(10);
+    allPlayers.setBossBar(s"<gold>Placing.</gold>", 1, 1, 1, color="Yellow");
+    endIfPlaingDone(10);
+    allPlayers.setBossBar(s"<gold>Placing..</gold>", 1, 1, 1, color="Yellow");
+    endIfPlaingDone(10);
+    allPlayers.setBossBar(s"<gold>Placing...</gold>", 1, 1, 1, color="Yellow");
+    endIfPlaingDone(10);
+  }
+
+  allPlayers.removeBossBar(1);
+}
+
+function endIfPlaingDone(waitTime: num = 1, timeUnit: str = "Ticks"): num {
+  if (game.activeBlockTransactions == 0) {
+    break;
+  } else {
+    wait(waitTime, unit=timeUnit);
+  }
+}

@@ -1,7 +1,11 @@
-declare global fonts: list[str];
-
 function varsOnLoad() {
-  fonts = [
+  declare global currentSeed: num = n"%random(0,1000)";
+  declare global maxPlayerCount: num = 1;
+  declare global safeDistance: num = 45;
+  declare global MAP_CORNER_1: loc = loc(0.5, 49.5, 0.5);
+  declare global MAP_CORNER_2: loc = loc(1000.5, 49.5, 1000.5);
+  declare global MAP_CENTER: loc = loc.getCenter(MAP_CORNER_1, MAP_CORNER_2);
+  declare global fonts: list[str] = [
     "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 1234567890 ()[]{}.",
     "ɐqɔpǝɟɓɥᴉſʞꞁɯuodbɹsʇnʌʍxʎz ⱯᗺƆᗡƎℲ⅁HIſꞰꞀWNOԀῸᴚS⟘∩ɅMᚷ⅄Z ƖՇƐ߈ϛ9ㄥ860 ()[]{}˙",
     "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ 1234567890 ()[]{}.",
@@ -28,4 +32,13 @@ function varsOnLoad() {
     "αϬᏨȡℯƒℊℎᎥℑҡℓᗰℵℴᕵᕴℜᏕᖶ∪Ꮙѡ᙭௶Ꮓ ᗩᗷᑢᗫᘿᖴᏩᕼᓰℐᏦᒪℳℕℴᕵℚᖇᏕτᑘᐺᘺ᙭ᖻℤ 1234567890 ()[]{}.",
     "卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 ⺅⼰⼹ㄐㄎꡥ㇇⽇꡴⼝ 𛰧𛰨［］｛｝᩿"
   ];
+}
+
+process onJoin() {
+  wait(1);
+  if (maxPlayerCount < game.playerCount) {
+    global safeDistance: num = 45 * game.playerCount;
+    maxPlayerCount = game.playerCount;
+    call "terrainGen-beta"(MAP_CORNER_1.setCoordinate(0, coord="Y"), MAP_CORNER_2.setCoordinate(0, coord="Y"), currentSeed);
+  }
 }

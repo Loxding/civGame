@@ -1,5 +1,6 @@
 playerevent join {
-  joinLeaveMessage();
+  start onJoin();
+  call joinLeaveMessage();
   player.setToSpectatorMode();
 
   while (!var.exists(global terrainGenerated)) {wait(5);}
