@@ -1,0 +1,22 @@
+function getBounds(Corner1: loc, Corner2: loc, DISTANCE: num, dividedWait: num): loc, loc {
+
+  line Center: loc = loc.getCenter(Corner1, Corner2);
+  line count: num = 0;
+  line finalWait: num = dividedWait * (game.serverTPS / 8);
+  line blocksInRow: num;
+
+  line firstCorner: loc;
+  line lastCorner: loc;
+
+  for (line g of grid(Corner1, Corner2)) {
+    allPlayers.setBossBar(s"<green>Getting Bounds</green>", g.z, 1000, 1, color="Green");
+    finalWait = dividedWait * (game.serverTPS / 8);
+    count++;
+    if (count >= 8000) {wait(1); count = 0;}
+    if (g.isNear(Center, DISTANCE + 1, shape="Square")) {
+      if !(var.exists(firstCorner)) {firstCorner = g;}
+      lastCorner = g;
+    }
+  }
+  return firstCorner, lastCorner;
+}

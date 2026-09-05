@@ -11,7 +11,8 @@ function "terrainGen-beta"(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1
     call clearMap();
     call genFloor();
   }
-  call genMap(Corner1, Corner2, currentPlayerCount, dividedWait, firstGen);
+  line Corner1Bounded: loc, line Corner2Bounded: loc = getBounds(Corner1, Corner2, DISTANCE, dividedWait);
+  call genMap(Corner1Bounded, Corner2Bounded, currentPlayerCount, dividedWait, firstGen);
   call genFoliage();
 
   if (var.exists(firstGen)) {
@@ -27,9 +28,6 @@ function genMap(Corner1: loc, Corner2: loc, currentPlayerCount: num, dividedWait
   line count: num = 0;
   line finalWait: num = dividedWait * (game.serverTPS / 8);
   line blocksInRow: num;
-
-  // Check Bounds by going down the middle of the map
-  //for (line i of grid()) {allPlayers.setBossBar(s"<green>Getting Bounds</green>", 1, 1, 1, color="Green");}
 
   for (line g of grid(Corner1, Corner2)) {
     allPlayers.setBossBar(s"<green>Generating Terrain</green>", g.z, 1000, 1, color="Green");
