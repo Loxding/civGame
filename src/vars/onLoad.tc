@@ -1,7 +1,8 @@
 function varsOnLoad() {
+  declare global MAP_INCREASE: num = 25;
   declare global currentSeed: num = n"%random(0,1000)";
   declare global maxPlayerCount: num = 1;
-  declare global safeDistance: num = 45;
+  declare global safeDistance: num = MAP_INCREASE;
   declare global MAP_CORNER_1: loc = loc(0.5, 49.5, 0.5);
   declare global MAP_CORNER_2: loc = loc(1000.5, 49.5, 1000.5);
   declare global MAP_CENTER: loc = loc.getCenter(MAP_CORNER_1, MAP_CORNER_2);
@@ -34,11 +35,11 @@ function varsOnLoad() {
   ];
 }
 
-process onJoin() {
+process onJoin(override?) {
   wait(1);
-  if (maxPlayerCount < game.playerCount) {
-    global safeDistance: num = 45 * game.playerCount;
-    maxPlayerCount = game.playerCount;
+  if (maxPlayerCount < game.playerCount || var.exists(line "override")) {
+    if !(var.exists(line "override")) {maxPlayerCount = game.playerCount;}
+    global safeDistance: num = MAP_INCREASE * maxPlayerCount;
     call "terrainGen-beta"(MAP_CORNER_1.setCoordinate(0, coord="Y"), MAP_CORNER_2.setCoordinate(0, coord="Y"), currentSeed);
   }
 }

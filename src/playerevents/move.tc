@@ -1,0 +1,8 @@
+playerevent move {
+  if (!player.isNearLocation(MAP_CENTER, safeDistance)) {
+    if (player.isSwimming()) {
+      player.launchUp(-0.5);
+    }
+    call outOfMap();
+  }
+}

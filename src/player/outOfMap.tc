@@ -1,0 +1,19 @@
+function outOfMap() {
+  if (!default.isNearLocation(MAP_CENTER, safeDistance) && default.y < 0) {
+    default.setInstantRespawn(instantRespawn="Enable");
+    default.damage(99);
+    default.setInstantRespawn(instantRespawn="Disable");
+  }
+}
+
+function diedDueToStupid() {
+  if (!player.isNearLocation(MAP_CENTER, safeDistance) && player.y < 0) {
+    for (line i of player.inventoryMenuItems) {
+      game.spawnItem(i, player.location);
+      entity.setTag("deathItem", player.uuid);
+    }
+    select entitiesByCondition(entity.hasTag("deathItem", player.uuid));
+    selected.teleport(player.location);
+    selected.setVelocity(vec(0, 15, 0));
+  }
+}

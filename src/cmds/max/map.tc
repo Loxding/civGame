@@ -7,3 +7,8 @@ function regenmap(args: list[str]) {
 function teleporttoland() {
   call spawnPlayer();
 }
+
+function increasemapsize(args: list[str]) {
+  maxPlayerCount += n"%index(args, 2)";
+  start onJoin(1);
+}
