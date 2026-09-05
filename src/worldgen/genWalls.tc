@@ -12,13 +12,13 @@ function genWalls() {
 
   game.applyTransaction();
   while (game.activeBlockTransactions > 0) {
-    allPlayers.setBossBar(s"<gold>Placing</gold>", 1, 1, 1, color="Yellow");
+    allPlayers.setBossBar(s"<gold>Placing Walls</gold>", 1, 1, 1, color="Yellow");
     endIfPlaingDone(10);
-    allPlayers.setBossBar(s"<gold>Placing.</gold>", 1, 1, 1, color="Yellow");
+    allPlayers.setBossBar(s"<gold>Placing Walls.</gold>", 1, 1, 1, color="Yellow");
     endIfPlaingDone(10);
-    allPlayers.setBossBar(s"<gold>Placing..</gold>", 1, 1, 1, color="Yellow");
+    allPlayers.setBossBar(s"<gold>Placing Walls..</gold>", 1, 1, 1, color="Yellow");
     endIfPlaingDone(10);
-    allPlayers.setBossBar(s"<gold>Placing...</gold>", 1, 1, 1, color="Yellow");
+    allPlayers.setBossBar(s"<gold>Placing Walls...</gold>", 1, 1, 1, color="Yellow");
     endIfPlaingDone(10);
   }
 

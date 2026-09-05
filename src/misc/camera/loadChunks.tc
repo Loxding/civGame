@@ -1,0 +1,29 @@
+function loadchunkswplayer() {
+  line spacing: num = 15;
+  line XCoord1: num = MAP_CORNER_1.getCoordinate(coord="X");
+  line XCoord2: num = MAP_CORNER_2.getCoordinate(coord="X");
+  line Path1: loc = MAP_CORNER_2.setCoordinate(XCoord1, coord="X");
+  line path2: loc;
+  line progressBarMax: num = (game.plotSize - 1);
+
+  player.setBossBar(s"<rainbow>------- Loading Chunks -------</rainbow>", 0, progressBarMax, 1, color="Pink");
+  player.setToSpectatorMode();
+
+  for (line p1 of path(MAP_CORNER_1, Path1, spacing)) {
+    path2 = p1.setCoordinate(XCoord2, coord="X");
+
+    for (line p2 of path(p1, path2, spacing)) {
+      player.teleport(p2);
+      player.setBossBar(s"<rainbow>------- Row Progress -------</rainbow>", p2.x, progressBarMax, 2, color="Blue");
+      wait(2);
+    }
+    player.setBossBar(s"<rainbow>------- Loading Chunks -------</rainbow>", p1.z, progressBarMax, 1, color="Pink");
+    wait(5);
+
+  }
+
+  doClearWait();
+
+  allPlayers.removeBossBar(2);
+  allPlayers.removeBossBar(1);
+}

@@ -28,6 +28,9 @@ function genMap(Corner1: loc, Corner2: loc, currentPlayerCount: num, dividedWait
   line finalWait: num = dividedWait * (game.serverTPS / 8);
   line blocksInRow: num;
 
+  // Check Bounds by going down the middle of the map
+  //for (line i of grid()) {allPlayers.setBossBar(s"<green>Getting Bounds</green>", 1, 1, 1, color="Green");}
+
   for (line g of grid(Corner1, Corner2)) {
     allPlayers.setBossBar(s"<green>Generating Terrain</green>", g.z, 1000, 1, color="Green");
     finalWait = dividedWait * (game.serverTPS / 8);
@@ -49,7 +52,7 @@ function generateColumn(Location: loc) {
   // Gradient Values:
   line Frequency: num = 0.25;       // 1
   // Modifies the scale that the noise generates at.
-  line Marbling: num = 0.5;         // 0.5
+  line Marbling: num = 0.3;         // 0.5
   // Every 0.5 adds an additional ring to the noise output. Default = 0.5
   line Octaves: num = 1;            // 1 (1-16)
   // Adds an additional layer of gradient noise to the output.
@@ -84,7 +87,7 @@ function generateColumn(Location: loc) {
     dimensions="2D"
   );
 
-  line finalLoc: loc = Location.shiftOnAxis(20 + (temperature * 20), coord="Y");
+  line finalLoc: loc = Location.shiftOnAxis(15 + (temperature * 20), coord="Y");
   game.setRegion(item("dirt"), finalLoc.shiftOnAxis(-1, coord="Y"), finalLoc.shiftOnAxis(-2, coord="Y"));
   game.setRegion(item("stone"), finalLoc.shiftOnAxis(-3, coord="Y"), loc(Location.x, 1, Location.z));
   game.setBlock(item("grass_block"), finalLoc);

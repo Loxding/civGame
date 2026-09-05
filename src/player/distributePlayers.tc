@@ -12,7 +12,7 @@ function spawnPlayer(
   line spawnPoint: loc;
   do {
     spawnPoint = loc.random(Corner1, Corner2);
-  } while (!spawnPoint.isNear(MAP_CENTER, safeDistance, shape="Circle"))
+  } while (!spawnPoint.isNear(MAP_CENTER, safeDistance - 1, shape="Circle"))
 
   while (!game.blockEquals(spawnPoint, item("air"))) {
     spawnPoint.y++;

@@ -55,6 +55,7 @@ function commandList() {
     "regenmap": {"permLvl": 4, "description": "Regenerates the Map", "icon": item("smooth_stone")},
     "clearmap": {"permLvl": 4, "description": s"<red>Clears the Map</red>", "icon": item("water_bucket")},
     "delmapvar": {"permLvl": 4, "description": "Deletes the map already generated var", "icon": item("barrier")},
+    "loadchunkswplayer": {"permLvl": 4, "description": "Load all player chunks", "icon": item("coast_armor_trim_smithing_template")}
   };
 
   line tempCommands = commands;
