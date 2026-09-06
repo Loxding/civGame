@@ -1,0 +1,7 @@
+playerevent closeInventory {
+  if (global "%uuid-emergencyQuitScreen" == 1) {
+    global "%uuid-emergencyQuitScreen" = 0;
+    player.setToSurvivalMode();
+    call spawnPlayer();
+  }
+}

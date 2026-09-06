@@ -1,8 +1,37 @@
 playerevent respawn {
+  if (!var.exists(global terrainGenerated)) {
+    while (!var.exists(global terrainGenerated)) {
+      player.setToSpectatorMode();
+      wait(5);
+    }
+    player.setToSurvivalMode();
+  }
+
+  start diedRecently();
+  call spawnPlayer();
+}
+
+process diedRecently {
+  global "%uuid-died-recently"++;
+  if (global "%uuid-died-recently" >= 4) {
+    call showQuitScreen();
+  }
+  wait(20, unit="Seconds");
+  global "%uuid-died-recently"--;
+}
+
+function showQuitScreen() {
+  line a = litem("menuItems", "blank_slot");
+  line b = item("barrier").setTag("command", "kick").setName(s"Leave");
+
   player.setToSpectatorMode();
 
-  while (!var.exists(global terrainGenerated)) {wait(5);}
+  global "%uuid-emergencyQuitScreen" = 1;
 
-  call spawnPlayer();
-  player.setToSurvivalMode();
+  call notice(s"You have died five or more times in the last 20 seconds", 1);
+  call notice(s"Click the barrier to leave.", 3);
+  call notice(s"Close the menu to rejoin.", 3);
+  player.showInventoryMenu(a, a, a, a, b, a, a, a, a);
+  player.setInventoryMenuName(s"Emergency Quit Screen");
+  player.removeInventoryMenuRow(2);
 }

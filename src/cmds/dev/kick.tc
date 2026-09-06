@@ -1,0 +1,4 @@
+function kick(args: list[str]) {
+  if (args.len() > 1) {select playersByName(args[2]);}
+  player.kick();
+}

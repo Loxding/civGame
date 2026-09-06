@@ -36,6 +36,8 @@ function varsOnLoad() {
 }
 
 process onJoin(override?) {
+  declare global "%uuid-died-recently": num = 0;
+  declare global "%uuid-emergencyQuitScreen": num = 0;
   wait(1);
   if (maxPlayerCount < game.playerCount || var.exists(line "override")) {
     if !(var.exists(line "override")) {maxPlayerCount = game.playerCount;}

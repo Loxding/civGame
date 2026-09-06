@@ -56,7 +56,8 @@ function commandList() {
     "clearmap": {"permLvl": 4, "description": s"<red>Clears the Map</red>", "icon": item("water_bucket")},
     "delmapvar": {"permLvl": 4, "description": "Deletes the map already generated var", "icon": item("barrier")},
     "loadchunkswplayer": {"permLvl": 4, "description": "Load all player chunks", "icon": item("coast_armor_trim_smithing_template")},
-    "increasemapsize": {"permLvl": 3, "description": "Make the map bigger", "args": {"amount": "num"}, "icon": item("ward_armor_trim_smithing_template")}
+    "increasemapsize": {"permLvl": 3, "description": "Make the map bigger", "args": {"amount": "num"}, "icon": item("ward_armor_trim_smithing_template")},
+    "kick": {"permLvl": 3, "description": "Kicks a player from the server", "args": {"name": "string"}, "icon": item("iron_boots")}
   };
 
   line tempCommands = commands;
