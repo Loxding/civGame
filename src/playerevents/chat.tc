@@ -1,3 +1,7 @@
 playerevent chat {
+  event.cancel();
 
+  if (allPlayers.isNearLocation(player.location, 50, shape="Sphere")) {
+    allPlayers.sendMessage(txt.parseExpression("%var(%uuid_ICON_BEFORE) <gradient:%var(%uuid_COLOR_1):%var(%uuid_COLOR_2)>%default</gradient>: ") + event.message);
+  }
 }

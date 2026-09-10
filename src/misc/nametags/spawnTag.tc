@@ -1,4 +1,8 @@
 process joinNameTags {
+  player.setNameAffix(txt.parseExpression(global "%uuid_ICON_BEFORE"), type="Prefix");
+  player.setNameAffix(txt.parseExpression(global "%uuid_ICON_AFTER"), type="Suffix");
+  player.setChatTag(txt.parseExpression(global "%uuid_ICON_BEFORE"));
+
   wait(1, unit="Seconds");
   while (!game.chunkIsLoaded(player.location)) {
     wait(1, unit="Seconds");
@@ -50,4 +54,10 @@ function refreshNameTag(text: str): str {
   .replace("{gradient}", "<gradient:" + gr1 + ":" + gr2 + ">")
   .replace("{icon_before}", global "%uuid_ICON_BEFORE")
   .replace("{icon_after}", global "%uuid_ICON_AFTER");
+
+  if !(global "%uuid_ICON_AFTER" == "") {
+    player.setChatTag(txt.parseExpression(global "%uuid_ICON_AFTER"));
+  } else {
+    player.setChatTag(txt.parseExpression(global "%uuid_ICON_BEFORE"));
+  }
 }
