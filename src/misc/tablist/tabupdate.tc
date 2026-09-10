@@ -1,2 +1,37 @@
 function tabUpdate() {
+
+  global tab_header_middle = "";
+
+  if (game.playerCount > 8) {
+    global tab_header_middle = "\n" + tabPlayers(3);
+  } else if (game.playerCount > 3) {
+    global tab_header_middle = "\n" + tabPlayers(2);
+  } else {
+    global tab_header_middle = "\n" + tabPlayers(1);
+  }
+
+  global tab_footer_middle = "";
+
+  allPlayers.setTabListInfo(txt.parseExpression(TAB_HEADER_TOP) + txt.parseExpression(tab_header_middle) + txt.parseExpression(TAB_HEADER_BOTTOM), field="Header");
+  allPlayers.setTabListInfo(txt.parseExpression(TAB_FOOTER_TOP) + txt.parseExpression(tab_footer_middle) + txt.parseExpression(TAB_FOOTER_BOTTOM), field="Footer");
+}
+
+function tabPlayers(playersPerRow: num): str {
+
+  line count: num;
+  line returnStr: str = "";
+
+  for (line p of game.plotPlayerNames) {
+    line formattedName: str = "%var(%uuid_ICON_BEFORE)<gradient:%var(%uuid_COLOR_1):%var(%uuid_COLOR_2)>%var(p)</gradient>%var(%uuid_ICON_AFTER)";
+    line returnStr += formattedName;
+
+    count++;
+    if (count >= playersPerRow) {
+      count = 0;
+      returnStr += "\n";
+    } else {
+      returnStr += "<space>".repeat(20 - txt.parseExpression(formattedName).len());
+    }
+  }
+  return returnStr;
 }

@@ -1,2 +1,6 @@
 function createTabList() {
+  declare global TAB_HEADER_TOP: str = "§6§lCivGame §7- §e§lAlpha";
+  declare global TAB_HEADER_BOTTOM: str = "";
+  declare global TAB_FOOTER_TOP: str = "§7§oCivGame is in early development. Report bugs on Discord!";
+  declare global TAB_FOOTER_BOTTOM: str = "";
 }

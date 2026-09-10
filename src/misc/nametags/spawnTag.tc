@@ -7,7 +7,7 @@ process joinNameTags {
 
   nameTagSpawn(1);
 
-  start styleNameTag("{icon}{gradient}%default</gradient>", 1);
+  start styleNameTag("{icon_before}{gradient}%default</gradient>{icon_after}", 1);
 }
 
 function nameTagSpawn(tagNum?: num = 0) {
@@ -48,5 +48,6 @@ function refreshNameTag(text: str): str {
 
   return text
   .replace("{gradient}", "<gradient:" + gr1 + ":" + gr2 + ">")
-  .replace("{icon}", global "%uuid_ICON");
+  .replace("{icon_before}", global "%uuid_ICON_BEFORE")
+  .replace("{icon_after}", global "%uuid_ICON_AFTER");
 }

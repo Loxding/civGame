@@ -12,10 +12,6 @@ playerevent join {
   start joinNameTags();
 }
 
-playerevent leave {
-  joinLeaveMessage(1);
-}
-
 function joinLeaveMessage(isJoin?: num) {
   if (!var.exists(isJoin)) {
     player.sendMessage(s"<green>+ <gray>%default</gray></green>");
