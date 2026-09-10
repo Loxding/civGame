@@ -1,0 +1,30 @@
+function getRank() {
+  declare global "%uuid_COLOR_1": str = "white";
+  declare global "%uuid_COLOR_2": str = "white";
+  declare global "%uuid_ICON": str = "";
+
+  if (checkVIP() == 1) {
+    global "%uuid_COLOR_1" = "gold";
+    global "%uuid_ICON" = "<gold>⭐</gold> ";
+  }
+
+  if (player.hasPlotPermission(permission="Whitelisted")) {
+    global "%uuid_COLOR_1" = "aqua";
+    global "%uuid_ICON" = "<aqua>♩</aqua> ";
+  }
+
+  if (player.hasPlotPermission(permission="Builder")) {
+    global "%uuid_COLOR_1" = "green";
+    global "%uuid_ICON" = "<green>♪</green> ";
+  }
+
+  if (player.hasPlotPermission(permission="Developer")) {
+    global "%uuid_COLOR_1" = "red";
+    global "%uuid_ICON" = "<red>♬</red> ";
+  }
+
+  if (player.hasPlotPermission(permission="Owner")) {
+    global "%uuid_COLOR_1" = "light_purple";
+    global "%uuid_ICON" = "<light_purple>♫</light_purple> ";
+  }
+}

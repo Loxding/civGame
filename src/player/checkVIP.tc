@@ -1,0 +1,6 @@
+function checkVIP(): num {
+  line HasVIP: num = 0;
+  line temp = "hasVIP";
+  call "%var(temp)"(HasVIP);
+  return HasVIP;
+}

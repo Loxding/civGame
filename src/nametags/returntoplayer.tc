@@ -1,0 +1,5 @@
+function returnNameTags() {
+  select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
+  selectedEntity.ride(player.uuid);
+  allPlayers.setEntityHidden(game.selectionTargetUUIDs, hidden="Disable");
+}

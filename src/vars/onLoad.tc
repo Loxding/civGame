@@ -1,4 +1,7 @@
 function varsOnLoad() {
+  declare global VIP_CODE: str;
+  line temp1: str = "vip_code";
+  call "%var(temp1)"(VIP_CODE);
   declare global MAP_INCREASE: num = 25;
   declare global currentSeed: num = n"%random(0,1000)";
   declare global maxPlayerCount: num = 1;
@@ -33,11 +36,16 @@ function varsOnLoad() {
     "αϬᏨȡℯƒℊℎᎥℑҡℓᗰℵℴᕵᕴℜᏕᖶ∪Ꮙѡ᙭௶Ꮓ ᗩᗷᑢᗫᘿᖴᏩᕼᓰℐᏦᒪℳℕℴᕵℚᖇᏕτᑘᐺᘺ᙭ᖻℤ 1234567890 ()[]{}.",
     "卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 ⺅⼰⼹ㄐㄎꡥ㇇⽇꡴⼝ 𛰧𛰨［］｛｝᩿"
   ];
+
+  call createTabList();
 }
 
 process onJoin(override?) {
   declare global "%uuid-died-recently": num = 0;
   declare global "%uuid-emergencyQuitScreen": num = 0;
+  declare global "%uuid-mini": str = fontChanger("%default");
+  call getRank();
+
   wait(1);
   if (maxPlayerCount < game.playerCount || var.exists(line "override")) {
     if !(var.exists(line "override")) {maxPlayerCount = game.playerCount;}

@@ -1,5 +1,6 @@
 playerevent join {
   start onJoin();
+  call tabUpdate();
   call joinLeaveMessage();
   player.setToSpectatorMode();
 
@@ -8,6 +9,7 @@ playerevent join {
   call spawnPlayer();
   call playerSettings();
   selected.setToSurvivalMode();
+  start joinNameTags();
 }
 
 playerevent leave {

@@ -1,0 +1,4 @@
+playerevent leave {
+  call tabUpdate();
+  joinLeaveMessage(1);
+}

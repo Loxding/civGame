@@ -1,2 +1,4 @@
 playerevent death {
+  select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
+  allPlayers.setEntityHidden(game.selectionTargetUUIDs, hidden="Enable");
 }

@@ -1,0 +1,8 @@
+function ViewVIPPerks() {
+  player.showInventoryMenu();
+  player.removeInventoryMenuRow(2);
+}
+
+function vip() {
+  ViewVIPPerks();
+}

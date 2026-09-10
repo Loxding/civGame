@@ -9,6 +9,7 @@ playerevent respawn {
 
   start diedRecently();
   call spawnPlayer();
+  call returnNameTags();
 }
 
 process diedRecently {

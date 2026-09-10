@@ -46,6 +46,7 @@ function commandList() {
     "help": {"permLvl": 0, "description": "Displays help information.", "atlases": ["info", "?"], "icon": item("book"), "pos": 4},
     "commands": {"permLvl": 0, "description": "Displays all usable commands.", "atlases": ["command", "cmd", "cmds", "chelp"], "args": {"commandName": "string"}, "icon": item("knowledge_book"), "pos": 5},
     "settings": {"permLvl": 0, "description": "Shows the settings menu", "atlases": ["shelp", "setting", "!"], "args": {"settingName": "string, ?value"}, "icon": item("iron_ingot"), "pos": 6},
+    "vip": {"permLvl": 0, "description": s"<gradient:yellow:gold>Shows the VIP perks menu</gradient>", "icon": item("gold_ingot")},
     "creative": {"permLvl": 1, "description": "Gives the player creative mode", "atlases": ["gmc", "c"], "icon": item("grass_block")},
     "adventure": {"permLvl": 1, "description": "Gives the player adventure mode", "atlases": ["gma", "a"], "icon": item("map")},
     "survival": {"permLvl": 1, "description": "Gives the player survival mode", "atlases": ["gms", "s"], "icon": item("iron_sword")},
