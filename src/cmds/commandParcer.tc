@@ -32,6 +32,8 @@ function textColors() {
 function getPermissions(): num {
   // Declare Permission Level
   line permLvl: num = 0; //                                                  0 = Normal Player / No Permissions
+  if (player.hasPlotPermission(permission="Whitelisted"))
+  {permLvl += 0.1;} //                                                       0.1 = Beta Tester (+0.1)
 
   if (player.hasPlotPermission(permission="Developer or builder")) {
     permLvl++; //                                                            1 = Special Player (+1)
@@ -47,18 +49,33 @@ function commandList() {
     "commands": {"permLvl": 0, "description": "Displays all usable commands.", "atlases": ["command", "cmd", "cmds", "chelp"], "args": {"commandName": "string"}, "icon": item("knowledge_book"), "pos": 5},
     "settings": {"permLvl": 0, "description": "Shows the settings menu", "atlases": ["shelp", "setting", "!"], "args": {"settingName": "string, ?value"}, "icon": item("iron_ingot"), "pos": 6},
     "vip": {"permLvl": 0, "description": s"<gradient:yellow:gold>Shows the VIP perks menu</gradient>", "icon": item("gold_ingot")},
-    "creative": {"permLvl": 1, "description": "Gives the player creative mode", "atlases": ["gmc", "c"], "icon": item("grass_block")},
-    "adventure": {"permLvl": 1, "description": "Gives the player adventure mode", "atlases": ["gma", "a"], "icon": item("map")},
-    "survival": {"permLvl": 1, "description": "Gives the player survival mode", "atlases": ["gms", "s"], "icon": item("iron_sword")},
-    "spectator": {"permLvl": 1, "description": "Gives the player spectator mode", "atlases": ["gmsp", "sp"], "icon": item("ender_eye")},
-    "gamemode": {"permLvl": 1, "description": "Opens the gamemode switcher", "atlases": ["gm", "switcher", "switch", "gamemodes"], "icon": item("command_block_minecart")},
+    "leave": {"permLvl": 0, "description": s"<gray>Kicks you from the plot</gray>", "atlases": ["skick"], "icon": item("barrier"), "pos": -1},
+    "kill": {"permLvl": 0, "description": "Kills you.", "atlases": ["suicide", "die", "selfdelete", "depressed", "fml"], "icon": item("ink_sac")},
+    "heal": {"permLvl": 0, "description": "Heals you.", "atlases": ["restore"], "icon": litem("commandItems", "heal_helper")},
+    "feed": {"permLvl": 0, "description": "Feeds you.", "atlases": ["eat"], "icon": item("cooked_beef")},
+    "saturate": {"permLvl": 0, "description": "Saturates you.", "atlases": ["sat"], "icon": item("honeycomb")},
+    "all": {"permLvl": 0, "description": "Heals, feeds, and saturates you.", "atlases": ["max"], "icon": item("cake")},
+
+    "creative": {"permLvl": 1, "description": "Gives the player creative mode", "atlases": ["gmc", "c"], "icon": item("grass_block"), "pos": -1},
+    "adventure": {"permLvl": 1, "description": "Gives the player adventure mode", "atlases": ["gma", "a"], "icon": item("map"), "pos": -1},
+    "survival": {"permLvl": 1, "description": "Gives the player survival mode", "atlases": ["gms", "s"], "icon": item("iron_sword"), "pos": -1},
+    "spectator": {"permLvl": 1, "description": "Gives the player spectator mode", "atlases": ["gmsp", "sp"], "icon": item("ender_eye"), "pos": -1},
+    "gamemode": {"permLvl": 1, "description": "Opens the gamemode switcher", "atlases": ["gm", "switcher", "switch", "gamemodes"], "icon": item("command_block_minecart"), "pos": 9},
     "teleporttoland": {"permLvl": 1, "description": "Teleports you to the mainland", "icon": item("slime_spawn_egg")},
+
+    "@heal" : {"permLvl": 1, "description": "Heals a player", "atlases": ["@restore"], "args": {"name": "string"}, "icon": litem("commandItems", "heal")},
+    "@feed" : {"permLvl": 1, "description": "Feeds a player", "atlases": ["@eat"], "args": {"name": "string"}, "icon": litem("commandItems", "feed")},
+    "@saturate" : {"permLvl": 1, "description": "Saturates a player", "atlases": ["@sat"], "args": {"name": "string"}, "icon": litem("commandItems", "saturate")},
+    "@all" : {"permLvl": 1, "description": "Heals, feeds, and saturates a player", "atlases": ["@max"], "args": {"name": "string"}, "icon": litem("commandItems", "full_restore")},
+    "@kill" : {"permLvl": 1, "description": "Kills a player", "args": {"name": "string"}, "icon": item("tnt")},
+    "kick": {"permLvl": 1, "description": "Kicks a player from the server", "args": {"name": "string"}, "icon": item("iron_boots")},
+
+    "increasemapsize": {"permLvl": 3, "description": "Make the map bigger", "args": {"amount": "num"}, "icon": item("ward_armor_trim_smithing_template")},
+
     "regenmap": {"permLvl": 4, "description": "Regenerates the Map", "icon": item("smooth_stone")},
     "clearmap": {"permLvl": 4, "description": s"<red>Clears the Map</red>", "icon": item("water_bucket")},
     "delmapvar": {"permLvl": 4, "description": "Deletes the map already generated var", "icon": item("barrier")},
-    "loadchunkswplayer": {"permLvl": 4, "description": "Load all player chunks", "icon": item("coast_armor_trim_smithing_template")},
-    "increasemapsize": {"permLvl": 3, "description": "Make the map bigger", "args": {"amount": "num"}, "icon": item("ward_armor_trim_smithing_template")},
-    "kick": {"permLvl": 3, "description": "Kicks a player from the server", "args": {"name": "string"}, "icon": item("iron_boots")}
+    "loadchunkswplayer": {"permLvl": 4, "description": "Load all player chunks", "icon": item("coast_armor_trim_smithing_template")}
   };
 
   line tempCommands = commands;

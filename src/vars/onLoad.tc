@@ -3,6 +3,7 @@ function varsOnLoad() {
   line temp1: str = "vip_code";
   call "%var(temp1)"(VIP_CODE);
   declare global MAP_INCREASE: num = 25;
+  declare global generated_with_player_count: num = 0;
   declare global currentSeed: num = n"%random(0,1000)";
   declare global maxPlayerCount: num = 1;
   declare global safeDistance: num = MAP_INCREASE;
@@ -43,6 +44,10 @@ function varsOnLoad() {
 process onJoin(override?) {
   declare global "%uuid-died-recently": num = 0;
   declare global "%uuid-emergencyQuitScreen": num = 0;
+  declare global "%uuid_Suicide": num = 0;
+  declare global "%uuid_Heal": num = 0;
+  declare global "%uuid_Feed": num = 0;
+  declare global "%uuid_Saturate": num = 0;
   declare global "%uuid-mini": str = fontChanger("%default");
   call getRank();
 

@@ -24,10 +24,7 @@ function genFloor() {
     game.applyTransaction();
     allPlayers.setBossBar(s"<blue>Generating Water</blue>", amountFinished, progressBarMax, color="Blue");
 
-    // Modifed this, no issues found, I don't know what this does so I don't wan agte rid of it
-
-    doClearWait(); // new
-    // if !(amountFinished >= progressBarMax) {wait(2, unit="Seconds");}
+    doClearWait();
   }
 
   doClearWait();

@@ -1,0 +1,73 @@
+function kill() {
+  global "%uuid_Suicide"++;
+  if (global "%uuid_Suicide" == 1) {
+    notice(s"Please rerun the command again within the next 10 Seconds to confirm.", 5);
+    start resetVarTimer(10, "%uuid_Suicide");
+  } else {
+    player.damage(100);
+    notice(s"You have successfully committed ██████.", 5);
+    start resetVarTimer(10, "%uuid_Suicide");
+  }
+}
+
+process resetVarTimer(seconds: num, resetVar: str) {
+  wait(seconds, unit="Seconds");
+  global "%var(resetVar)" = 0;
+}
+
+process countDownVarTimer(seconds: num, resetVar: str) {
+  global "%var(resetVar)" = seconds;
+  while (global "%var(resetVar)" > 0) {
+    wait(1, unit="Seconds");
+    global "%var(resetVar)"--;
+  }
+  global "%var(resetVar)" = 0;
+}
+
+function heal() {
+  if (player.health == player.maxHealth) {
+    notice(s"You are already at full health.", 3);
+    return;
+  } else if (global "%uuid_Heal" == 0) {
+    player.heal(player.maxHealth);
+    notice(s"Healed Successfully.", 4);
+    start countDownVarTimer(300, "%uuid_Heal");
+  } else {
+    line time: str = str.formatTimestamp(global "%uuid_Heal", "m:ss", format="Custom");
+    notice(s"You have to wait %var(time) before you can heal again.", 3);
+  }
+}
+
+function feed() {
+  if (player.foodLevel == 20) {
+    notice(s"You are already at full hunger.", 3);
+    return;
+  } else if (global "%uuid_Feed" == 0) {
+    player.setFoodLevel(20);
+    notice(s"Fed Successfully.", 4);
+    start countDownVarTimer(300, "%uuid_Feed");
+  } else {
+    line time: str = str.formatTimestamp(global "%uuid_Feed", "m:ss", format="Custom");
+    notice(s"You have to wait %var(time) before you can feed again.", 3);
+  }
+}
+
+function saturate() {
+  if (player.foodSaturation >= 10) {
+    notice(s"You are already at high saturation.", 3);
+    return;
+  } else if (global "%uuid_Saturate" == 0) {
+    player.setSaturationLevel(10);
+    notice(s"Saturated Successfully.", 4);
+    start countDownVarTimer(900, "%uuid_Saturate");
+  } else {
+    line time: str = str.formatTimestamp(global "%uuid_Saturate", "m:ss", format="Custom");
+    notice(s"You have to wait %var(time) before you can saturate again.", 3);
+  }
+}
+
+function all() {
+  heal();
+  feed();
+  saturate();
+}

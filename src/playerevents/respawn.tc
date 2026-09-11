@@ -22,8 +22,11 @@ process diedRecently {
 }
 
 function showQuitScreen() {
-  line a = litem("menuItems", "blank_slot");
-  line b = item("barrier").setTag("command", "kick").setName(s"Leave");
+  line a: item = litem("menuItems", "blank_slot");
+  line b: item = commands["leave"]["icon"] as item
+  .setTag("command", "leave")
+  .setName(s"<red>Leave</red>")
+  .setLore(commands["leave"]["description"] as txt);
 
   player.setToSpectatorMode();
 

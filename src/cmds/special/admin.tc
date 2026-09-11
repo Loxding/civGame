@@ -1,0 +1,31 @@
+function "@kill"(args: list[str]) {
+  if (args.len() > 1) {select playersByName(args[2]);}
+  player.damage(100);
+}
+
+function "@heal"(args: list[str]) {
+  if (args.len() > 1) {select playersByName(args[2]);}
+  player.heal(100);
+}
+
+function "@feed"(args: list[str]) {
+  if (args.len() > 1) {select playersByName(args[2]);}
+  player.setFoodLevel(20);
+}
+
+function "@saturate"(args: list[str]) {
+  if (args.len() > 1) {select playersByName(args[2]);}
+  player.setSaturationLevel(20);
+}
+
+function "@all"(args: list[str]) {
+  if (args.len() > 1) {select playersByName(args[2]);}
+  call "@heal"(args);
+  call "@feed"(args);
+  call "@saturate"(args);
+}
+
+function kick(args: list[str]) {
+  if (args.len() > 1) {select playersByName(args[2]);}
+  player.kick();
+}
