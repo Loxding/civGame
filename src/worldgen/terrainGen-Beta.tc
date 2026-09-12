@@ -15,7 +15,7 @@ function "terrainGen-beta"(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1
   call genMap(Corner1Bounded, Corner2Bounded, currentPlayerCount, dividedWait);
   call genOres();
   call genFoliage();
-  call genTrees();
+  call genTrees(Corner1Bounded, Corner2Bounded, currentPlayerCount);
   call genCaves();
 
   if (var.exists(firstGen)) {
@@ -106,8 +106,30 @@ function genFoliage() {
   // Implementation for generating foliage
 }
 
-function genTrees() {
-  // Implementation for generating trees
+function genTrees(Corner1: loc, Corner2: loc, cpc: num) {
+
+  line location: loc;
+  line count: num;
+  line repeatFor: num = (safeDistance * 0.8).ceil();
+  line trees: list[str] = ["Oak Tree", "Big Oak Tree"];
+  line treesLength: num = trees.len();
+
+  repeat (repeatFor) {
+
+    allPlayers.setBossBar(s"<green>Generating Trees</green>", count, repeatFor, 1, color="Green");
+    count++;
+    wait(1);
+
+    do {
+      location = loc.random(Corner1, Corner2);
+    } while (withinArea(cpc, location) == 0)
+
+    while !(game.blockEquals(location, item("air"))) {
+      location = location.shiftOnAxis(1, coord="Y");
+    }
+
+    game.generateTree(location, type=trees[n"%random(-10,%var(treesLength))".clamp(1, treesLength)]);
+  }
 }
 
 function genCaves() {

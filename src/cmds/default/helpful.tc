@@ -96,6 +96,21 @@ function doctor() {
   menuName = player.openInventoryTitle;
   player.removeInventoryMenuRow(2);
 
+  if (player.hasPlotPermission(permission="Developer or builder")) {
+    line acmdHeal = commands["@heal"];
+    line acmdFeed = commands["@feed"];
+    line acmdSaturate = commands["@saturate"];
+    line acmdAll = commands["@all"];
+
+    line aheal = acmdHeal["icon"] as item.setTag("command", "@heal").setName(s"<red>Heal <light_purple>(A)</light_purple></red>").addLore(s"<gray>" + acmdHeal["description"]);
+    line afeed = acmdFeed["icon"] as item.setTag("command", "@feed").setName(s"<gold>Feed <light_purple>(A)</light_purple></gold>").addLore(s"<gray>" + acmdFeed["description"]);
+    line asaturate = acmdSaturate["icon"] as item.setTag("command", "@saturate").setName(s"<yellow>Saturate <light_purple>(A)</light_purple></yellow>").addLore(s"<gray>" + acmdSaturate["description"]);
+    line aall = acmdAll["icon"] as item.setTag("command", "@all").setName(s"<green>Restore <light_purple>(A)</light_purple></green>").addLore(s"<gray>" + acmdAll["description"]);
+    player.addInventoryMenuRow(
+      a, a, aheal, a, afeed, a, asaturate, a, aall
+    );
+  }
+
   while (player.openInventoryTitle == menuName) {
     player.setInventoryMenuItem(2, heal.setName(s"<red>Heal</red> %var(%uuid_Heal_icon)"));
     player.setInventoryMenuItem(4, feed.setName(s"<gold>Feed</gold> %var(%uuid_Feed_icon)"));
