@@ -2,6 +2,7 @@ function varsOnLoad() {
   declare global VIP_CODE: str;
   line temp1: str = "vip_code";
   call "%var(temp1)"(VIP_CODE);
+  declare global COOLDOWN_ICONS: list[txt] = [s"<red>☆</red>", s"<yellow>⯪</yellow>", s"<green>★</green>"];
   declare global MAP_INCREASE: num = 25;
   declare global generated_with_player_count: num = 0;
   declare global currentSeed: num = n"%random(0,1000)";
@@ -48,6 +49,10 @@ process onJoin(override?) {
   declare global "%uuid_Heal": num = 0;
   declare global "%uuid_Feed": num = 0;
   declare global "%uuid_Saturate": num = 0;
+
+  declare global "%uuid_Heal_icon": txt = COOLDOWN_ICONS[3];
+  declare global "%uuid_Feed_icon": txt = COOLDOWN_ICONS[3];
+  declare global "%uuid_Saturate_icon": txt = COOLDOWN_ICONS[3];
   declare global "%uuid-mini": str = fontChanger("%default");
   call getRank();
 

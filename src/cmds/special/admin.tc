@@ -1,4 +1,4 @@
-function "@kill"(args: list[str]) {
+function kill(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.damage(100);
 }

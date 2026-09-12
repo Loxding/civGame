@@ -1,4 +1,4 @@
-function kill() {
+function die() {
   global "%uuid_Suicide"++;
   if (global "%uuid_Suicide" == 1) {
     notice(s"Please rerun the command again within the next 10 Seconds to confirm.", 5);
@@ -16,11 +16,19 @@ process resetVarTimer(seconds: num, resetVar: str) {
 }
 
 process countDownVarTimer(seconds: num, resetVar: str) {
+  global "%var(resetVar)_icon" = COOLDOWN_ICONS[1];
   global "%var(resetVar)" = seconds;
+
+  line i2 = COOLDOWN_ICONS[2];
+  line i3 = COOLDOWN_ICONS[3];
+
   while (global "%var(resetVar)" > 0) {
     wait(1, unit="Seconds");
     global "%var(resetVar)"--;
+
+    if (!global "%var(resetVar)_icon" != i2 && global "%var(resetVar)" <= (seconds * 0.5)) {global "%var(resetVar)_icon" = i2;}
   }
+  global "%var(resetVar)_icon" = i3;
   global "%var(resetVar)" = 0;
 }
 
@@ -63,6 +71,37 @@ function saturate() {
   } else {
     line time: str = str.formatTimestamp(global "%uuid_Saturate", "m:ss", format="Custom");
     notice(s"You have to wait %var(time) before you can saturate again.", 3);
+  }
+}
+
+function doctor() {
+  line a = litem("menuItems", "blank_slot");
+
+  line menuName: txt = s"<red><shadow:dark_red:1>+</shadow> <shadow:dark_gray:1><white>ᴅᴏᴄᴛᴏʀ</white></shadow> <shadow:dark_red:1>+</red>";
+
+  line cmdHeal = commands["heal"];
+  line cmdFeed = commands["feed"];
+  line cmdSaturate = commands["saturate"];
+  line cmdAll = commands["all"];
+
+  line heal = cmdHeal["icon"] as item.setTag("command", "heal").setName(s"<red>Heal</red>").addLore(s"<gray>" + cmdHeal["description"]);
+  line feed = cmdFeed["icon"] as item.setTag("command", "feed").setName(s"<gold>Feed</gold>").addLore(s"<gray>" + cmdFeed["description"]);
+  line saturate = cmdSaturate["icon"] as item.setTag("command", "saturate").setName(s"<yellow>Saturate</yellow>").addLore(s"<gray>" + cmdSaturate["description"]);
+  line all = cmdAll["icon"] as item.setTag("command", "all").setName(s"<green>Restore All</green>").addLore(s"<gray>" + cmdAll["description"]);
+
+  player.showInventoryMenu(
+    a, heal, a, feed, a, saturate, a, all, a
+  );
+  player.setInventoryMenuName(menuName, align="Centered");
+  menuName = player.openInventoryTitle;
+  player.removeInventoryMenuRow(2);
+
+  while (player.openInventoryTitle == menuName) {
+    player.setInventoryMenuItem(2, heal.setName(s"<red>Heal</red> %var(%uuid_Heal_icon)"));
+    player.setInventoryMenuItem(4, feed.setName(s"<gold>Feed</gold> %var(%uuid_Feed_icon)"));
+    player.setInventoryMenuItem(6, saturate.setName(s"<yellow>Saturate</yellow> %var(%uuid_Saturate_icon)"));
+    player.setInventoryMenuItem(8, all.setName(s"<green>Restore All</green> <red>❤</red>%var(%uuid_Heal_icon) <gold>🍖</gold>%var(%uuid_Feed_icon) <yellow>🧪</yellow>%var(%uuid_Saturate_icon)"));
+    wait(5, unit="Seconds");
   }
 }
 

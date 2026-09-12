@@ -22,7 +22,7 @@ function tabPlayers(playersPerRow: num): str {
   line returnStr: str = "";
 
   for (line p of game.plotPlayerNames) {
-    line formattedName: str = "%var(%uuid_ICON_BEFORE)<gradient:%var(%uuid_COLOR_1):%var(%uuid_COLOR_2)>%var(p)</gradient>%var(%uuid_ICON_AFTER)";
+    line formattedName: str = "<head:%default> <gray>|</gray> %var(%uuid_ICON_BEFORE)<gradient:%var(%uuid_COLOR_1):%var(%uuid_COLOR_2)>%var(p)</gradient>%var(%uuid_ICON_AFTER)";
     line returnStr += formattedName;
 
     count++;
@@ -30,7 +30,7 @@ function tabPlayers(playersPerRow: num): str {
       count = 0;
       returnStr += "\n";
     } else {
-      returnStr += "<space>".repeat(20 - txt.parseExpression(formattedName).len());
+      returnStr += "<space>".repeat(24 - txt.parseExpression(formattedName).len());
     }
   }
   return returnStr;

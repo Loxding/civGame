@@ -8,7 +8,7 @@
       "version": 4440
     },
     "full_restore": {
-      "data": "{components:{\"minecraft:custom_name\":{extra:[\"full_restore\"],italic:0b,text:\"\"},\"minecraft:potion_contents\":{custom_color:1703705}},count:1,id:\"minecraft:potion\"}",
+      "data": "{components:{\"minecraft:custom_data\":{},\"minecraft:custom_name\":{extra:[\"full_restore\"],italic:0b,text:\"\"},\"minecraft:potion_contents\":{custom_color:1703705},\"minecraft:tooltip_display\":{hidden_components:[\"minecraft:potion_contents\"]}},count:1,id:\"minecraft:potion\"}",
       "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA40lEQVR4XmNgGAWjgExwJdfzPzJe6a4KxujqaAYGzAFXnn7/D8Jn1i/FijeffwPG6PqoBgbcATALYEEOw9PNxcB4+DsABtAtiu0/9B+EkdXQFIw6YMAcAMuG6OIwQHOHDJgDYBZLQiEsCvhn8aNgrmQuMKa6QwbMATCLYQbDLIY5RPioMAqmukMGjQNgBqM7QHCVIBjjcsjQdwB6YsOwaAo/GMP43WsvgLHAMgEwHvoOgBkAS1ToDoFZBBOHOYBqiXDAHQADuBxCc4thYMAdAAMwgwlhdH1UA+gW4cLo+kYBLgAA2bDQA3njjFUAAAAASUVORK5CYII=",
       "version": 4440
     },
@@ -18,7 +18,7 @@
       "version": 4440
     },
     "heal_helper": {
-      "data": "{components:{\"minecraft:custom_name\":{extra:[\"heal_helper\"],italic:0b,text:\"\"},\"minecraft:potion_contents\":{custom_color:16711680}},count:1,id:\"minecraft:splash_potion\"}",
+      "data": "{components:{\"minecraft:custom_data\":{},\"minecraft:custom_name\":{extra:[\"heal_helper\"],italic:0b,text:\"\"},\"minecraft:potion_contents\":{custom_color:16711680},\"minecraft:tooltip_display\":{hidden_components:[\"minecraft:potion_contents\"]}},count:1,id:\"minecraft:splash_potion\"}",
       "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA3ElEQVR4Xu2UsQkCMRhGbwo3cAZHEIewsnYSCxtBcABBwcoNBGstbgU7e8t4CXlwfBC0SPj1yAcP7pLL/70iXNPU1BRKu5y5PrpfPGYCWnyYjgP6XbGYCczXF+fZTkYBiocvcL49nUfXEQHdzxYzgVQx68WKiZlA+3g5j66TlFi2mAlQ3E0OULTrnvssItlFzAQo1sGIXAUV4Qelc7/OzwgwWAWOkZTI/wvoZdOiTYT31eke2HfPnuEIcKlUhCLWEch2Cc0FCINUpHgxMRcgDP6EnssWLUqh52pSeQOlipmrvIYGxgAAAABJRU5ErkJggg==",
       "version": 4440
     },
