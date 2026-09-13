@@ -21,8 +21,9 @@ function tabPlayers(playersPerRow: num): str {
   line count: num;
   line returnStr: str = "";
 
-  for (line p of game.plotPlayerNames) {
-    line formattedName: str = "<head:%default> <gray>|</gray> %var(%uuid_ICON_BEFORE)<gradient:%var(%uuid_COLOR_1):%var(%uuid_COLOR_2)>%var(p)</gradient>%var(%uuid_ICON_AFTER)";
+  for (line p of game.plotPlayerUUIDs) {
+    select playersByName(p);
+    line formattedName: str = "<head:%selected> <gray>|</gray> %var(%uuid_ICON_BEFORE)<gradient:%var(%uuid_COLOR_1):%var(%uuid_COLOR_2)>%selected</gradient>%var(%uuid_ICON_AFTER)";
     line returnStr += formattedName;
 
     count++;
