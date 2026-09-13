@@ -37,7 +37,6 @@ function styleNameTag(text: str, index: num, height: num = 0.2) {
   selectedEntity.setTextDisplayTextShadow();
 
   selectedEntity.setTextDisplayText(txt.parseExpression(text));
-  print(selectedEntity.getAllTags());
 }
 
 function refreshNameTag(text: str): str {
