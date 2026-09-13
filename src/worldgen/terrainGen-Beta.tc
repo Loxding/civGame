@@ -13,10 +13,11 @@ function "terrainGen-beta"(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1
   }
   line Corner1Bounded: loc, line Corner2Bounded: loc = getBounds(loc.getCenter(Corner1, Corner2), DISTANCE);
   call genMap(Corner1Bounded, Corner2Bounded, currentPlayerCount, dividedWait);
-  call genOres();
-  call genFoliage();
+  call genOres(Corner1Bounded, Corner2Bounded, currentPlayerCount);
   call genTrees(Corner1Bounded, Corner2Bounded, currentPlayerCount);
+  call genFoliage(Corner1Bounded, Corner2Bounded, currentPlayerCount);
   call genCaves();
+  call spawnMobs();
 
   if (var.exists(firstGen)) {
     call genWalls();
@@ -102,8 +103,28 @@ function generateColumn(Location: loc) {
   game.setBlock(item("bedrock"), Location);
 }
 
-function genFoliage() {
-  // Implementation for generating foliage
+function genFoliage(Corner1: loc, Corner2: loc, cpc: num) {
+  line location: loc;
+  line count: num;
+  line repeatFor: num = (safeDistance * 1.8).ceil();
+
+  repeat (repeatFor) {
+
+    allPlayers.setBossBar(s"<red>Generating Plants</red>", count, repeatFor, 1, color="Red");
+    count++;
+    wait(1);
+
+    do {
+      location = loc.random(Corner1, Corner2);
+    } while (withinArea(cpc, location) == 0)
+
+    while !(game.blockEquals(location, item("grass_block"))) {
+      location = location.shiftOnAxis(1, coord="Y");
+      if (location.y > 50) {break;}
+    }
+
+    game.boneMealBlock(location);
+  }
 }
 
 function genTrees(Corner1: loc, Corner2: loc, cpc: num) {
@@ -128,7 +149,7 @@ function genTrees(Corner1: loc, Corner2: loc, cpc: num) {
       location = location.shiftOnAxis(1, coord="Y");
     }
 
-    game.generateTree(location, type=trees[n"%random(-10,%var(treesLength))".clamp(1, treesLength)]);
+    game.generateTree(location, type=trees[n"%random(-6,%var(treesLength))".clamp(1, treesLength)]);
   }
 }
 
@@ -136,6 +157,39 @@ function genCaves() {
   // Implementation for generating caves
 }
 
-function genOres() {
-  // Implementation for generating ores
+function genOres(Corner1: loc, Corner2: loc, cpc: num) {
+  line location: loc;
+  line count: num;
+  line repeatFor: num = (safeDistance * 16).ceil();
+  Corner2 = Corner2.shiftOnAxis(35, coord="Y");
+  line blocks: list[item];
+  line ly: num;
+
+  repeat (repeatFor) {
+
+    allPlayers.setBossBar(s"<yellow>Generating Ores</yellow>", count, repeatFor, 1, color="Yellow");
+    count++;
+    wait(n"%random(-5,0)");
+
+    do {
+      location = loc.random(Corner1, Corner2);
+    } while (withinArea(cpc, location) == 0 || !game.blockEquals(location, item("stone")))
+
+    ly = location.y;
+    if (ly > 32) {blocks.append(item("emerald_ore"));}
+    if (ly > 0) {blocks.append(item("coal_ore"));}
+    if (ly > 10) {blocks.append(item("copper_ore"));}
+    if (ly > 15) {blocks.append(item("iron_ore"));}
+    if (ly < 16) {blocks.append(item("redstone_ore"));}
+    if (ly < 19) {blocks.append(item("gold_ore"));}
+    if (ly < 8) {blocks.append(item("diamond_ore"));}
+    if (ly < 4) {blocks.append(item("obsidian"));}
+
+    game.setBlock(blocks.randomize().get(1), location);
+    blocks = [];
+  }
+}
+
+function spawnMobs() {
+  // Implementation for spawning mobs
 }

@@ -28,12 +28,16 @@ process styleNameTag(text: str, index: num, height: num = 0.2) {
   line originalText: str = text;
 
   select eventTarget(target="Default");
+  selectedEntity.setTag("NTtext", text);
   text = refreshNameTag(originalText);
+  selectedEntity.setTag("NTtxt", text);
 
   selectedEntity.setDisplayTranslation(0, height, 0);
+  selectedEntity.setTag("NTheight", height);
   selectedEntity.setTextDisplayTextShadow();
 
   while (game.plotPlayerUUIDs.contains(player.uuid)) {
+    while (player.isSneaking()) {wait(1, unit="Seconds");}
     selectedEntity.setTextDisplayText(txt.parseExpression(text));
     wait(1, unit="Seconds");
     timeForRefresh++;

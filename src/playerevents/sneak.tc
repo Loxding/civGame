@@ -1,0 +1,42 @@
+playerevent sneak {
+  nameTagSneak();
+}
+
+playerevent unsneak {
+  nameTagUnsneak();
+}
+
+function ifIconsExist(): str, str {
+  line before = "○ ";
+  line after = " ○";
+
+  if (global "%uuid_ICON_BEFORE" != "") {before = global "%uuid_ICON_BEFORE";}
+  if (global "%uuid_ICON_AFTER" != "") {after = global "%uuid_ICON_AFTER";}
+
+  return before, after;
+}
+
+function nameTagUnsneak() {
+  select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
+  line height: num = selectedEntity.getTag("NTheight") as num;
+  selectedEntity.setDisplayTranslation(0, height, 0);
+  selectedEntity.setDisplayInterpolation(2);
+  selectedEntity.setDisplayScale(1, 1, 1);
+  selectedEntity.setTextDisplayTextOpacity(100);
+  selectedEntity.setTextDisplayBackground();
+  selectedEntity.setTextDisplayText(txt.parseExpression(selectedEntity.getTag("NTtxt") as str));
+  select reset;
+}
+
+function nameTagSneak() {
+  select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
+  selectedEntity.setDisplayTranslation(0, 0.1, 0);
+  selectedEntity.setDisplayInterpolation(2);
+  selectedEntity.setDisplayScale(0.6, 0.6, 0.6);
+  selectedEntity.setTextDisplayTextOpacity(100);
+  selectedEntity.setTextDisplayBackground(20);
+  select eventTarget();
+  line before, line after = ifIconsExist();
+  selectedEntity.setTextDisplayText(txt.parseExpression("<gray>%var(before)| <head:%default:true> |%var(after)"));
+  select reset;
+}

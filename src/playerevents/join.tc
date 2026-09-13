@@ -11,6 +11,7 @@ playerevent join {
   call spawnPlayer();
   call playerSettings();
   selected.setToSurvivalMode();
+  player.loadSavedInventory();
   start joinNameTags();
 }
 

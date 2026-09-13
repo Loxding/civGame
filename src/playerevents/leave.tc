@@ -1,4 +1,5 @@
 playerevent leave {
   call tabUpdate();
   joinLeaveMessage(1);
+  player.saveCurrentInventory();
 }

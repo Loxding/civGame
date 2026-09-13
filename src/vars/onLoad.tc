@@ -55,11 +55,11 @@ process onJoin(override?) {
   declare global "%uuid_Saturate_icon": txt = COOLDOWN_ICONS[3];
   declare global "%uuid-mini": str = fontChanger("%default");
   call getRank();
-
+  /*
   wait(1);
   if (maxPlayerCount < game.playerCount || var.exists(line "override")) {
     if !(var.exists(line "override")) {maxPlayerCount = game.playerCount;}
     global safeDistance: num = MAP_INCREASE * maxPlayerCount;
     call "terrainGen-beta"(MAP_CORNER_1.setCoordinate(0, coord="Y"), MAP_CORNER_2.setCoordinate(0, coord="Y"), currentSeed);
-  }
+  } */
 }
