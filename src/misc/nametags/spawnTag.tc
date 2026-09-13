@@ -11,7 +11,7 @@ process joinNameTags {
 
   nameTagSpawn(1);
 
-  start styleNameTag("{icon_before}{gradient}%default</gradient>{icon_after}", 1);
+  styleNameTag("{icon_before}{gradient}%default</gradient>{icon_after}", 1);
 }
 
 function nameTagSpawn(tagNum?: num = 0) {
@@ -21,7 +21,7 @@ function nameTagSpawn(tagNum?: num = 0) {
   entity.ride(player.uuid);
 }
 
-process styleNameTag(text: str, index: num, height: num = 0.2) {
+function styleNameTag(text: str, index: num, height: num = 0.2) {
   select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid) && entity.hasTag("nameTag", index));
 
   line timeForRefresh: num;
@@ -36,17 +36,8 @@ process styleNameTag(text: str, index: num, height: num = 0.2) {
   selectedEntity.setTag("NTheight", height);
   selectedEntity.setTextDisplayTextShadow();
 
-  while (game.plotPlayerUUIDs.contains(player.uuid)) {
-    while (player.isSneaking()) {wait(1, unit="Seconds");}
-    selectedEntity.setTextDisplayText(txt.parseExpression(text));
-    wait(1, unit="Seconds");
-    timeForRefresh++;
-
-    if (timeForRefresh > 60) {
-      timeForRefresh = 0;
-      text = refreshNameTag(originalText);
-    }
-  }
+  selectedEntity.setTextDisplayText(txt.parseExpression(text));
+  print(selectedEntity.getAllTags());
 }
 
 function refreshNameTag(text: str): str {

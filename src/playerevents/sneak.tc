@@ -29,14 +29,15 @@ function nameTagUnsneak() {
 }
 
 function nameTagSneak() {
+  line before, line after = ifIconsExist();
+  line playerName = "%default";
+
   select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
   selectedEntity.setDisplayTranslation(0, 0.1, 0);
   selectedEntity.setDisplayInterpolation(2);
   selectedEntity.setDisplayScale(0.6, 0.6, 0.6);
   selectedEntity.setTextDisplayTextOpacity(100);
   selectedEntity.setTextDisplayBackground(20);
-  select eventTarget();
-  line before, line after = ifIconsExist();
   selectedEntity.setTextDisplayText(txt.parseExpression("<gray>%var(before)| <head:%default:true> |%var(after)"));
   select reset;
 }
