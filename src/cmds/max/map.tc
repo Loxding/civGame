@@ -1,7 +1,7 @@
 function regenmap(args: list[str]) {
   generated_with_player_count = 0;
   call spectator();
-  call "terrainGen-beta"(MAP_CORNER_1.setCoordinate(0, coord="Y"), MAP_CORNER_2.setCoordinate(0, coord="Y"), currentSeed, 1);
+  call terrainGen(MAP_CORNER_1.setCoordinate(0, coord="Y"), MAP_CORNER_2.setCoordinate(0, coord="Y"), currentSeed, 1);
   saved testFloor: num = 1;
 }
 
