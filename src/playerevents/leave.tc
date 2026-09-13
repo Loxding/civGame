@@ -1,5 +1,6 @@
 playerevent leave {
   call tabUpdate();
+  call removeNameTag();
   joinLeaveMessage(1);
   player.saveCurrentInventory();
 }

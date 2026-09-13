@@ -56,3 +56,9 @@ function refreshNameTag(text: str): str {
     player.setChatTag(txt.parseExpression(global "%uuid_ICON_BEFORE"));
   }
 }
+
+function removeNameTag() {
+  select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
+  selectedEntity.remove();
+  select reset;
+}
