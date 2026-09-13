@@ -1,10 +1,11 @@
-function genWalls() {
+process genWalls() {
 
   line count: num = 0;
+  line blocksPer: num = 800 * game.serverTPS;
 
   for (line g of grid(MAP_CORNER_1, MAP_CORNER_2)) {
     count++;
-    if (count >= 16000) {wait(1); count = 0;}
+    if (count >= blocksPer) {wait(1); count = 0;}
     if (loc.isNear(g, MAP_CENTER, 499, shape="Square")) {continue;}
     game.writeTransaction(item("stone_bricks"), g.setCoordinate(0, coord="Y"), g);
     allPlayers.setBossBar(s"<gold>Generating Walls</gold>", g.z, 1000, 1, color="Yellow");

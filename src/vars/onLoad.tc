@@ -11,6 +11,9 @@ function varsOnLoad() {
   declare global MAP_CORNER_1: loc = loc(0.5, 49.5, 0.5);
   declare global MAP_CORNER_2: loc = loc(1000.5, 49.5, 1000.5);
   declare global MAP_CENTER: loc = loc.getCenter(MAP_CORNER_1, MAP_CORNER_2);
+  declare global PlaySpaceCorner1: loc;
+  declare global PlaySpaceCorner2: loc;
+  PlaySpaceCorner1, PlaySpaceCorner2 = getBounds(MAP_CENTER.setCoordinate(0, coord="Y"), safeDistance);
   declare global fonts: list[str] = [
     "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 1234567890 ()[]{}.",
     "ɐqɔpǝɟɓɥᴉſʞꞁɯuodbɹsʇnʌʍxʎz ⱯᗺƆᗡƎℲ⅁HIſꞰꞀWNOԀῸᴚS⟘∩ɅMᚷ⅄Z ƖՇƐ߈ϛ9ㄥ860 ()[]{}˙",
@@ -38,8 +41,11 @@ function varsOnLoad() {
     "αϬᏨȡℯƒℊℎᎥℑҡℓᗰℵℴᕵᕴℜᏕᖶ∪Ꮙѡ᙭௶Ꮓ ᗩᗷᑢᗫᘿᖴᏩᕼᓰℐᏦᒪℳℕℴᕵℚᖇᏕτᑘᐺᘺ᙭ᖻℤ 1234567890 ()[]{}.",
     "卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 ⺅⼰⼹ㄐㄎꡥ㇇⽇꡴⼝ 𛰧𛰨［］｛｝᩿"
   ];
+  declare global indicatorColors:dict[str] = {};
 
   call createTabList();
+
+  start dayNightCycle();
 }
 
 process onJoin(override?) {

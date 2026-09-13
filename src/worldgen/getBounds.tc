@@ -8,7 +8,6 @@ function getBounds(CENTER: loc, DISTANCE: num): loc, loc {
 
   while (firstCorner.isNear(CENTER, DISTANCE + 1, shape="Square") && lastCorner.isNear(CENTER, DISTANCE + 1, shape="Square")) {
     allPlayers.setBossBar(s"<aqua>%var(firstCorner) <gray>—</gray> %var(lastCorner)</aqua>", 1, 1, 1, color="Pink");
-    wait(1);
     firstCorner = firstCorner.shiftAllAxes(1, 0, 1);
     lastCorner = lastCorner.shiftAllAxes(-1, 0, -1);
     count++;
@@ -17,5 +16,6 @@ function getBounds(CENTER: loc, DISTANCE: num): loc, loc {
       count = 0;
     }
   }
+  allPlayers.removeBossBar(1);
   return firstCorner, lastCorner;
 }

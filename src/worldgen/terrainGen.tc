@@ -11,16 +11,16 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
     call clearMap();
     call genFloor();
   }
-  line Corner1Bounded: loc, line Corner2Bounded: loc = getBounds(loc.getCenter(Corner1, Corner2), DISTANCE);
-  call genMap(Corner1Bounded, Corner2Bounded, currentPlayerCount, dividedWait);
-  call genOres(Corner1Bounded, Corner2Bounded, currentPlayerCount);
-  call genTrees(Corner1Bounded, Corner2Bounded, currentPlayerCount);
-  call genFoliage(Corner1Bounded, Corner2Bounded, currentPlayerCount);
+  PlaySpaceCorner1, PlaySpaceCorner2 = getBounds(loc.getCenter(Corner1, Corner2), DISTANCE);
+  call genMap(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount, dividedWait);
+  call genOres(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
+  call genTrees(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
+  call genFoliage(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
   call genCaves();
-  call spawnMobs();
+  call spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
 
   if (var.exists(firstGen)) {
-    call genWalls();
+    start genWalls();
   }
 
   generated_with_player_count = currentPlayerCount;
@@ -53,7 +53,7 @@ function genMap(Corner1: loc, Corner2: loc, currentPlayerCount: num, dividedWait
     call generateColumn(g);
   }
 
-  allPlayers.removeBossBar();
+  allPlayers.removeBossBar(1);
 }
 
 function generateColumn(Location: loc) {
@@ -188,8 +188,4 @@ function genOres(Corner1: loc, Corner2: loc, cpc: num) {
     game.setBlock(blocks.randomize().get(1), location);
     blocks = [];
   }
-}
-
-function spawnMobs() {
-  // Implementation for spawning mobs
 }

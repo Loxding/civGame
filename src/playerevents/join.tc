@@ -1,6 +1,4 @@
 playerevent join {
-  player.setBossBar(s"", 1, 1, 4, color="White", skyEffect="Create fog");
-  player.setFogDistance(2);
   start onJoin();
   call tabUpdate();
   call joinLeaveMessage();

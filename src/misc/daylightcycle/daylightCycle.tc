@@ -1,0 +1,15 @@
+process dayNightCycle() {
+  declare global time: num = 900;
+
+  repeat {
+    allPlayers.setTime(time);
+    wait(1, unit="Seconds");
+    time += 20;
+    time.wrap(0, 24000);
+    if (time == 1000) {spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);}
+    if (time == 13000) {spawnHostileMobs(PlaySpaceCorner1, PlaySpaceCorner2);}
+  }
+
+  player.setBossBar(s"", 1, 1, 4, color="White", skyEffect="Create fog");
+  player.setFogDistance(2);
+}
