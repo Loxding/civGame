@@ -4,27 +4,69 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Terracotta project — Terracotta is a text-based language that compiles to DiamondFire (a Minecraft plot-based visual scripting game). This repo is a "civ game" plot: procedural terrain generation plus map-clearing utilities, driven by a single startup event.
+A Terracotta project — Terracotta is a text-based language that compiles to DiamondFire (a Minecraft plot-scripting game). This plot is "Society Simulator" (a civ game, development build): procedural terrain, a chat-command framework with inventory-menu UIs, custom text-display nametags, tab-list formatting, and player lifecycle handling. Everything under `src/` compiles into one plot (`plotIds: [202029]`, `plotSize: 300`).
 
-**Always invoke the `terracotta-lang` skill before writing or debugging `.tc` code.** Claude has no training data on this language, and there are two incompatible syntax generations (old vs. current beta) — the skill's reference docs distinguish them and must be checked rather than guessed. `actiondump.json` in the repo root is the ground-truth dump of DiamondFire's own action names, rank requirements, and argument shapes (confirmed patch 8.9) — check it before assuming an action name or its constraints.
+**Always invoke the `terracotta-lang` skill before writing or debugging `.tc` code.** Claude has no training data on this language and there are two incompatible syntax generations. The skill's `references/project_patterns.md` was written *from this repo* — it documents the idioms below in depth and treats this code as ground truth, so read it rather than re-deriving conventions. `actiondump.json` in the repo root is DiamondFire's own action/rank/argument dump (the skill carries a newer 8.12 copy).
 
-## Build / compile / run
+## Build / run / verify
 
-There is no CLI build or test command — compilation and execution both happen through the DiamondFire plot itself:
+There is no CLI build, lint, or test command.
 
-- Compiling and sending code to the plot is done via the **"Compile Project" launch config** in [.vscode/launch.json](.vscode/launch.json) (Terracotta VS Code extension, `exportMode: sendToMinecraft`, targets `plotIds: [202029]`, `plotSize: 300`). Run this via VS Code's Run/Debug (F5), not a terminal command.
-- There is no automated test suite. Verification happens by running the compiled template in-game and observing behavior (progress bars, boss bars, in-game chat/`print` output).
-- `.terracotta/templateHash_*` is the compiler's own cache of per-function/event hashes (functions, processes, events) — it's generated output, not something to hand-edit.
+- **Compile + send to the plot:** VS Code Run/Debug (F5) → the **"Compile Project"** launch config in [.vscode/launch.json](.vscode/launch.json) (`exportMode: sendToMinecraft`, auto-switches dev/play mode). Requires the `Owlfroggy.terracotta` extension and the Terracotta client mod.
+- **Do not run the standalone compiler exe to "verify" this project** — the code already compiles clean, so it only prints success. Verification is behavioural, in-game (chat output, boss bars, menus). Compile-probing is only useful for scratch syntax experiments in a scratchpad directory.
+- **Formatting:** `node tools/format-tc.js <file.tc> [...]` — an indentation/whitespace-only formatter (2-space indent, dedents closing brackets, collapses blank lines; deliberately grammar-unaware). It runs on save via `editor.formatOnSave` for `[terracotta]` files, wired to a local extension `local.civgame-tc-formatter`. The "Format All" task in [.vscode/tasks.json](.vscode/tasks.json) still lists the old root-level file names and is stale.
+- `.terracotta/` is the compiler's per-plot hash cache and is gitignored — never hand-edit it.
 
 ## Architecture
 
-Execution starts from a single DiamondFire game event and fans out into a few standalone functions:
+### Entry points and startup order
 
-- **[main.tc](main.tc)** — declares the two global corner variables (`Corner1`, `Corner2`, both `loc`) that define the plot's clearable/generatable bounding box. These are the only cross-file globals declared up front; other globals (e.g. `roofCount`, `waitBy`, `realWait`, `currentSeed`) are declared inline inside the functions that own them.
-- **[startup.tc](startup.tc)** — the `gameevent startup` entry point. Sets `Corner1`/`Corner2` to the plot bounds, does one initial `clearMap()`, then loops 10x: generate terrain (`terrianGen`), wait, clear, wait — timing the loop into a `performance` list. Also has the `playerevent join` handler (forces spectator mode).
-- **[terrianGen.tc](terrianGen.tc)** — procedural terrain generator. Walks a `grid(Corner1, Corner2)` of locations, computes a height via layered gradient noise (`num.getGradientNoise` with frequency/marbling/octaves/lacunarity/gain/warping/resonance/domain params — see the inline comments for what each knob does), and sets blocks accordingly. Self-throttles based on `game.cpuUsage`, dynamically adjusting its own wait interval (`realWait`) rather than running at a fixed rate — read this loop closely before changing timing/perf-related code elsewhere, since other code may assume its pacing.
-- **[clearMap.tc](clearMap.tc)** — clears the plot's surface region. Iterates a 2D grid via nested `path()` loops (outer over one axis, inner over the other) and batches `game.writeTransaction()` calls per row before a single `game.applyTransaction()`.
+There is exactly one game-event entry point, [src/gameevents/startup.tc](src/gameevents/startup.tc). Order matters and other code depends on it:
 
-### Known gotcha: DiamondFire's per-transaction block cap
+1. `varsOnLoad()` ([src/vars/onLoad.tc](src/vars/onLoad.tc)) — **the single place every project-wide global is declared and initialized** (`declare global X: type = value;` inside the function body). Map corners/centre, `safeDistance`, `currentSeed`, `COOLDOWN_ICONS`, the `fonts` table, then `createTabList()`. Add new globals here, not inline.
+2. `commandList()` + `textColors()` ([src/cmds/commandParcer.tc](src/cmds/commandParcer.tc)) — builds the command table and colour palettes.
+3. First-ever terrain generation, guarded by `var.exists(saved testFloor)` so it runs once per plot lifetime; `@delmapvar` purges that flag to force a regen.
+4. `global terrainGenerated = 1` — **the readiness gate.** `playerevent join` and `respawn` spin on `var.exists(global terrainGenerated)` before spawning anyone. Anything that must not run before the world exists should block on this too.
 
-`game.applyTransaction()` has a hard **1,000,000 block cap per transaction** (per the action dump). Any code that batches multiple `writeTransaction()` calls before applying — as `clearMap.tc` does per grid row — must keep the *cumulative* queued volume for all calls since the last `applyTransaction()` under that cap, or DiamondFire silently drops the overflow instead of erroring. When sizing loop steps (`spacing`) or the write region's thickness, compute the actual block volume (`stepX * stepZ * stepY`, per call and cumulative per apply) rather than assuming it fits.
+Per-player initialization is `process onJoin` (same file): it declares the `"%uuid_…"` globals (cooldowns, icon states, quit-screen flags) and calls `getRank()`.
+
+### Command framework (`src/cmds/`)
+
+`commandParcer.tc` is a table-driven router, and every user-facing feature hangs off it:
+
+- `commands` is a `dict[dict[any]]` keyed by command name; each entry has `permLvl`, `description`, `atlases` (aliases), optional `args`, `icon` (an `item`), and optional `pos` (fixed menu slot). **Aliases are generated** — `commandList()` iterates a *copy* and inserts `{"pointer": "true", "pointsTo": key}` entries for each alias. Add a command by adding one dict entry and one function of the same name; nothing else needs wiring.
+- Dispatch is dynamic: `call "%var(command)"(commandArguments)`. The command name *is* the function name, so command functions live anywhere under `src/cmds/{default,special,max,dev}/` (grouped roughly by required `permLvl`). Names with special characters are quoted: `function "@heal"(args: list[str])` — the `@`-prefixed variants act on *another* player (`select playersByName(args[2])`).
+- Permission levels are numeric and summed from `player.hasPlotPermission(...)`: `0` player, `+0.1` whitelisted, `1` dev-or-builder, `2` builder, `3` developer, `4` all. `validateCommand()` compares against the entry's `permLvl`.
+- `event.commandArguments[1]` is the command word itself; real arguments start at `[2]`. Players type commands with `@`, not `/`.
+- `notice(txt, colorIndex)` is the standard player-facing message helper (colour from `noticeColors`).
+
+### Menus = items with tags
+
+All inventory menus (commands list, `@doctor`, `@gamemode`, the emergency quit screen) follow one pattern: build items from the `commands` table's `icon`, `.setTag("command", name)`, show with `player.showInventoryMenu(...)`, and let the **single** `playerevent clickMenuSlot` handler ([src/playerevents/clickMenuSlot.tc](src/playerevents/clickMenuSlot.tc)) read the tag and feed it back into `commandRunner`. Filler slots use `litem("menuItems", "blank_slot")`. A live-updating menu (`doctor()`) loops on `player.openInventoryTitle == menuName`. `playerevent closeInventory` is a state machine keyed on `global "%uuid-emergencyQuitScreen"`.
+
+### Item libraries (`items/*.tcil`)
+
+Complex-NBT items referenced as `litem("<library id>", "<name>")` come from the JSON files in [items/](items/) (`menuItems`, `commandItems`, `helpMenu`). These are managed in-game/by the extension; don't hand-write NBT into `.tc` files.
+
+### World generation (`src/worldgen/`)
+
+`"terrainGen-beta"` (quoted name, hyphen) is the live generator; `terrainGen.tc` is the older one kept alongside (a `function` and a `process` of the same name — a sync/async pair). Pipeline: `getBounds()` shrinks the map to a circle of `safeDistance` around `MAP_CENTER` → `clearMap()` + `genFloor()` on first gen → `genMap()` (gradient-noise height map per column, `generateColumn()` holds the noise knobs with comments) → `genOres()` → `genTrees()` → `genFoliage()` → `genWalls()`. `withinArea()` is the shared predicate for "inside the playable circle but outside already-generated rings", which is how `@increasemapsize` grows the map incrementally (`generated_with_player_count`, `MAP_INCREASE`).
+
+Two constraints every worldgen loop honours:
+- **Yield manually.** Every `grid()`/`path()` walk carries a counted budget (`count++; if (count >= N) { wait(1); count = 0; }`), charging expensive iterations more. Without this DiamondFire's LagSlayer kills the thread.
+- **`game.applyTransaction()` is asynchronous.** Batch `writeTransaction()` per row, apply once, then `doClearWait()` (`while (game.activeBlockTransactions > 0) wait(1);`) before the next row and after the last. `endIfPlaingDone()` is a helper that `break`s the *caller's* loop when transactions finish.
+
+Transactions have a documented 1,000,000-block cap **per call**; an in-game test showed two ~520k writes before one apply both landed, so the cap is not cumulative across calls — but size a single `writeTransaction` region (`stepX * stepZ * stepY`) under it.
+
+### Player lifecycle and nametags
+
+`join` → fog effect via a slot-4 boss bar, `start onJoin`, tab update, wait for terrain, `spawnPlayer()` (random point in the safe circle, raised to open air), `playerSettings()`, `start joinNameTags`. `leave` saves the inventory; `join` restores it. `move`/`placeBlock` enforce the map boundary (`outOfMap()`, `breakPlacedBlock`). `respawn` counts recent deaths (`diedRecently`) and shows the quit screen after 4 in 20s.
+
+Nametags ([src/misc/nametags/](src/misc/nametags/)) are text-display entities that `ride` the player, identified purely by entity tags (`ownerPlayer` = uuid, `nameTag` = index) and re-selected with `entitiesByCondition`. Their style comes from per-player globals `"%uuid_COLOR_1/2"`, `"%uuid_ICON_BEFORE/AFTER"` set by `getRank()`; the same globals drive chat formatting and the tab list, so rank appearance is changed in `getRank()` only. Sneak/unsneak shrink the tag into a `<head:%default>` badge.
+
+### Conventions worth knowing before editing
+
+- **Per-player state is a global with an interpolated name** (`global "%uuid_Heal"`), always written with the scope keyword. Cooldowns are generic processes that take the variable *name* as a string (`countDownVarTimer(seconds, "%uuid_Heal")`).
+- **Dynamic MiniMessage is built as a `str` with `%var()` placeholders and converted with `txt.parseExpression()`**; `s"..."` literals are compile-time and can't pick colours at runtime.
+- **Some called functions are intentionally not in this repo.** `checkVIP()` and `varsOnLoad()` invoke `hasVIP`/`vip_code` (and `testlevel` invokes `BuildSchematic`) through `call "%var(name)"(...)` precisely because a dynamic call isn't resolved at compile time — this keeps secrets out of git. Don't "fix" these as missing functions.
+- Fonts: `fontChanger(msg, font, oldfont)` maps characters through the parallel strings in `fonts`; index 3 (small caps) is the default and is what the `"%uuid-mini"` name uses.
