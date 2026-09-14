@@ -1,6 +1,6 @@
 process indicator() {
   line color: str = indicatorColors[event.damageCause];
-  line damage: num = event.damage;
+  line damage: num = event.damage.floor(0.1);
   line x: num = num.randomd(-0.7, 0.7);
   line y: num = num.randomd(-0.7, 0.7);
   line z: num = num.randomd(-0.7, 0.7);
@@ -14,6 +14,33 @@ process indicator() {
   select entitiesByCondition(entity.hasTag("indicator", timeSpawned));
   selectedEntity.setTextDisplayBackground(0);
   selectedEntity.setTextDisplayTextShadow();
+  start textDisplayFloat(timeSpawned);
+  start textDisplayShrink(timeSpawned, 60);
   wait(3, unit="Seconds");
   selectedEntity.remove();
+}
+
+process textDisplayFloat(selector: num) {
+  select entitiesByCondition(entity.hasTag("indicator", selector));
+
+  while (selectedEntity.exists()) {
+    selectedEntity.setDisplayRotationFromEulerAngles(0, 0, n"%random(-15,15)");
+    selectedEntity.setDisplayInterpolation(5);
+    selectedEntity.setDisplayTeleportDuration(5);
+    selectedEntity.teleport(selectedEntity.location.shiftOnAxis(0.1, coord="Y"));
+    wait(5);
+  }
+}
+
+process textDisplayShrink(selector: num, time: num) {
+  select entitiesByCondition(entity.hasTag("indicator", selector));
+
+  line shrinkAmount: vec = vec(1 / time);
+
+  while (selectedEntity.exists()) {
+    wait(1);
+    selectedEntity.setDisplayInterpolation(1);
+    line scale = selectedEntity.displayEntityScale.subtract(shrinkAmount);
+    selectedEntity.setDisplayScale(scale);
+  }
 }

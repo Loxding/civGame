@@ -58,7 +58,7 @@ process spawnHostileMobs(Corner1: loc, Corner2: loc) {
     mob = mobs[n"%random(1,%var(mobsLength))"];
     if (mob == item("skeleton_spawn_egg")) {handSlot = item("bow");} else {handSlot = item("air");}
 
-    game.spawnMob(mobs[n"%random(1,%var(mobsLength))"], location);
+    game.spawnMob(mob, location);
     entity.setTag("HostileMob", 0);
     entity.setEquipmentItem(litem("mobItems", "no_burn_helmet"), slot="Head");
     entity.setEquipmentItem(handSlot, slot="Main hand");

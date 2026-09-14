@@ -39,7 +39,7 @@ function getPermissions(): num {
     permLvl++; //                                                            1 = Special Player (+1)
     if (player.hasPlotPermission(permission="Builder")) {permLvl++;} //      2 = Builder        (+1)
     if (player.hasPlotPermission(permission="Developer")) {permLvl += 2;} // 3 = Developer      (+2)
-  }//                                                                        4 = All Permissions
+  } //                                                                       4 = All Permissions
   return permLvl;
 }
 

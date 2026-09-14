@@ -20,9 +20,9 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
   call genTrees(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
   call genFoliage(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
   call genCaves();
-  start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
 
   if (var.exists(firstGen)) {
+    global time = 0;
     start genWalls();
   }
 

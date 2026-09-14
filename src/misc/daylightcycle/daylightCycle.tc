@@ -6,8 +6,18 @@ process dayNightCycle() {
     wait(1, unit="Seconds");
     time += 20;
     time = time.wrap(0, 24000);
-    if (time == 1000) {start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);}
-    if (time == 13000) {start spawnHostileMobs(PlaySpaceCorner1, PlaySpaceCorner2);}
+    if (time == 1000) {
+      start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
+      select entitiesByCondition(entity.hasTag("HostileMob"));
+      filter byCondition(selectedEntity.armorItems.contains(litem("mobItems", "no_burn_helmet")));
+      selectedEntity.setEquipmentItem(item("air"), slot="Head");
+      select reset;
+    }
+
+    if (time == 13000) {
+      start spawnHostileMobs(PlaySpaceCorner1, PlaySpaceCorner2);
+      start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
+    }
   }
 
   player.setBossBar(s"", 1, 1, 4, color="White", skyEffect="Create fog");
