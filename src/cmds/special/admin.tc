@@ -1,25 +1,54 @@
 function kill(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
+  if (player.isHoldingItem(item("totem_of_undying"), hand="Main hand")) {player.setEquipmentItem(item("air"), slot="Main hand");}
+  if (player.isHoldingItem(item("totem_of_undying"), hand="Off hand")) {player.setEquipmentItem(item("air"), slot="Off hand");}
   player.damage(100);
+
+  if (args.len() > 1) {
+    select reset;
+    notice(s"Attempted to Kill %index(args,2)", 5);
+  } else {
+    notice(s"Successfully Killed", 4);
+  }
 }
 
 function "@heal"(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.heal(100);
+
+  if (args.len() > 1) {
+    select reset;
+    notice(s"Attempted to Heal %index(args,2)", 5);
+  } else {
+    notice(s"Successfully Healed", 4);
+  }
 }
 
 function "@feed"(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.setFoodLevel(20);
+
+  if (args.len() > 1) {
+    select reset;
+    notice(s"Attempted to Feed %index(args,2)", 5);
+  } else {
+    notice(s"Successfully Fed", 4);
+  }
 }
 
 function "@saturate"(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.setSaturationLevel(20);
+
+  if (args.len() > 1) {
+    select reset;
+    notice(s"Attempted to Saturate %index(args,2)", 5);
+  } else {
+    notice(s"Successfully Saturated", 4);
+  }
 }
 
 function "@all"(args: list[str]) {
-  if (args.len() > 1) {select playersByName(args[2]);}
   call "@heal"(args);
   call "@feed"(args);
   call "@saturate"(args);
@@ -28,4 +57,11 @@ function "@all"(args: list[str]) {
 function kick(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.kick();
+
+  if (args.len() > 1) {
+    select reset;
+    notice(s"Attempted to Kick %index(args,2)", 5);
+  } else {
+    notice(s"Successfully Kicked", 4);
+  }
 }
