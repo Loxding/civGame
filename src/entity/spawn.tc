@@ -1,9 +1,10 @@
-function spawnMobs(Corner1: loc, Corner2: loc) {
+process spawnMobs(Corner1: loc, Corner2: loc) {
 
   line repeatFor: num = (safeDistance * 0.5).ceil();
 
-  select entitiesByCondition(entity.hasTag("PassiveMobs"));
-  if (game.selectionSize > repeatFor) {return;}
+  select entitiesByCondition(entity.hasTag("PassiveMob"));
+  if (game.selectionSize >= repeatFor) {return;}
+  repeatFor -= game.selectionSize;
   select reset;
 
   line location: loc;
@@ -27,18 +28,21 @@ function spawnMobs(Corner1: loc, Corner2: loc) {
   }
 }
 
-function spawnHostileMobs(Corner1: loc, Corner2: loc) {
+process spawnHostileMobs(Corner1: loc, Corner2: loc) {
 
   line repeatFor: num = (safeDistance * 0.5).ceil();
 
-  select entitiesByCondition(entity.hasTag("HostileMobs"));
-  if (game.selectionSize > repeatFor) {return;}
+  select entitiesByCondition(entity.hasTag("HostileMob"));
+  if (game.selectionSize >= repeatFor) {return;}
+  repeatFor -= game.selectionSize;
   select reset;
 
   line location: loc;
   line count: num;
   line mobs: list[item] = [item("zombie_spawn_egg"), item("skeleton_spawn_egg"), item("spider_spawn_egg"), item("creeper_spawn_egg")];
   line mobsLength: num = mobs.len();
+  line mob: item;
+  line handSlot: item;
 
   repeat (repeatFor) {
     wait(1);
@@ -51,7 +55,12 @@ function spawnHostileMobs(Corner1: loc, Corner2: loc) {
       location = location.shiftOnAxis(1, coord="Y");
     }
 
+    mob = mobs[n"%random(1,%var(mobsLength))"];
+    if (mob == item("skeleton_spawn_egg")) {handSlot = item("bow");} else {handSlot = item("air");}
+
     game.spawnMob(mobs[n"%random(1,%var(mobsLength))"], location);
     entity.setTag("HostileMob", 0);
+    entity.setEquipmentItem(litem("mobItems", "no_burn_helmet"), slot="Head");
+    entity.setEquipmentItem(handSlot, slot="Main hand");
   }
 }

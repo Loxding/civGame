@@ -1,0 +1,2 @@
+function passivemobs() {start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);}
+function hostilemobs() {start spawnHostileMobs(PlaySpaceCorner1, PlaySpaceCorner2);}

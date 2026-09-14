@@ -8,6 +8,9 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
   line currentPlayerCount = maxPlayerCount;
 
   if (var.exists(firstGen)) {
+    select entitiesByCondition(entity.hasTag("HostileMob") || entity.hasTag("PassiveMob"));
+    selectedEntity.remove();
+    select reset;
     call clearMap();
     call genFloor();
   }
@@ -17,7 +20,7 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
   call genTrees(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
   call genFoliage(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
   call genCaves();
-  call spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
+  start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
 
   if (var.exists(firstGen)) {
     start genWalls();

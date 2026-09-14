@@ -41,7 +41,40 @@ function varsOnLoad() {
     "αϬᏨȡℯƒℊℎᎥℑҡℓᗰℵℴᕵᕴℜᏕᖶ∪Ꮙѡ᙭௶Ꮓ ᗩᗷᑢᗫᘿᖴᏩᕼᓰℐᏦᒪℳℕℴᕵℚᖇᏕτᑘᐺᘺ᙭ᖻℤ 1234567890 ()[]{}.",
     "卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 ⺅⼰⼹ㄐㄎꡥ㇇⽇꡴⼝ 𛰧𛰨［］｛｝᩿"
   ];
-  declare global indicatorColors:dict[str] = {};
+  declare global indicatorColors:dict[str] = {
+    "block_explosion": "",
+    "campfire": "",
+    "contact": "",
+    "cramming": "",
+    "custom": "",
+    "dragon_breath": "",
+    "drowning": "",
+    "dryout": "",
+    "entity_attack": "",
+    "entity_explosion": "",
+    "entity_sweep_attack": "",
+    "fall": "",
+    "falling_block": "",
+    "fire": "",
+    "fire_tick": "",
+    "fly_into_wall": "",
+    "freeze": "",
+    "hot_floor": "",
+    "kill": "",
+    "lava": "",
+    "lightning": "",
+    "magic": "",
+    "melting": "",
+    "poison": "",
+    "projectile": "",
+    "sonic_boom": "",
+    "starvation": "",
+    "suffocation": "",
+    "thorns": "",
+    "void": "",
+    "wither": "",
+    "world_border": "",
+  };
 
   call createTabList();
 

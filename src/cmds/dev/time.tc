@@ -1,0 +1,9 @@
+function time(args: list[str]) {
+  if (args.len() == 1) {
+    notice(s"You must input a number", 3);
+    return;
+  } else {
+    time = n"%index(args, 2)";
+    notice(s"Set time to %var(time)", 5);
+  }
+}

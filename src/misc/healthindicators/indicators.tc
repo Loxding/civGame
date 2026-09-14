@@ -1,3 +1,19 @@
-function indicator() {
-  event.damageCause;
+process indicator() {
+  line color: str = indicatorColors[event.damageCause];
+  line damage: num = event.damage;
+  line x: num = num.randomd(-0.7, 0.7);
+  line y: num = num.randomd(-0.7, 0.7);
+  line z: num = num.randomd(-0.7, 0.7);
+  line location: loc = player.eyeLocation.shiftAllAxes(x, y, z);
+  line timeSpawned = game.ticksSinceStartup;
+
+  if (color == "") {color = "gray";}
+
+  game.spawnTextDisplay(location, txt.parseExpression("<%var(color)>%var(damage)"));
+  entity.setTag("indicator", timeSpawned);
+  select entitiesByCondition(entity.hasTag("indicator", timeSpawned));
+  selectedEntity.setTextDisplayBackground(0);
+  selectedEntity.setTextDisplayTextShadow();
+  wait(3, unit="Seconds");
+  selectedEntity.remove();
 }
