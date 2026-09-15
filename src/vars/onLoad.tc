@@ -6,7 +6,7 @@ function varsOnLoad() {
   declare global MAP_INCREASE: num = 25;
   declare global generated_with_player_count: num = 0;
   declare global currentSeed: num = n"%random(0,1000)";
-  declare global maxPlayerCount: num = 1;
+  declare global maxPlayerCount: num = 0;
   declare global safeDistance: num = MAP_INCREASE;
   declare global MAP_CORNER_1: loc = loc(0.5, 49.5, 0.5);
   declare global MAP_CORNER_2: loc = loc(1000.5, 49.5, 1000.5);

@@ -31,7 +31,7 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
 
 function withinArea(playerCount: num, location: loc): num {
   if (location.isNear(MAP_CENTER, safeDistance, shape="Circle")
-    && (!location.isNear(MAP_CENTER, (MAP_INCREASE * generated_with_player_count), shape="Circle") || generated_with_player_count == 0)) {return 1;}
+    && (!location.isNear(MAP_CENTER, (MAP_INCREASE * playerCount), shape="Circle") || playerCount == 0)) {return 1;}
   else {return 0;}
 }
 
