@@ -1,3 +1,9 @@
+/**
+ * One-time setup of the static header/footer text templates (declared as globals here so
+ * tabUpdate() can freely re-read them every time it recomputes the tab list). Called once
+ * from varsOnLoad(). TAB_FOOTER_TOP/BOTTOM are declared but left as empty strings —
+ * currently no footer content beyond what tabUpdate() computes at runtime.
+ */
 function createTabList() {
 
   line hr: str = "<red>" + "-".repeat(50) + "</red>";

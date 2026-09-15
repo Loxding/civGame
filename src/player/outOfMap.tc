@@ -1,3 +1,10 @@
+/**
+ * Boundary enforcement: if the player has wandered outside the safe circle AND fallen
+ * below Y=0 (i.e. actually off the edge into the void, not just near the wall), kills
+ * them with a damage burst (instant-respawn toggled around it so it doesn't trigger a
+ * normal death animation/drop delay). Called from playerevents/move.tc on every move
+ * outside the safe circle.
+ */
 function outOfMap() {
   if (!default.isNearLocation(MAP_CENTER, safeDistance) && default.y < 0) {
     default.setInstantRespawn(instantRespawn="Enable");
@@ -6,6 +13,14 @@ function outOfMap() {
   }
 }
 
+/**
+ * DEAD CODE: never called from anywhere in the project (confirmed by project-wide grep).
+ * Looks like the intended companion to outOfMap() — drop the player's inventory and
+ * launch it skyward when they fall out of the map — but outOfMap() only does the "kill
+ * them" half of that behavior; this "eject their items" half was never wired in
+ * (presumably meant to run instead of, or alongside, outOfMap()'s damage(99) call).
+ * See CLAUDE-BUGS.md #9.
+ */
 function diedDueToStupid() {
   if (!player.isNearLocation(MAP_CENTER, safeDistance) && player.y < 0) {
     for (line i of player.inventoryMenuItems) {

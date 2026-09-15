@@ -1,3 +1,14 @@
+/**
+ * The single shared handler for every inventory menu in the project (commands list,
+ * @doctor, @gamemode, the emergency quit screen): reads the `"command"` tag off whatever
+ * item was clicked and feeds it into commandRunner(), same as typing that command in chat.
+ *
+ * BROKEN: passes an empty list `[]` for commandRunner's `commandArguments` parameter, but
+ * commandRunner immediately overwrites its `command` param by reading
+ * `commandArguments[1]` — off an empty list, discarding the `command` value read from the
+ * clicked item's tag right above. Net effect: no menu button in the project currently does
+ * what it's supposed to. See CLAUDE-BUGS.md #3 (fix belongs in commandRunner, not here).
+ */
 playerevent clickMenuSlot {
   if (event.clickedSlotItem.hasTag("command")) {
     line command = event.clickedSlotItem.getTag("command") as str;

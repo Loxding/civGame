@@ -1,3 +1,16 @@
+/**
+ * Started once at server startup (vars/onLoad.tc). Advances the global `time` every
+ * second and wraps it 0-24000, triggering mob top-ups at dawn (1000, also strips the
+ * no-burn helmet off surviving hostiles so they burn in daylight again) and dusk (13000).
+ *
+ * BROKEN: the trailing `player.setBossBar(...)`/`player.setFogDistance(...)` calls after
+ * the `repeat { }` loop are unreachable — that loop has no count and no `break`, so it
+ * never exits and this process never returns. These two lines look like they were meant
+ * to clear the join-time fog boss bar once the cycle takes over; as written they never
+ * run. Also, even if reachable, `player`/no per-player target here is questionable since
+ * this process is started globally with no player context — probably wants `allPlayers`.
+ * See CLAUDE-BUGS.md #6.
+ */
 process dayNightCycle() {
   declare global time: num = 900;
 

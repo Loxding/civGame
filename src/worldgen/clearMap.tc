@@ -1,3 +1,14 @@
+/**
+ * Replaces the entire generation area with air (in spacing-sized column chunks, batched
+ * via writeTransaction/applyTransaction + doClearWait() between rows) ahead of a full
+ * regen. Called by terrainGen() when `firstGen` is set.
+ *
+ * Reached as a player command via the `clearmap()` wrapper in cmds/max/map.tc — dispatch
+ * calls functions by exact case-sensitive name, and commandParcer.tc registers the command
+ * as all-lowercase "clearmap", so this capitalized `clearMap()` needed that thin wrapper
+ * rather than being callable directly. (Previously this command had no wrapper at all and
+ * was broken — see CLAUDE-BUGS.md #2, now fixed.)
+ */
 function clearMap() {
   line spacing: num = 200;
   line XCoord1: num = MAP_CORNER_1.getCoordinate(coord="X");
@@ -29,6 +40,7 @@ function clearMap() {
   allPlayers.removeBossBar(1);
 }
 
+/** Blocks until DiamondFire has finished applying all pending block transactions (`game.applyTransaction()` is async — this is the standard drain pattern used throughout worldgen/). */
 function doClearWait() {
   while (game.activeBlockTransactions > 0) {
     wait(1);

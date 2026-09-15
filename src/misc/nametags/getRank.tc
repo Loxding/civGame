@@ -1,3 +1,19 @@
+/**
+ * Sets this player's per-player rank appearance globals (`%uuid_COLOR_1/2`,
+ * `%uuid_ICON_BEFORE/AFTER`) by checking DF plot permissions from lowest to highest and
+ * letting later, higher checks overwrite earlier ones — so a player who matches multiple
+ * tiers ends up with the highest one's look. These four globals are the single source of
+ * truth for nametag color/icon, chat formatting, and tab-list rendering (CLAUDE.md:
+ * "rank appearance is changed in getRank() only"). Called once from onJoin().
+ *
+ * `%uuid_COLOR_2` and `%uuid_ICON_AFTER` are intentionally left unset by every rank tier
+ * below (both stay at their defaults — "white" and "" — for everyone right now). They're
+ * reserved for a planned leaderboard feature: top-ranked players are meant to get a
+ * trailing icon (ICON_AFTER) plus a matching COLOR_2, once the leaderboard exists to
+ * source that ranking from. Not a bug — just not wired up yet. When that lands, note the
+ * dead-code issue in spawnTag.tc's refreshNameTag() (CLAUDE-BUGS.md #5) will need fixing
+ * first, or the new ICON_AFTER chat-tag logic still won't ever run.
+ */
 function getRank() {
   declare global "%uuid_COLOR_1": str = "white";
   declare global "%uuid_COLOR_2": str = "white";

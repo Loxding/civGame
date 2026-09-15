@@ -1,3 +1,10 @@
+/**
+ * Teleports `Player` to a random point inside Corner1..Corner2 that's also within the
+ * current safe circle, raised up to the first open-air block. Defaults to the full map
+ * corners flattened to Y=0, which is the "spawn anywhere in the world" case used on join/
+ * respawn/leave-emergency-screen; callers can pass tighter corners to constrain where a
+ * specific spawn happens (e.g. after regenmap's spectator hop).
+ */
 function spawnPlayer(
   Corner1: loc = MAP_CORNER_1,
   Corner2: loc = MAP_CORNER_2,

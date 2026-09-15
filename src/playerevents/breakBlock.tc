@@ -1,1 +1,8 @@
-
+/**
+ * ORPHAN: this file is empty — no `playerevent breakBlock { }` is declared here or
+ * anywhere else in the project. Kept as a placeholder (e.g. for a future anti-grief or
+ * bedrock/floor-protection check, mirroring placeBlock.tc's boundary enforcement), but
+ * currently does nothing: players can break any block they can reach with no restriction
+ * from this file. If nothing is planned for it, consider deleting it rather than leaving
+ * an empty file with no indication of intent. See CLAUDE-BUGS.md #9.
+ */

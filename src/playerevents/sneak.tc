@@ -1,11 +1,14 @@
+/** Shrinks the nametag into a small head-icon badge while sneaking (a common "don't block your own view" nametag trick). */
 playerevent sneak {
   nameTagSneak();
 }
 
+/** Restores the nametag to its normal full-size styling when sneak is released. */
 playerevent unsneak {
   nameTagUnsneak();
 }
 
+/** Returns this player's rank icons, falling back to a plain "○" bullet on either side if the rank has none set. */
 function ifIconsExist(): str, str {
   line before = "○ ";
   line after = " ○";
@@ -16,6 +19,7 @@ function ifIconsExist(): str, str {
   return before, after;
 }
 
+/** Restores the nametag entity to full scale/opacity/position and re-applies its last styled text (read back from the "NTtxt" tag styleNameTag() stored). */
 function nameTagUnsneak() {
   select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
   line height: num = selectedEntity.getTag("NTheight") as num;
@@ -28,6 +32,7 @@ function nameTagUnsneak() {
   select reset;
 }
 
+/** Shrinks the nametag entity down to a small `<head>` badge with the rank icons on either side, in place of the full name+gradient text. */
 function nameTagSneak() {
   line before, line after = ifIconsExist();
   line playerName = "%default";

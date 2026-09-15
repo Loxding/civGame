@@ -1,3 +1,10 @@
+/**
+ * `@loadchunkswplayer` — force-loads every chunk under the map by physically teleporting
+ * the caller through a grid of points (spectator-adjacent trick to make the server
+ * actually load/generate chunks, since DF has no direct "load chunk" action). Leaves the
+ * caller wherever the last teleport landed rather than returning them — expected to be a
+ * one-off dev utility, not something run casually.
+ */
 function loadchunkswplayer() {
   line spacing: num = 15;
   line XCoord1: num = MAP_CORNER_1.getCoordinate(coord="X");

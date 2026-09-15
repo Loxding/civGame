@@ -1,3 +1,17 @@
+/**
+ * The live terrain-generation pipeline (the one actually called by gameevents/startup.tc,
+ * @regenmap, and @increasemapsize — despite CLAUDE.md's older docs referring to a separate
+ * "terrainGen-beta" file, that file doesn't exist; this IS the current generator, genMap/
+ * genOres/genTrees/genFoliage all live below in this same file).
+ *
+ * On `firstGen`, wipes existing mobs, clears the map, and rebuilds the water floor before
+ * regenerating terrain/ores/trees/foliage for the whole safe area and (re)building the
+ * outer walls. Without `firstGen`, only fills in whatever `withinArea()` considers "new"
+ * for the current player count — this is the incremental-growth path used for player-count-
+ * based map growth. That trigger mechanism is currently disabled/being redesigned (see
+ * vars/onLoad.tc's onJoin()), so this path isn't driven by anything today, but the logic
+ * itself is intended to be reused once the new trigger is built. See CLAUDE-BUGS.md #1.
+ */
 function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", firstGen?: num) {
 
   if (!var.exists(global currentSeed)) {global currentSeed = seed;}
@@ -29,12 +43,32 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
   generated_with_player_count = currentPlayerCount;
 }
 
+/**
+ * True if `location` is inside the safe circle AND outside the ring already generated for
+ * a smaller player count — this is what lets @increasemapsize grow the map incrementally
+ * instead of regenerating everything. Pass `playerCount == 0` to disable the inner-ring
+ * exclusion entirely and just check "anywhere in the current safe area" (used by mob
+ * spawning, which doesn't care about growth rings).
+ *
+ * NOTE: this function's logic is sound and reusable, but nothing currently drives it with a
+ * *changing* player count — `global safeDistance` (the outer bound) isn't updated after
+ * startup because player-count-based map growth is planned to be reworked into a new
+ * trigger mechanism (the old one is intentionally commented out in vars/onLoad.tc's
+ * onJoin()). See CLAUDE-BUGS.md #1. This is the piece the new trigger should be able to
+ * call into once it exists.
+ */
 function withinArea(playerCount: num, location: loc): num {
   if (location.isNear(MAP_CENTER, safeDistance, shape="Circle")
     && (!location.isNear(MAP_CENTER, (MAP_INCREASE * playerCount), shape="Circle") || playerCount == 0)) {return 1;}
   else {return 0;}
 }
 
+/**
+ * Walks every column in the Corner1..Corner2 grid and calls generateColumn() on the ones
+ * `withinArea()` says are actually new, showing progress on a boss bar. Yields manually via
+ * a counted budget (`count`/`blocksInRow`) rather than transactions — each column does its
+ * own individual setBlock/setRegion calls in generateColumn(), it isn't batched.
+ */
 function genMap(Corner1: loc, Corner2: loc, currentPlayerCount: num, dividedWait: num) {
 
   line Center: loc = loc.getCenter(Corner1, Corner2);
@@ -59,6 +93,13 @@ function genMap(Corner1: loc, Corner2: loc, currentPlayerCount: num, dividedWait
   allPlayers.removeBossBar(1);
 }
 
+/**
+ * Places one vertical column: samples 2D gradient noise at `Location` to pick a surface
+ * height offset, then stacks stone/dirt/grass up to that height with bedrock at the very
+ * bottom. The knobbed constants below (Frequency/Marbling/Octaves/etc.) are the tunable
+ * parameters of `num.getGradientNoise` — see project_patterns.md for the full argument
+ * order/meaning if retuning terrain shape.
+ */
 function generateColumn(Location: loc) {
 
   // Gradient Values:
@@ -106,6 +147,7 @@ function generateColumn(Location: loc) {
   game.setBlock(item("bedrock"), Location);
 }
 
+/** Bone-meals random grass-block surface points across the play area to grow decorative foliage. `cpc` = current player count, forwarded straight into withinArea(). */
 function genFoliage(Corner1: loc, Corner2: loc, cpc: num) {
   line location: loc;
   line count: num;
@@ -130,6 +172,7 @@ function genFoliage(Corner1: loc, Corner2: loc, cpc: num) {
   }
 }
 
+/** Scatters oak/big-oak trees across the play area at random surface (air-above-solid) points. `cpc` = current player count, forwarded straight into withinArea(). */
 function genTrees(Corner1: loc, Corner2: loc, cpc: num) {
 
   line location: loc;
@@ -156,10 +199,23 @@ function genTrees(Corner1: loc, Corner2: loc, cpc: num) {
   }
 }
 
+/**
+ * STUB — empty function body. Already wired into the pipeline (terrainGen() calls this on
+ * every run), but it currently does nothing, so no caves are ever generated. See
+ * CLAUDE-BUGS.md #9/#10 for a suggested implementation approach (reuse the
+ * num.getGradientNoise pattern from generateColumn(), 3D this time, and carve air below
+ * some threshold).
+ */
 function genCaves() {
   // Implementation for generating caves
 }
 
+/**
+ * Scatters ore blocks through the top ~35 blocks of solid stone below the surface. Each
+ * random point in stone can qualify for several ore types depending on depth (`ly`), and
+ * one is picked at random from whichever list it built up. `cpc` = current player count,
+ * forwarded straight into withinArea().
+ */
 function genOres(Corner1: loc, Corner2: loc, cpc: num) {
   line location: loc;
   line count: num;

@@ -1,3 +1,4 @@
+/** `@leave` — kicks the calling player from the plot. That's the whole feature. */
 function leave() {
   player.kick();
 }

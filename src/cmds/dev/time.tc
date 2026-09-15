@@ -1,3 +1,9 @@
+/**
+ * `@time <amount>` — manually overrides the global `time` variable (0-24000, wrapped by
+ * dayNightCycle()'s own tick loop). Note the function name and the global variable it
+ * writes are both called `time` — they're in different namespaces (function vs. variable)
+ * so it compiles fine, but it's an easy name to trip over when searching the codebase.
+ */
 function time(args: list[str]) {
   if (args.len() == 1) {
     notice(s"You must input a number", 3);

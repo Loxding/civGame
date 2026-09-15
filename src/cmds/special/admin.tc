@@ -1,3 +1,8 @@
+/**
+ * `@kill [name]` — kills the caller, or the named player if given. Strips a totem of
+ * undying from either hand first so it can't save them, then applies 100 damage
+ * (well above any possible max health) rather than a dedicated "kill" action.
+ */
 function kill(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   if (player.isHoldingItem(item("totem_of_undying"), hand="Main hand")) {player.setEquipmentItem(item("air"), slot="Main hand");}
@@ -12,6 +17,7 @@ function kill(args: list[str]) {
   }
 }
 
+/** `@heal <name>` — admin variant of heal(): full-heals the named player, no cooldown, no self-target support (contrast with the player-facing `heal()` in cmds/default/helpful.tc). */
 function "@heal"(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.heal(100);
@@ -24,6 +30,7 @@ function "@heal"(args: list[str]) {
   }
 }
 
+/** `@feed <name>` — admin variant of feed(): fills the named player's hunger bar, no cooldown. */
 function "@feed"(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.setFoodLevel(20);
@@ -36,6 +43,7 @@ function "@feed"(args: list[str]) {
   }
 }
 
+/** `@saturate <name>` — admin variant of saturate(): tops up the named player's saturation, no cooldown. */
 function "@saturate"(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.setSaturationLevel(20);
@@ -48,12 +56,14 @@ function "@saturate"(args: list[str]) {
   }
 }
 
+/** `@all <name>` — runs the @heal/@feed/@saturate admin variants on the named player back to back. */
 function "@all"(args: list[str]) {
   call "@heal"(args);
   call "@feed"(args);
   call "@saturate"(args);
 }
 
+/** `@kick [name]` — kicks the caller, or the named player if given, from the server entirely (not just the plot). */
 function kick(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.kick();

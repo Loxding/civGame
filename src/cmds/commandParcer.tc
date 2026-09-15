@@ -1,7 +1,14 @@
+/** The command router table. Keyed by command name; each entry is {permLvl, description, atlases, icon, args?, pos?, pointer?, pointsTo?}. Populated once by commandList(). */
 declare global commands: dict[dict[any]];
+/** Hex colors indexed by the `color` argument of notice(). */
 declare global noticeColors: list[str];
+/** Hex color palette; currently only ever assigned to, never read anywhere in src/ — looks unused. */
 declare global textColors: list[str];
 
+/**
+ * Fills noticeColors and (the unused) textColors. Despite the name this does not
+ * touch the `commands` table's per-command colors — it's just two color palettes.
+ */
 function textColors() {
   noticeColors = [
     "#FF6972", // Red
@@ -29,6 +36,12 @@ function textColors() {
   ];
 }
 
+/**
+ * Computes the calling player's numeric permission level by summing DF plot-permission
+ * checks. 0 = plain player, +0.1 whitelisted, +1 dev-or-builder, +1 more if Builder,
+ * +2 more if Developer (so max is 4). Compared against a command's `permLvl` in
+ * validateCommand(). See CLAUDE.md's "Permission levels" section for the full table.
+ */
 function getPermissions(): num {
   // Declare Permission Level
   line permLvl: num = 0; //                                                  0 = Normal Player / No Permissions
@@ -43,6 +56,20 @@ function getPermissions(): num {
   return permLvl;
 }
 
+/**
+ * Builds the `commands` table (one entry per real command) and then auto-generates a
+ * second pass of alias entries: for every string in an entry's `atlases`, inserts
+ * {"permLvl", "pointer": "true", "pointsTo": realCommandName} under the alias key.
+ * commandRunner() follows `pointer`/`pointsTo` to resolve an alias back to its real
+ * command before dispatching.
+ *
+ * NOTE: "settings" (permLvl 0, aliases "!"/"setting"/"shelp") has no working dispatch
+ * target and will error if run — cmds/default/settings.tc is empty, there is no
+ * `function settings(...)` anywhere in the project. See CLAUDE-BUGS.md #2.
+ * ("clearmap" had the same class of problem — dispatch lowercases the command word, but
+ * the real implementation was `function clearMap()`, capital M — fixed via a
+ * `function clearmap()` wrapper in cmds/max/map.tc.)
+ */
 function commandList() {
   commands = {
     "help": {"permLvl": 0, "description": "Displays help information.", "atlases": ["info", "?"], "icon": item("book"), "pos": 4},
@@ -92,7 +119,29 @@ function commandList() {
   }
 }
 
-function commandRunner(command: str, playerUUID: str, commandArguments: list[str], permLvl?: num) {
+/**
+ * Central dispatcher for every command in the project, whether typed in chat
+ * (playerevents/command.tc) or clicked in any inventory menu (playerevents/clickMenuSlot.tc).
+ * Resolves aliases via the `pointer`/`pointsTo` fields commandList() generates, checks
+ * permissions, then dynamically calls the target function by name: `call "%var(command)"(...)`.
+ *
+ * BROKEN for the menu-click path: the `command` parameter below is immediately thrown
+ * away and recomputed from `commandArguments[1]`. That's fine when called from the chat
+ * handler (commandArguments[1] IS the typed command word), but clickMenuSlot.tc calls
+ * this with an EMPTY commandArguments list, so `commandArguments[1]` can never resolve to
+ * the clicked item's actual command tag — every menu button in the game is currently
+ * broken because of this line. See CLAUDE-BUGS.md #3 for the one-line fix
+ * (`command = command.setCase(...)` instead of re-deriving it from commandArguments[1]).
+ */
+function commandRunner(
+  /** BROKEN: overwritten on the very next line instead of being used — see note above. */
+  command: str,
+  /** Unused inside this function; kept for callers that may want it (e.g. future logging). */
+  playerUUID: str,
+  /** commandArguments[1] is the command word itself; real arguments start at [2]. */
+  commandArguments: list[str],
+  permLvl?: num
+) {
   command = commandArguments[1].setCase(case="lowercase");
 
   if (validateCommand(command, permLvl) == 1) {
@@ -114,6 +163,7 @@ function commandRunner(command: str, playerUUID: str, commandArguments: list[str
 
 }
 
+/** Returns 1 if `command` exists in the `commands` table and `permLvl` meets its required permLvl, else 0. */
 function validateCommand(command: str, permLvl: num): num { // 0 = Does not Exist or does not have permission, 1 = Has permission
   if (!commands.hasKey(command)) {return 0;} // Ensures the command exists
   line commandPermLvl: str = str.setToString(commands[command]["permLvl"]);
@@ -121,7 +171,12 @@ function validateCommand(command: str, permLvl: num): num { // 0 = Does not Exis
   return 1; // Command exists and player has sufficient permissions
 }
 
-function notice(message: txt, color: num) {
+/** Standard player-facing message helper: "! <message>" colored via noticeColors[color]. */
+function notice(
+  message: txt,
+  /** Index into the global `noticeColors` palette (1-based; see textColors()). */
+  color: num
+) {
   player.sendMessage(
     txt.parseExpression("<%index(noticeColors,%var(color))>")
     + s"<b>! </b><#a0ffff>%var(message)</#a0ffff>"

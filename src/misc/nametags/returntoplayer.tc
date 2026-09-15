@@ -1,3 +1,7 @@
+/**
+ * Re-attaches (rides) this player's nametag entity and un-hides it — the counterpart to
+ * playerevents/death.tc, which hides the tag while the player is dead. Called on respawn.
+ */
 function returnNameTags() {
   select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
   selectedEntity.ride(player.uuid);

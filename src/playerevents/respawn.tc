@@ -1,3 +1,8 @@
+/**
+ * On respawn: if terrain somehow isn't ready yet, hold the player in spectator until it
+ * is (mirrors the same gate in join.tc). Then track recent-death frequency (diedRecently)
+ * to catch death-loop players, and place/re-attach them (spawnPlayer, returnNameTags).
+ */
 playerevent respawn {
   if (!var.exists(global terrainGenerated)) {
     while (!var.exists(global terrainGenerated)) {
@@ -12,6 +17,13 @@ playerevent respawn {
   call returnNameTags();
 }
 
+/**
+ * Increments the per-player `%uuid-died-recently` counter, shows the emergency quit
+ * screen once it hits 4 within a rolling 20s window, then decrements it again after 20s
+ * so old deaths age out. Note the threshold here (>= 4) doesn't match the notice text in
+ * showQuitScreen() below, which says "five or more" — pick one and fix the other. See
+ * CLAUDE-BUGS.md #8.
+ */
 process diedRecently {
   global "%uuid-died-recently"++;
   if (global "%uuid-died-recently" >= 4) {
@@ -21,6 +33,12 @@ process diedRecently {
   global "%uuid-died-recently"--;
 }
 
+/**
+ * Puts a death-looping player in spectator and shows a minimal menu with a single
+ * "Leave" item — closing the menu instead (handled by playerevents/closemenu.tc) is
+ * treated as "rejoin normally". The `%uuid-emergencyQuitScreen` flag set here is what lets
+ * closeInventory tell "this specific menu was closed" apart from any other menu closing.
+ */
 function showQuitScreen() {
   line a: item = litem("menuItems", "blank_slot");
   line b: item = commands["leave"]["icon"] as item

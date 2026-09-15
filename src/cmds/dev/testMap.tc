@@ -1,4 +1,0 @@
-function testlevel(args: list[str]) {
-  line fname = "BuildSchematic";
-  call "%var(fname)"("TJTCDM", player.location);
-}

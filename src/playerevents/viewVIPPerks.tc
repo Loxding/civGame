@@ -1,8 +1,14 @@
+/**
+ * STUB / UNFINISHED: `player.showInventoryMenu()` is called with zero item arguments, so
+ * `@vip` currently opens a completely empty 9-slot menu — no perk items are ever shown.
+ * See CLAUDE-BUGS.md #9.
+ */
 function ViewVIPPerks() {
   player.showInventoryMenu();
   player.removeInventoryMenuRow(2);
 }
 
+/** `@vip` — see ViewVIPPerks() above; currently opens an empty menu. */
 function vip() {
   ViewVIPPerks();
 }

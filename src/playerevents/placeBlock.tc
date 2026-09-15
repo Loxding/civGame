@@ -1,3 +1,4 @@
+/** Boundary enforcement for placement: blocks placement below Y=1 outright, and lets anything placed outside the safe circle land but immediately schedules it to be cracked away (breakPlacedBlock). */
 playerevent placeBlock {
   if (event.blockLocation.y < 1) {event.cancel(); endthread;}
   if !(event.blockLocation.isNear(MAP_CENTER, safeDistance, shape="Circle")) {
@@ -5,6 +6,7 @@ playerevent placeBlock {
   }
 }
 
+/** Plays a block-fracture animation on an out-of-bounds placed block over ~10 stages, then knocks it loose as a falling block if the player didn't mine it back themselves in time. */
 process breakPlacedBlock(blockLoc: loc, waitbetween: num = 5) {
   repeat (line index to 10) {
     if (game.blockEquals(blockLoc, item("air"))) {break;}

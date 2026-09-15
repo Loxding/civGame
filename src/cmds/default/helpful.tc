@@ -1,3 +1,10 @@
+/**
+ * `@die` — kills the player, with a one-shot "type it again within 10s to confirm" guard
+ * using the per-player global `%uuid_Suicide` (0 = no pending confirmation, 1 = pending).
+ * Note: whichever branch runs, a fresh resetVarTimer(10, ...) is started, so a second
+ * confirming call effectively resets its own 10s window rather than reusing the first one
+ * — harmless here since it self-clears to 0 either way, just slightly redundant.
+ */
 function die() {
   global "%uuid_Suicide"++;
   if (global "%uuid_Suicide" == 1) {
@@ -10,11 +17,30 @@ function die() {
   }
 }
 
+/**
+ * Generic one-shot delayed reset: waits `seconds` then zeroes the named global variable.
+ * `resetVar` is a variable NAME (e.g. "%uuid_Suicide"), interpolated via %var() so this
+ * one process body can reset any per-player flag. Used by die()'s confirm window.
+ */
 process resetVarTimer(seconds: num, resetVar: str) {
   wait(seconds, unit="Seconds");
   global "%var(resetVar)" = 0;
 }
 
+/**
+ * Generic cooldown countdown, shared by heal()/feed()/saturate(): sets the named
+ * cooldown variable to `seconds` and ticks it down to 0, updating a companion
+ * "<resetVar>_icon" variable from COOLDOWN_ICONS (empty -> half-elapsed -> done) so the
+ * doctor() menu can show live cooldown icons.
+ *
+ * MINOR BUG (harmless): the guard on line below meant to say "only update the icon to
+ * the half-way icon (i2) once, when not already set to it" is written
+ * `!global "..._icon" != i2`, and `!` binds tighter than `!=` in this language (verified:
+ * `!a != b` compiles as `(!a) != b`), so it collapses to a comparison that's always true.
+ * In practice this just means the icon gets redundantly reassigned every second instead
+ * of once — no visible symptom, but it's not doing what it reads like it's doing.
+ * See CLAUDE-BUGS.md #8.
+ */
 process countDownVarTimer(seconds: num, resetVar: str) {
   global "%var(resetVar)_icon" = COOLDOWN_ICONS[1];
   global "%var(resetVar)" = seconds;
@@ -32,6 +58,7 @@ process countDownVarTimer(seconds: num, resetVar: str) {
   global "%var(resetVar)" = 0;
 }
 
+/** `@heal` — full-heals the caller if `%uuid_Heal` cooldown (5 min) has expired. */
 function heal() {
   if (player.health == player.maxHealth) {
     notice(s"You are already at full health.", 3);
@@ -46,6 +73,7 @@ function heal() {
   }
 }
 
+/** `@feed` — fills the caller's hunger bar if `%uuid_Feed` cooldown (5 min) has expired. */
 function feed() {
   if (player.foodLevel == 20) {
     notice(s"You are already at full hunger.", 3);
@@ -60,6 +88,7 @@ function feed() {
   }
 }
 
+/** `@saturate` — tops up saturation if `%uuid_Saturate` cooldown (15 min) has expired. */
 function saturate() {
   if (player.foodSaturation >= 10) {
     notice(s"You are already at high saturation.", 3);
@@ -74,6 +103,13 @@ function saturate() {
   }
 }
 
+/**
+ * `@doctor` — live-updating menu (heal/feed/saturate/restore-all) that shows current
+ * cooldown icons and refreshes every 5s while open (`while (player.openInventoryTitle
+ * == menuName)`, the standard live-menu pattern in this project). Developers/builders
+ * additionally get a second row of "(A)"-tagged admin variants (@heal/@feed/@saturate/@all,
+ * which act on the last-selected player rather than the caller).
+ */
 function doctor() {
   line a = litem("menuItems", "blank_slot");
 
@@ -120,6 +156,7 @@ function doctor() {
   }
 }
 
+/** `@all` — runs heal(), feed(), and saturate() back to back (each still respects its own cooldown). */
 function all() {
   heal();
   feed();

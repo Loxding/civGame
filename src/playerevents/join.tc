@@ -1,3 +1,10 @@
+/**
+ * Full join sequence: start per-player init (onJoin), refresh the tab list, send the join
+ * message, force spectator mode while spinning on the `terrainGenerated` readiness gate
+ * (so nobody spawns into a half-generated world — see CLAUDE.md's startup order notes),
+ * then place them, apply base player settings, drop them into survival, restore their
+ * saved inventory, and start their nametag.
+ */
 playerevent join {
   start onJoin();
   call tabUpdate();
@@ -13,6 +20,7 @@ playerevent join {
   start joinNameTags();
 }
 
+/** Sends the "+ Name" / "- Name" join/leave line to everyone. No args = join (green); pass any value = leave (red). Called from here on join and from playerevents/leave.tc on leave. */
 function joinLeaveMessage(isJoin?: num) {
   if (!var.exists(isJoin)) {
     player.sendMessage(s"<green>+ <gray>%default</gray></green>");
@@ -21,6 +29,7 @@ function joinLeaveMessage(isJoin?: num) {
   }
 }
 
+/** Baseline per-join player setup: allow block edits, set health/hunger to the project's 16-heart cap, and enable death drops. */
 function playerSettings() {
   player.enableBlockModification();
   player.setCurrentHealth(16);

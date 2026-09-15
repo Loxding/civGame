@@ -1,3 +1,9 @@
+/**
+ * Builds the full-height stone-brick perimeter wall around the map (skips the inner
+ * 499x499 square so it only fills in the border ring), batched via writeTransaction and
+ * applied once at the end. Started once, only on first-ever generation
+ * (`terrainGen()` -> `if (var.exists(firstGen)) { ...; start genWalls(); }`).
+ */
 process genWalls() {
 
   line count: num = 0;
@@ -26,6 +32,7 @@ process genWalls() {
   allPlayers.removeBossBar(1);
 }
 
+/** Breaks the CALLER's enclosing loop once all block transactions have finished applying, otherwise waits `waitTime` and lets the caller's loop continue (see project_patterns.md's note on the "break the caller's loop" idiom). */
 function endIfPlaingDone(waitTime: num = 1, timeUnit: str = "Ticks"): num {
   if (game.activeBlockTransactions == 0) {
     break;

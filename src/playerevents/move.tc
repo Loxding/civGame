@@ -1,3 +1,4 @@
+/** Boundary enforcement on every move: pushes a swimming player back up (a small anti-sink nudge near the map edge) and defers the actual kill-if-out-of-bounds logic to outOfMap(). */
 playerevent move {
   if (!player.isNearLocation(MAP_CENTER, safeDistance)) {
     if (player.isSwimming()) {

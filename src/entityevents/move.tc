@@ -1,1 +1,7 @@
-
+/**
+ * ORPHAN: this file is empty — no `entityevent move { }` is declared here or anywhere
+ * else in the project. Kept as a placeholder (e.g. for a future "keep mobs inside the
+ * generated map" boundary check, mirroring playerevents/move.tc's outOfMap() call), but
+ * currently does nothing. If nothing is planned for it, consider deleting it rather than
+ * leaving an empty file with no indication of intent. See CLAUDE-BUGS.md #9.
+ */

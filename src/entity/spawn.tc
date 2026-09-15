@@ -1,3 +1,11 @@
+/**
+ * Tops up passive mobs (sheep/cow/chicken/pig) in Corner1..Corner2 up to a target count
+ * (half of `safeDistance`), skipping the top-up entirely if there are already enough.
+ * Started from dayNightCycle() at dawn (time 1000) and from `@passivemobs`.
+ * Passes `0` for withinArea()'s playerCount param on purpose — see withinArea()'s doc
+ * comment in worldgen/terrainGen.tc: 0 disables the growth-ring exclusion so mobs can
+ * spawn anywhere in the current safe area, not just in a newly-grown ring.
+ */
 process spawnMobs(Corner1: loc, Corner2: loc) {
 
   line repeatFor: num = (safeDistance * 0.5).ceil();
@@ -28,6 +36,13 @@ process spawnMobs(Corner1: loc, Corner2: loc) {
   }
 }
 
+/**
+ * Same top-up pattern as spawnMobs() but for hostiles (zombie/skeleton/spider/creeper).
+ * Each spawned mob gets a `no_burn_helmet` (see items/mobItems.tcil) so it survives into
+ * daylight; dayNightCycle() strips that helmet off again at dawn so they burn normally.
+ * Skeletons additionally get a bow. Started from dayNightCycle() at dusk (time 13000) and
+ * from `@hostilemobs`.
+ */
 process spawnHostileMobs(Corner1: loc, Corner2: loc) {
 
   line repeatFor: num = (safeDistance * 0.5).ceil();

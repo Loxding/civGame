@@ -1,3 +1,13 @@
+/**
+ * BROKEN: intended as proximity/local chat (only players within 50 blocks see a message),
+ * but the `isNearLocation` check runs against `allPlayers` as the condition target, which
+ * always includes the sender themself (trivially 0 blocks from their own location) — so
+ * this condition is either always true or requires every online player be within range,
+ * depending on DF's default AND/OR mode for a multi-target condition. Either way, the
+ * message is still sent via `allPlayers.sendMessage(...)`, which broadcasts globally
+ * regardless of the check's outcome — nothing here actually filters recipients by
+ * distance. See CLAUDE-BUGS.md #7 for a fix using `select playersByCondition(...)`.
+ */
 playerevent chat {
   event.cancel();
 

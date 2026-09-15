@@ -1,3 +1,11 @@
+/**
+ * State machine for the emergency quit screen (see playerevents/respawn.tc's
+ * showQuitScreen()): closing that specific menu (tracked via the per-player
+ * `%uuid-emergencyQuitScreen` flag, since this event fires for every menu close, not just
+ * this one) puts the player back in survival and respawns them, i.e. treats "closed the
+ * menu" as "chose to rejoin" rather than "chose to leave" (leaving is the barrier item,
+ * which routes through commandRunner -> leave() -> player.kick() instead).
+ */
 playerevent closeInventory {
   if (global "%uuid-emergencyQuitScreen" == 1) {
     global "%uuid-emergencyQuitScreen" = 0;

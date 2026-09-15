@@ -1,3 +1,9 @@
+/**
+ * `@commands` — builds and shows the "all commands" menu from the global `commands`
+ * table: one icon per non-alias entry the caller has permission to see, at its fixed
+ * `pos` if it has one, otherwise appended in reading order (adding new rows as needed).
+ * Clicking an icon round-trips through playerevents/clickMenuSlot.tc -> commandRunner().
+ */
 function commands(args: list[str]) {
   line a: item = litem("menuItems", "blank_slot");
   player.showInventoryMenu(

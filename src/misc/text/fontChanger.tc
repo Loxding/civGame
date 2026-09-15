@@ -4,8 +4,18 @@
  * @param font The new font to apply.
  * @param oldfont The old font to replace (default is 1).
  * @returns The message with the new font applied.
+ *
+ * Builds a one-shot character map between two parallel entries of the global `fonts`
+ * table (vars/onLoad.tc): each entry is one big string with every character set for that
+ * font, space-separated (lowercase / uppercase / digits / punctuation groups). Spaces are
+ * stripped from both sides before zipping them into a dict, which relies on `fromStr` and
+ * `intoStr` having identical space positions (true here since the tables are hand-aligned)
+ * — don't add/remove a character from one row of `fonts` without mirroring it in every
+ * other row, or this silently produces a mismatched map.
+ *
+ * Default `font=3` is small-caps, matching CLAUDE.md's note that this is what the
+ * `"%uuid-mini"` name variant uses.
  */
-
 function fontChanger(msg: str, font: num = 3, oldfont: num = 1): str {
 
   line fromStr = fonts[oldfont].remove(" ").split("");

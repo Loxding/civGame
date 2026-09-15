@@ -1,0 +1,10 @@
+/**
+ * BROKEN / MISSING: this file is empty, but commandParcer.tc's `commands` table
+ * registers a "settings" command (permLvl 0, aliases "!", "setting", "shelp") that
+ * points here. There is no `function settings(...)` anywhere in the project, so
+ * running @settings (or clicking it in the @commands menu) triggers a dynamic call
+ * (`call "%var(command)"(...)`) to a function that does not exist. See CLAUDE-BUGS.md #2.
+ *
+ * Implement `function settings(args: list[str])` here, or remove the "settings" entry
+ * from commandParcer.tc until this exists.
+ */

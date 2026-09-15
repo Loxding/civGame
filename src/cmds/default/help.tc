@@ -1,3 +1,9 @@
+/**
+ * `@help` — STUB / UNFINISHED. Opens a 27-slot menu but every slot is filler
+ * (`blank_slot`); no help content is ever placed in it. items/helpMenu.tcil already
+ * exists as an item library for this screen but is never referenced anywhere in src/ —
+ * this command was scaffolded but never wired up. See CLAUDE-BUGS.md #9.
+ */
 function help(args: list[str]) {
   line a = litem("menuItems", "blank_slot");
   player.showInventoryMenu(

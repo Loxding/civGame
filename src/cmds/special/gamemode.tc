@@ -1,3 +1,4 @@
+/** `@creative`/`@gmc`/`@c` — switches the caller to creative mode (no-op with a notice if already in it). */
 function creative() {
   if (player.gameMode == "creative") {
     notice(s"You are already in creative mode.", 3);
@@ -7,6 +8,7 @@ function creative() {
   notice(s"Gamemode set to creative.", 5);
 }
 
+/** `@adventure`/`@gma`/`@a` — switches the caller to adventure mode (no-op with a notice if already in it). */
 function adventure() {
   if (player.gameMode == "adventure") {
     notice(s"You are already in adventure mode.", 3);
@@ -16,6 +18,7 @@ function adventure() {
   notice(s"Gamemode set to adventure.", 5);
 }
 
+/** `@survival`/`@gms`/`@s` — switches the caller to survival mode (no-op with a notice if already in it). */
 function survival() {
   if (player.gameMode == "survival") {
     notice(s"You are already in survival mode.", 3);
@@ -25,6 +28,7 @@ function survival() {
   notice(s"Gamemode set to survival.", 5);
 }
 
+/** `@spectator`/`@gmsp`/`@sp` — switches the caller to spectator mode (no-op with a notice if already in it). Also reused internally (e.g. @regenmap) to park a player safely during world edits. */
 function spectator() {
   if (player.gameMode == "spectator") {
     notice(s"You are already in spectator mode.", 3);
@@ -34,6 +38,7 @@ function spectator() {
   notice(s"Gamemode set to spectator.", 5);
 }
 
+/** `@gamemode`/`@gm`/`@switch` — opens a 4-item menu (creative/survival/adventure/spectator) that dispatches back through the shared click-menu -> commandRunner path. */
 function gamemode() {
   line a = litem("menuItems", "blank_slot");
 

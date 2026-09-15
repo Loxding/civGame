@@ -1,3 +1,8 @@
+/**
+ * Recomputes and pushes the tab-list header/footer to every player. The middle section
+ * (player list) packs more players per row as the server fills up (1/row under 4 players,
+ * 2/row under 9, 3/row above that) via tabPlayers(). Called on every join/leave.
+ */
 function tabUpdate() {
 
   global tab_header_middle = "";
@@ -16,6 +21,15 @@ function tabUpdate() {
   allPlayers.setTabListInfo(txt.parseExpression(TAB_FOOTER_TOP) + txt.parseExpression(tab_footer_middle) + txt.parseExpression(TAB_FOOTER_BOTTOM), field="Footer");
 }
 
+/**
+ * Builds the tab-list's player-name block: one rank-colored, head-icon-prefixed entry per
+ * online player, wrapping every `playersPerRow` entries and right-padding shorter entries
+ * with `<space>` so columns roughly line up. Padding is based on
+ * `txt.parseExpression(formattedName).len()`, so it accounts for the resolved gradient
+ * text length, not the raw template — but very long player names could still push
+ * `24 - len()` negative; worth sanity-checking `.repeat()`'s behavior on a negative count
+ * if names ever look misaligned in-game.
+ */
 function tabPlayers(playersPerRow: num): str {
 
   line count: num;

@@ -1,3 +1,4 @@
+/** Every `@command` typed in chat funnels through here into the shared commandRunner() dispatcher — see cmds/commandParcer.tc. */
 playerevent command {
   commandRunner(event.command, player.uuid, event.commandArguments, getPermissions());
 }

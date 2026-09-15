@@ -1,3 +1,10 @@
+/**
+ * Spawns a floating damage-number text display at a random offset above the damaged
+ * player's eyes, colored by `indicatorColors[event.damageCause]` (falls back to gray if
+ * the cause isn't in that table), then hands it off to textDisplayFloat()/
+ * textDisplayShrink() for its rise+shrink animation before removing it after 3s.
+ * Started from playerevents/damage.tc on every `takeDamage` event.
+ */
 process indicator() {
   line color: str = indicatorColors[event.damageCause];
   line damage: num = event.damage.floor(0.1);
@@ -20,6 +27,7 @@ process indicator() {
   selectedEntity.remove();
 }
 
+/** Slowly drifts the tagged indicator text display upward (with a small random tilt) for as long as it exists. `selector` is the shared `indicator` tag value used to re-select the right entity. */
 process textDisplayFloat(selector: num) {
   select entitiesByCondition(entity.hasTag("indicator", selector));
 
@@ -32,6 +40,7 @@ process textDisplayFloat(selector: num) {
   }
 }
 
+/** Shrinks the tagged indicator text display to nothing over `time` ticks (runs alongside textDisplayFloat() until indicator() removes the entity at the 3s mark). */
 process textDisplayShrink(selector: num, time: num) {
   select entitiesByCondition(entity.hasTag("indicator", selector));
 

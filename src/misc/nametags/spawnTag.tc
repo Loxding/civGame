@@ -1,3 +1,10 @@
+/**
+ * Started once per join (playerevents/join.tc). Sets the player's prefix/suffix name
+ * affixes and chat tag from getRank()'s icon globals, waits for their chunk to actually
+ * load (so the tag entity doesn't spawn into voidspace), then spawns the floating
+ * text-display nametag entity (nameTagSpawn) and applies its initial styling
+ * (styleNameTag), which is what actually renders the gradient name + icons above their head.
+ */
 process joinNameTags {
   player.setNameAffix(txt.parseExpression(global "%uuid_ICON_BEFORE"), type="Prefix");
   player.setNameAffix(txt.parseExpression(global "%uuid_ICON_AFTER"), type="Suffix");
@@ -14,6 +21,12 @@ process joinNameTags {
   styleNameTag("{icon_before}{gradient}%default</gradient>{icon_after}", 1);
 }
 
+/**
+ * Spawns a text-display entity riding the player and tags it so it can be re-selected
+ * later purely by tag (`ownerPlayer` = this player's uuid, `nameTag` = tagNum) — these
+ * entities have no other persistent identifier. `tagNum` exists to support multiple
+ * stacked tags per player in principle, but every caller in the project passes `1`.
+ */
 function nameTagSpawn(tagNum?: num = 0) {
   game.spawnTextDisplay(player.location, player.name);
   entity.setTag("nameTag", tagNum);
@@ -21,6 +34,13 @@ function nameTagSpawn(tagNum?: num = 0) {
   entity.ride(player.uuid);
 }
 
+/**
+ * Re-selects the player's nametag entity by (ownerPlayer, nameTag=index) tags, stores the
+ * raw template under "NTtext" and the rank-resolved version (see refreshNameTag()) under
+ * "NTtxt" — sneak/unsneak read "NTtxt" back to restore the tag after temporarily shrinking
+ * it — then applies the resolved text and vertical offset (also stashed as "NTheight" so
+ * sneak/unsneak can restore it).
+ */
 function styleNameTag(text: str, index: num, height: num = 0.2) {
   select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid) && entity.hasTag("nameTag", index));
 
@@ -39,6 +59,20 @@ function styleNameTag(text: str, index: num, height: num = 0.2) {
   selectedEntity.setTextDisplayText(txt.parseExpression(text));
 }
 
+/**
+ * Substitutes the `{gradient}`/`{icon_before}`/`{icon_after}` placeholders in a nametag
+ * template with this player's current rank styling (from getRank()'s globals) and returns
+ * the resolved text ready for `txt.parseExpression()`.
+ *
+ * BROKEN: dead code below the `return`. The `if !(...) {...} else {...}` block that picks
+ * which icon to use as the player's chat tag can never execute — everything after a
+ * `return` is unreachable, and this compiler doesn't warn about it. No visible symptom
+ * today since no rank currently sets `ICON_AFTER` (getRank.tc — that's reserved for a
+ * planned leaderboard feature: top players are meant to get a trailing icon), but this
+ * dead block needs to be fixed BEFORE that feature will work, since it's the only place
+ * that would ever apply ICON_AFTER as the chat tag. See CLAUDE-BUGS.md #5 for the fix
+ * (move this block above the `return`).
+ */
 function refreshNameTag(text: str): str {
 
   line gr1: str = global "%uuid_COLOR_1";
@@ -56,6 +90,7 @@ function refreshNameTag(text: str): str {
   }
 }
 
+/** Deletes this player's nametag entity (found purely by the `ownerPlayer` tag). Called on leave. */
 function removeNameTag() {
   select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
   selectedEntity.remove();

@@ -1,4 +1,19 @@
-function getBounds(CENTER: loc, DISTANCE: num): loc, loc {
+/**
+ * Grows two corner locations outward from CENTER by DISTANCE (one block per tick, yielding
+ * every `waitAfter` iterations) and returns them — this is how the project turns a center
+ * point + radius into the two corners every other worldgen function expects.
+ *
+ * BROKEN: the DISTANCE clamp below does nothing. `line DISTANCE.clamp(0, 499);` is a bare
+ * expression statement, not an assignment — compile-verified (decoding the DF bytecode
+ * shows the clamped value is written to a throwaway temp variable, never back into
+ * DISTANCE). So DISTANCE is never actually bounded to the plot's safe range here; whatever
+ * value the caller passes is used as-is. See CLAUDE-BUGS.md #4. Fix: `DISTANCE = DISTANCE.clamp(0, 499);`
+ */
+function getBounds(
+  CENTER: loc,
+  /** Intended to be clamped to [0, 499] below — currently isn't (see doc comment above). */
+  DISTANCE: num
+): loc, loc {
 
   line DISTANCE.clamp(0, 499);
   line firstCorner: loc = CENTER.shiftAllAxes(DISTANCE, 0, DISTANCE);

@@ -1,3 +1,9 @@
+/**
+ * The single project-wide entry point (per CLAUDE.md, exactly one `gameevent startup`
+ * exists). Order matters: globals -> command table -> first-ever terrain gen (guarded by
+ * `saved testFloor` so a plot restart doesn't redo it) -> the `terrainGenerated` readiness
+ * gate that playerevent join/respawn spin-wait on before spawning anyone.
+ */
 gameevent startup {
   call varsOnLoad();
   call commandList();

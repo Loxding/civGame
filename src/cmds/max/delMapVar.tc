@@ -1,3 +1,10 @@
+/**
+ * `@delmapvar` — deletes the saved `testFloor` flag that gameevents/startup.tc checks
+ * with `var.exists(saved testFloor)` to decide whether first-time terrain generation
+ * (clearMap + genFloor + full genMap/genOres/genTrees/genFoliage pass) has already run.
+ * Purging it forces a full regen on the next plot restart. Does NOT affect the running
+ * plot immediately — this only clears the flag DiamondFire checks on startup.
+ */
 function delmapvar(args: list[str]) {
   var.purgeMatching("testFloor", matchRequirement="Entire name");
 }
