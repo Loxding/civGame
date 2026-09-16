@@ -1,0 +1,12 @@
+{
+  "compilationMode": "item",
+  "id": "vipMenu",
+  "items": {
+    "nametags": {
+      "data": "{components:{\"minecraft:custom_name\":{extra:[{color:\"gold\",extra:[\"⭐ \",{extra:[{extra:[{color:\"gold\",text:\"N\"},{color:\"#FFB624\",text:\"a\"},{color:\"#FFC249\",text:\"m\"},{color:\"#FFCE6D\",text:\"e\"},{color:\"#FFDB92\",text:\"t\"},{color:\"#FFE7B6\",text:\"a\"},{color:\"#FFF3DB\",text:\"g\"},{color:\"white\",text:\"s\"}],text:\"\"}],text:\"\"}],text:\"\"}],italic:0b,text:\"\"},\"minecraft:lore\":[{bold:0b,color:\"white\",extra:[{color:\"gray\",text:\"Nametags have a nice gold color\"}],italic:0b,obfuscated:0b,strikethrough:0b,text:\"\",underlined:0b},{bold:0b,color:\"white\",extra:[{color:\"gray\",text:\"instead of the default white\"}],italic:0b,obfuscated:0b,strikethrough:0b,text:\"\",underlined:0b}]},count:1,id:\"minecraft:name_tag\"}",
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA8klEQVR4Xu2TMQrCQBQFcwsv5AksxUItBRFba0s9gFh4Ab1BSsHOMrWVbY6QkIUHcchCIrv+KD54xbKbP8MmSZJ/AueR50W9lzR9Kc8Hj5kAwWx0EQLZjwvsj6fG/o7AYjYqql6zzJVgnh9vD0VV337nmAkIfD8vXXWlEpkMB6587vsFCH7edq78vbRPEYElUp/dKmYCAguoblZTVw32CbwNVswEvOD1vLECU6AzWDET8IFZgbUmmHNbx0yAYAK4DgZWzAQE1iAC+LEFAyu9ESCQIsHBSm8E+AooEhysmAsoFJFAdLBiLqAIxPJctBAcW6AEG5eiadtqY8wAAAAASUVORK5CYII=",
+      "version": 4440
+    }
+  },
+  "lastEditedWithExtensionVersion": "0.0.6"
+}

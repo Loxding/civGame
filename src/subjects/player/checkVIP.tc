@@ -4,9 +4,9 @@
  * whatever backs the VIP system, e.g. a store integration, out of git). Expected/by
  * design, per CLAUDE.md — do not "fix" this as a missing function.
  */
-function checkVIP(): num {
+function hasVIP(): num {
   line HasVIP: num = 0;
-  line temp = "hasVIP";
+  line temp = "__VIP_STATUS__";
   call "%var(temp)"(HasVIP);
   return HasVIP;
 }

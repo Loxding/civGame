@@ -8,27 +8,13 @@
 function outOfMap() {
   if (!default.isNearLocation(MAP_CENTER, safeDistance) && default.y < 0) {
     default.setInstantRespawn(instantRespawn="Enable");
+
+    ITEM_RAIN_ITEMS.append(default.fullInventoryItems, default.armorItems, default.offHandItem);
+    ITEM_RAIN_ITEMS = ITEM_RAIN_ITEMS.flatten();
+    ITEM_RAIN_ITEMS.removeValue(item("air")); // does not work?
+
+    default.clearInventory();
     default.damage(99);
     default.setInstantRespawn(instantRespawn="Disable");
-  }
-}
-
-/**
- * DEAD CODE: never called from anywhere in the project (confirmed by project-wide grep).
- * Looks like the intended companion to outOfMap() — drop the player's inventory and
- * launch it skyward when they fall out of the map — but outOfMap() only does the "kill
- * them" half of that behavior; this "eject their items" half was never wired in
- * (presumably meant to run instead of, or alongside, outOfMap()'s damage(99) call).
- * See CLAUDE-BUGS.md #9.
- */
-function diedDueToStupid() {
-  if (!player.isNearLocation(MAP_CENTER, safeDistance) && player.y < 0) {
-    for (line i of player.inventoryMenuItems) {
-      game.spawnItem(i, player.location);
-      entity.setTag("deathItem", player.uuid);
-    }
-    select entitiesByCondition(entity.hasTag("deathItem", player.uuid));
-    selected.teleport(player.location);
-    selected.setVelocity(vec(0, 15, 0));
   }
 }

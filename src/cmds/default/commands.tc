@@ -10,7 +10,7 @@ function commands(args: list[str]) {
     a, a, a, a, a, a, a, a, a
   );
   player.removeInventoryMenuRow();
-  player.setInventoryMenuName(s"Commands <gray>(Click to execute)</gray>");
+  player.setInventoryMenuName(s"<shadow:#00AAAA>Commands</shadow> <gray>(Click to execute)</gray>");
 
   line count = 0;
   line rows = 1;

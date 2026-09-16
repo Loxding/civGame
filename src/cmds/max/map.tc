@@ -25,7 +25,7 @@ function teleporttoland() {
  * whatever that ends up being rather than fixed back to the old `onJoin`/`terrainGen-beta`
  * shape. See CLAUDE-BUGS.md #1.
  */
-function increasemapsize(args: list[str]) {
+function increasemap(args: list[str]) {
   maxPlayerCount += n"%index(args, 2)";
   start onJoin(1);
 }

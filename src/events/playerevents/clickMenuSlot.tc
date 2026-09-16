@@ -13,6 +13,6 @@ playerevent clickMenuSlot {
   if (event.clickedSlotItem.hasTag("command")) {
     line command = event.clickedSlotItem.getTag("command") as str;
     player.closeInventory();
-    commandRunner(command, player.uuid, [], getPermissions());
+    commandRunner(command, player.uuid, [command], getPermissions());
   }
 }

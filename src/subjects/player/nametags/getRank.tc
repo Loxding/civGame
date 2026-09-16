@@ -20,7 +20,7 @@ function getRank() {
   declare global "%uuid_ICON_BEFORE": str = "";
   declare global "%uuid_ICON_AFTER": str = "";
 
-  if (checkVIP() == 1) {
+  if (hasVIP() == 1) {
     global "%uuid_COLOR_1" = "gold";
     global "%uuid_ICON_BEFORE" = "<gold>⭐</gold> ";
   }

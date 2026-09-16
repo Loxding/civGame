@@ -4,11 +4,27 @@
  * See CLAUDE-BUGS.md #9.
  */
 function ViewVIPPerks() {
-  player.showInventoryMenu();
+
+  line a = litem("menuItems", "blank_slot");
+  line b = a;
+
+  if (hasVIP() == 0) {
+    line b = litem("menuItems", "click_to_get_store_link");
+  }
+
+  player.showInventoryMenu(
+    b, a, a, a, litem("vipMenu", "nametags"), a, a, a, a
+  );
   player.removeInventoryMenuRow(2);
+  player.setInventoryMenuName(s"<gradient:gold:yellow><shadow:#8F5F00>⭐ VIP <shadow:gold>Perks ⭐", align="Centered");
 }
 
 /** `@vip` — see ViewVIPPerks() above; currently opens an empty menu. */
 function vip() {
   ViewVIPPerks();
+}
+
+function sendviplink() {
+  player.playSound(snd("Chime"));
+  notice(txt.parseExpression("<click:open_url:%var(VIP_CODE)><hover:show_text:'<dark_gray>%var(VIP_CODE)</dark_gray>'>Click to go to the <blue><u>VIP Pass</u></blue> store page", allowed="Full"), 9);
 }
