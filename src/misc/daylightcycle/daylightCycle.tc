@@ -1,15 +1,10 @@
 /**
- * Started once at server startup (vars/onLoad.tc). Advances the global `time` every
+ * Started once at server startup (vars/onLoad.tc). Advances the global `TIME` every
  * second and wraps it 0-24000, triggering mob top-ups at dawn (1000, also strips the
  * no-burn helmet off surviving hostiles so they burn in daylight again) and dusk (13000).
- *
- * BROKEN: the trailing `player.setBossBar(...)`/`player.setFogDistance(...)` calls after
- * the `repeat { }` loop are unreachable — that loop has no count and no `break`, so it
- * never exits and this process never returns. These two lines look like they were meant
- * to clear the join-time fog boss bar once the cycle takes over; as written they never
- * run. Also, even if reachable, `player`/no per-player target here is questionable since
- * this process is started globally with no player context — probably wants `allPlayers`.
- * See CLAUDE-BUGS.md #6.
+ * Pauses on the join-time fog boss bar (via the `Generating == 1` gate) until terrain
+ * generation finishes, then hands off to `persec()` each tick for the per-player
+ * status bar/fog distance.
  */
 process dayNightCycle() {
   declare global TIME: num = 900;
@@ -45,6 +40,12 @@ process dayNightCycle() {
   }
 }
 
+/**
+ * Per-player-per-tick status update, started from dayNightCycle() with
+ * `targetMode="For each in selection"` over `allPlayers`. Builds the clock/compass status
+ * bar text from whichever of those items the player is holding, then drives their boss bar
+ * and fog distance off distance from MAP_CENTER via bar_color().
+ */
 process persec() {
   line STATUS_BAR: list[txt] = [s""];
   if (default.hasItem(item("clock"))) {STATUS_BAR.append(clock());}
@@ -66,6 +67,11 @@ process persec() {
   default.setBossBar(statusBar, DIST, safeDistance, 4, color=BAR_COLOR, skyEffect=SKY_EFFECT);
 }
 
+/**
+ * Renders the current `TIME` (0-24000) as an icon string using the clock_icon_* globals
+ * (start/time/middle/end faces, set up in vars/onLoad.tc's `fonts`-adjacent icon table).
+ * `end` picks a quarter-past subdivision from the last two digits of `TIME`.
+ */
 function clock(): txt {
 
   line charList: list = str.setToString(TIME).split("");
@@ -89,6 +95,7 @@ function clock(): txt {
 
 }
 
+/** Maps the player's yaw to one of 8 compass-direction icons (Compass_icon_N/NE/E/.../NW). */
 function compass(): txt {
 
   if (default.yaw <= -157.5 || default.yaw >= 157.5) {return s"%var(Compass_icon_N)";}
@@ -101,6 +108,11 @@ function compass(): txt {
   if (default.yaw > 112.5   && default.yaw <= 157.5) {return s"%var(Compass_icon_NW)";}
 }
 
+/**
+ * Boss-bar color/sky-fog preset for a player's distance from MAP_CENTER: normal (white, no
+ * fog) inside 90% of safeDistance, warning (red, fog at distance 2) once past it — used by
+ * persec() to warn players nearing the map edge.
+ */
 function bar_color(DIST: num): str, str, num {
   if (DIST < safeDistance * 0.9) {return "white", "None", 0;}
   else {return "red", "Create fog", 2;}
