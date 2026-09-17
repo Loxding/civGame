@@ -5,6 +5,7 @@
  * gate that playerevent join/respawn spin-wait on before spawning anyone.
  */
 gameevent startup {
+
   call varsOnLoad();
   call commandList();
   call textColors();

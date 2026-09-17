@@ -12,14 +12,22 @@
  * See CLAUDE-BUGS.md #6.
  */
 process dayNightCycle() {
-  declare global time: num = 900;
+  declare global TIME: num = 900;
+
+  allPlayers.setBossBar(s"", 1, 1, 4, color="White", skyEffect="None");
 
   repeat {
-    allPlayers.setTime(time);
+
+    while (Generating == 1) {
+      allPlayers.setBossBar(s"", 1, 1, 4, color="White", skyEffect="None");
+      wait(1, unit="Seconds");
+    }
+
+    allPlayers.setTime(TIME);
     wait(1, unit="Seconds");
-    time += 20;
-    time = time.wrap(0, 24000);
-    if (time == 1000) {
+    TIME += 20;
+    TIME = TIME.wrap(0, 24000);
+    if (TIME == 1000) {
       start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
       select entitiesByCondition(entity.hasTag("HostileMob"));
       filter byCondition(selectedEntity.armorItems.contains(litem("mobItems", "no_burn_helmet")));
@@ -27,12 +35,73 @@ process dayNightCycle() {
       select reset;
     }
 
-    if (time == 13000) {
+    if (TIME == 13000) {
       start spawnHostileMobs(PlaySpaceCorner1, PlaySpaceCorner2);
       start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
     }
+
+    select allPlayers;
+    start persec(targetMode="For each in selection");
+  }
+}
+
+process persec() {
+  line STATUS_BAR: list[txt] = [s""];
+  if (default.hasItem(item("clock"))) {STATUS_BAR.append(clock());}
+
+  if (default.hasItem(item("compass"))) {STATUS_BAR.append(compass());}
+
+  line statusBar: txt = s"";
+  for (line i of STATUS_BAR) {
+    statusBar += s"%var(i) ☆ ";
   }
 
-  player.setBossBar(s"", 1, 1, 4, color="White", skyEffect="Create fog");
-  player.setFogDistance(2);
+  line DIST = MAP_CENTER.getDistance(default.location, type="Distance 2D (X/Z)");
+
+  line BAR_COLOR, line SKY_EFFECT, line FOG_DIST = bar_color(DIST);
+
+  if (FOG_DIST == 0) {default.setFogDistance();}
+  else {default.setFogDistance(FOG_DIST);}
+
+  default.setBossBar(statusBar, DIST, safeDistance, 4, color=BAR_COLOR, skyEffect=SKY_EFFECT);
+}
+
+function clock(): txt {
+
+  line charList: list = str.setToString(TIME).split("");
+
+  if (charList.len() < 5) {
+    charList = charList.reverse();
+    while (charList.len() < 5) {
+      charList.append(0);
+    }
+    charList = charList.reverse();
+  }
+
+  line end;
+  line compare = n"%index(charList,3)" + (n"%index(charList,4)" * 0.1);
+  if (compare >= 0) {end = s"%var(clock_icon_end_00)";}
+  if (compare >= 2.5) {end = s"%var(clock_icon_end_15)";}
+  if (compare >= 5) {end = s"%var(clock_icon_end_30)";}
+  if (compare >= 7.5) {end = s"%var(clock_icon_end_45)";}
+
+  return s"%var(clock_icon_start_%index(charList,1))%var(clock_icon_time_%index(charList,1)%index(charList,2))%var(clock_icon_middle)%var(end)";
+
+}
+
+function compass(): txt {
+
+  if (default.yaw <= -157.5 || default.yaw >= 157.5) {return s"%var(Compass_icon_N)";}
+  if (default.yaw > -157.5  && default.yaw <= -112.5){return s"%var(Compass_icon_NE)";}
+  if (default.yaw > -112.5  && default.yaw <= -67.5) {return s"%var(Compass_icon_E)";}
+  if (default.yaw > -67.5   && default.yaw <= -22.5) {return s"%var(Compass_icon_SE)";}
+  if (default.yaw > -22.5   && default.yaw <= 22.5)  {return s"%var(Compass_icon_S)";}
+  if (default.yaw > 22.5    && default.yaw <= 67.5)  {return s"%var(Compass_icon_SW)";}
+  if (default.yaw > 67.5    && default.yaw <= 112.5) {return s"%var(Compass_icon_W)";}
+  if (default.yaw > 112.5   && default.yaw <= 157.5) {return s"%var(Compass_icon_NW)";}
+}
+
+function bar_color(DIST: num): str, str, num {
+  if (DIST < safeDistance * 0.9) {return "white", "None", 0;}
+  else {return "red", "Create fog", 2;}
 }

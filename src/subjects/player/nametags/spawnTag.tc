@@ -78,16 +78,16 @@ function refreshNameTag(text: str): str {
   line gr1: str = global "%uuid_COLOR_1";
   line gr2: str = global "%uuid_COLOR_2";
 
-  return text
-  .replace("{gradient}", "<gradient:" + gr1 + ":" + gr2 + ">")
-  .replace("{icon_before}", global "%uuid_ICON_BEFORE")
-  .replace("{icon_after}", global "%uuid_ICON_AFTER");
-
   if !(global "%uuid_ICON_AFTER" == "") {
     player.setChatTag(txt.parseExpression(global "%uuid_ICON_AFTER"));
   } else {
     player.setChatTag(txt.parseExpression(global "%uuid_ICON_BEFORE"));
   }
+
+  return text
+  .replace("{gradient}", "<gradient:" + gr1 + ":" + gr2 + ">")
+  .replace("{icon_before}", global "%uuid_ICON_BEFORE")
+  .replace("{icon_after}", global "%uuid_ICON_AFTER");
 }
 
 /** Deletes this player's nametag entity (found purely by the `ownerPlayer` tag). Called on leave. */

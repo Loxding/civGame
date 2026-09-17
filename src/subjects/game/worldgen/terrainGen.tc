@@ -14,6 +14,8 @@
  */
 function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", firstGen?: num) {
 
+  global Generating: num = 1;
+
   if (!var.exists(global currentSeed)) {global currentSeed = seed;}
   line size: num = (game.plotSize * game.plotSize);
   line dividedWait: num = size * 0.001;
@@ -40,6 +42,7 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
     start genWalls();
   }
 
+  global Generating: num = 0;
   generated_with_player_count = currentPlayerCount;
 }
 

@@ -36,3 +36,38 @@ function playerSettings() {
   player.setMaxHealth(16);
   player.setDeathDropsEnabled();
 }
+
+/**
+ * SCRATCH TEST — probes list.trim(start, end) bounds behavior against a 5-item
+ * list (indices 1-5). Sends one chat line per case so you can read off whether
+ * out-of-range indices clamp, no-op, error, or produce something unexpected.
+ * Remove the call in `playerevent join` above once you've confirmed the behavior.
+ */
+function testListTrim() {
+  line base: list[num] = [10, 20, 30, 40, 50];
+  line result: list[any];
+
+  result = base.trim(2, 4);
+  player.sendMessage(s"<yellow>trim(2,4) normal in-bounds: </yellow>" + result);
+
+  result = base.trim(1, 5);
+  player.sendMessage(s"<yellow>trim(1,5) full range: </yellow>" + result);
+
+  result = base.trim(0, 5);
+  player.sendMessage(s"<yellow>trim(0,5) start below bound: </yellow>" + result);
+
+  result = base.trim(-2, 3);
+  player.sendMessage(s"<yellow>trim(-2,3) negative start: </yellow>" + result);
+
+  result = base.trim(1, 10);
+  player.sendMessage(s"<yellow>trim(1,10) end above bound: </yellow>" + result);
+
+  result = base.trim(6, 10);
+  player.sendMessage(s"<yellow>trim(6,10) both above bound: </yellow>" + result);
+
+  result = base.trim(4, 2);
+  player.sendMessage(s"<yellow>trim(4,2) start greater than end: </yellow>" + result);
+
+  result = base.trim(3);
+  player.sendMessage(s"<yellow>trim(3) no end (default=len): </yellow>" + result);
+}

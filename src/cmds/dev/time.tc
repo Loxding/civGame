@@ -9,7 +9,7 @@ function time(args: list[str]) {
     notice(s"You must input a number", 3);
     return;
   } else {
-    time = n"%index(args, 2)";
-    notice(s"Set time to %var(time)", 5);
+    TIME = n"%index(args, 2)";
+    notice(s"Set time to %var(TIME)", 5);
   }
 }

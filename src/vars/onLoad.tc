@@ -5,6 +5,7 @@
  * and starts the day/night cycle process.
  */
 function varsOnLoad() {
+  declare global Generating: num = 0;
   declare global ITEM_RAIN_ITEMS: list[item] = [];
   declare global VIP_CODE: str;
   line temp1: str = "__VIP_LINK__";
@@ -87,6 +88,7 @@ function varsOnLoad() {
     "world_border": "#FF1744",
   };
 
+  call loadIcons();
   call createTabList();
 
   start dayNightCycle();
