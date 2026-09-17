@@ -8,6 +8,13 @@ A Terracotta project — Terracotta is a text-based language that compiles to Di
 
 **Always invoke the `terracotta-lang` skill before writing or debugging `.tc` code.** Claude has no training data on this language and there are two incompatible syntax generations. The skill's `references/project_patterns.md` was written *from this repo* — it documents the idioms below in depth and treats this code as ground truth, so read it rather than re-deriving conventions. `actiondump.json` in the repo root is DiamondFire's own action/rank/argument dump (the skill carries a newer 8.12 copy).
 
+## Known issues and suggestions
+
+Tracked as GitHub issues on this repo (not a markdown file in the tree) — issues opened by
+Claude are prefixed `[Claude]`, see the `github-issue-format` project skill for the
+conventions used when filing or updating one, and `bug-review` for the skill that runs a
+full source review and files/reconciles issues from it on request.
+
 ## Build / run / verify
 
 There is no CLI build, lint, or test command.
@@ -21,7 +28,7 @@ There is no CLI build, lint, or test command.
 
 ### Entry points and startup order
 
-There is exactly one game-event entry point, [src/gameevents/startup.tc](src/gameevents/startup.tc). Order matters and other code depends on it:
+There is exactly one game-event entry point, [src/events/gameevents/startup.tc](src/events/gameevents/startup.tc). Order matters and other code depends on it:
 
 1. `varsOnLoad()` ([src/vars/onLoad.tc](src/vars/onLoad.tc)) — **the single place every project-wide global is declared and initialized** (`declare global X: type = value;` inside the function body). Map corners/centre, `safeDistance`, `currentSeed`, `COOLDOWN_ICONS`, the `fonts` table, then `createTabList()`. Add new globals here, not inline.
 2. `commandList()` + `textColors()` ([src/cmds/commandParcer.tc](src/cmds/commandParcer.tc)) — builds the command table and colour palettes.
@@ -42,15 +49,15 @@ Per-player initialization is `process onJoin` (same file): it declares the `"%uu
 
 ### Menus = items with tags
 
-All inventory menus (commands list, `@doctor`, `@gamemode`, the emergency quit screen) follow one pattern: build items from the `commands` table's `icon`, `.setTag("command", name)`, show with `player.showInventoryMenu(...)`, and let the **single** `playerevent clickMenuSlot` handler ([src/playerevents/clickMenuSlot.tc](src/playerevents/clickMenuSlot.tc)) read the tag and feed it back into `commandRunner`. Filler slots use `litem("menuItems", "blank_slot")`. A live-updating menu (`doctor()`) loops on `player.openInventoryTitle == menuName`. `playerevent closeInventory` is a state machine keyed on `global "%uuid-emergencyQuitScreen"`.
+All inventory menus (commands list, `@doctor`, `@gamemode`, the emergency quit screen) follow one pattern: build items from the `commands` table's `icon`, `.setTag("command", name)`, show with `player.showInventoryMenu(...)`, and let the **single** `playerevent clickMenuSlot` handler ([src/events/playerevents/clickMenuSlot.tc](src/events/playerevents/clickMenuSlot.tc)) read the tag and feed it back into `commandRunner`. Filler slots use `litem("menuItems", "blank_slot")`. A live-updating menu (`doctor()`) loops on `player.openInventoryTitle == menuName`. `playerevent closeInventory` is a state machine keyed on `global "%uuid-emergencyQuitScreen"`.
 
 ### Item libraries (`items/*.tcil`)
 
-Complex-NBT items referenced as `litem("<library id>", "<name>")` come from the JSON files in [items/](items/) (`menuItems`, `commandItems`, `helpMenu`). These are managed in-game/by the extension; don't hand-write NBT into `.tc` files.
+Complex-NBT items referenced as `litem("<library id>", "<name>")` come from the JSON files in [items/](items/) — e.g. `menuItems`, `commandItems`, `helpMenu`, `vipMenu`, `mobItems`, `icons`. These are managed in-game/by the extension; don't hand-write NBT into `.tc` files.
 
-### World generation (`src/worldgen/`)
+### World generation (`src/subjects/game/worldgen/`)
 
-`"terrainGen-beta"` (quoted name, hyphen) is the live generator; `terrainGen.tc` is the older one kept alongside (a `function` and a `process` of the same name — a sync/async pair). Pipeline: `getBounds()` shrinks the map to a circle of `safeDistance` around `MAP_CENTER` → `clearMap()` + `genFloor()` on first gen → `genMap()` (gradient-noise height map per column, `generateColumn()` holds the noise knobs with comments) → `genOres()` → `genTrees()` → `genFoliage()` → `genWalls()`. `withinArea()` is the shared predicate for "inside the playable circle but outside already-generated rings", which is how `@increasemapsize` grows the map incrementally (`generated_with_player_count`, `MAP_INCREASE`).
+`terrainGen()` (in [terrainGen.tc](src/subjects/game/worldgen/terrainGen.tc)) is the live generator, called by startup, `@regenmap`, and `@increasemap`. (Older revisions of this doc referred to a separate `"terrainGen-beta"` file as the live generator with `terrainGen.tc` kept alongside as "the older one" — that file no longer exists; don't go looking for it.) Pipeline: `getBounds()` shrinks the map to a circle of `safeDistance` around `MAP_CENTER` → `clearMap()` + `genFloor()` on first gen → `genMap()` (gradient-noise height map per column, `generateColumn()` holds the noise knobs with comments) → `genOres()` → `genTrees()` → `genFoliage()` → `genWalls()`. `withinArea()` is the shared predicate for "inside the playable circle but outside already-generated rings", which is how `@increasemap` grows the map incrementally (`generated_with_player_count`, `MAP_INCREASE`) — though as of this writing that growth trigger is disabled pending a redesign (see open GitHub issues), so the map doesn't currently grow from this path.
 
 Two constraints every worldgen loop honours:
 - **Yield manually.** Every `grid()`/`path()` walk carries a counted budget (`count++; if (count >= N) { wait(1); count = 0; }`), charging expensive iterations more. Without this DiamondFire's LagSlayer kills the thread.
@@ -62,7 +69,7 @@ Transactions have a documented 1,000,000-block cap **per call**; an in-game test
 
 `join` → fog effect via a slot-4 boss bar, `start onJoin`, tab update, wait for terrain, `spawnPlayer()` (random point in the safe circle, raised to open air), `playerSettings()`, `start joinNameTags`. `leave` saves the inventory; `join` restores it. `move`/`placeBlock` enforce the map boundary (`outOfMap()`, `breakPlacedBlock`). `respawn` counts recent deaths (`diedRecently`) and shows the quit screen after 4 in 20s.
 
-Nametags ([src/misc/nametags/](src/misc/nametags/)) are text-display entities that `ride` the player, identified purely by entity tags (`ownerPlayer` = uuid, `nameTag` = index) and re-selected with `entitiesByCondition`. Their style comes from per-player globals `"%uuid_COLOR_1/2"`, `"%uuid_ICON_BEFORE/AFTER"` set by `getRank()`; the same globals drive chat formatting and the tab list, so rank appearance is changed in `getRank()` only. Sneak/unsneak shrink the tag into a `<head:%default>` badge.
+Nametags ([src/subjects/player/nametags/](src/subjects/player/nametags/)) are text-display entities that `ride` the player, identified purely by entity tags (`ownerPlayer` = uuid, `nameTag` = index) and re-selected with `entitiesByCondition`. Their style comes from per-player globals `"%uuid_COLOR_1/2"`, `"%uuid_ICON_BEFORE/AFTER"` set by `getRank()`; the same globals drive chat formatting and the tab list, so rank appearance is changed in `getRank()` only. Sneak/unsneak shrink the tag into a `<head:%default>` badge.
 
 ### Conventions worth knowing before editing
 

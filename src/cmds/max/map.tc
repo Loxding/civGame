@@ -17,13 +17,18 @@ function teleporttoland() {
 }
 
 /**
- * `@increasemapsize <amount>` — currently a no-op beyond incrementing `maxPlayerCount`.
+ * `@increasemap <amount>` (registered command name is "increasemap", not "increasemapsize"
+ * despite CLAUDE.md/older comments referring to it that way — fix those references, not
+ * this one, if they still disagree). Currently a no-op beyond incrementing `maxPlayerCount`.
  * Bumps `maxPlayerCount` and starts `onJoin(1)`, expecting `process onJoin(override?)` in
  * vars/onLoad.tc to notice the override and grow `global safeDistance`. That block is
  * intentionally commented out — player-count-based map growth is planned to be reworked
  * into a different trigger mechanism, so this command will need to be re-pointed at
  * whatever that ends up being rather than fixed back to the old `onJoin`/`terrainGen-beta`
- * shape. See CLAUDE-BUGS.md #1.
+ * shape.
+ *
+ * NOTE: this unconditionally bumps `maxPlayerCount`, which `@regenmap` never resets — see
+ * the tracked issue on `@regenmap` leaving a hole in the map if this was ever run first.
  */
 function increasemap(args: list[str]) {
   maxPlayerCount += n"%index(args, 2)";

@@ -48,12 +48,10 @@ function getPermissions(): num {
  * commandRunner() follows `pointer`/`pointsTo` to resolve an alias back to its real
  * command before dispatching.
  *
- * NOTE: "settings" (permLvl 0, aliases "!"/"setting"/"shelp") has no working dispatch
- * target and will error if run — cmds/default/settings.tc is empty, there is no
- * `function settings(...)` anywhere in the project. See CLAUDE-BUGS.md #2.
- * ("clearmap" had the same class of problem — dispatch lowercases the command word, but
- * the real implementation was `function clearMap()`, capital M — fixed via a
- * `function clearmap()` wrapper in cmds/max/map.tc.)
+ * "settings" and "clearmap" both used to have no matching dispatch target (dispatch
+ * lowercases the command word by exact case-sensitive name). Both are fixed now: `settings`
+ * has a stub `function settings()` in cmds/default/settings.tc, and `clearmap` has a thin
+ * `function clearmap()` wrapper around `clearMap()` (capital M) in cmds/max/map.tc.
  */
 function commandList() {
   commands = {

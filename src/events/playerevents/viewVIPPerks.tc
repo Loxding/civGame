@@ -1,7 +1,8 @@
 /**
- * STUB / UNFINISHED: `player.showInventoryMenu()` is called with zero item arguments, so
- * `@vip` currently opens a completely empty 9-slot menu — no perk items are ever shown.
- * See CLAUDE-BUGS.md #9.
+ * Shows the VIP perks menu: slot 1 is either blank (already VIP) or a "click to get store
+ * link" prompt (checked via hasVIP()), slot 5 shows the nametags perk item from the
+ * `vipMenu` item library. Only one perk is wired up so far — add more populated slots here
+ * as more VIP perks are built.
  */
 function ViewVIPPerks() {
 
@@ -19,7 +20,7 @@ function ViewVIPPerks() {
   player.setInventoryMenuName(s"<gradient:gold:yellow><shadow:#8F5F00>⭐ VIP <shadow:gold>Perks ⭐", align="Centered");
 }
 
-/** `@vip` — see ViewVIPPerks() above; currently opens an empty menu. */
+/** `@vip` — see ViewVIPPerks() above. */
 function vip() {
   ViewVIPPerks();
 }

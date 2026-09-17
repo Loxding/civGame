@@ -1,6 +1,6 @@
 /**
  * The live terrain-generation pipeline (the one actually called by gameevents/startup.tc,
- * @regenmap, and @increasemapsize — despite CLAUDE.md's older docs referring to a separate
+ * @regenmap, and @increasemap — despite CLAUDE.md's older docs referring to a separate
  * "terrainGen-beta" file, that file doesn't exist; this IS the current generator, genMap/
  * genOres/genTrees/genFoliage all live below in this same file).
  *

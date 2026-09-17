@@ -3,11 +3,12 @@
  * @doctor, @gamemode, the emergency quit screen): reads the `"command"` tag off whatever
  * item was clicked and feeds it into commandRunner(), same as typing that command in chat.
  *
- * BROKEN: passes an empty list `[]` for commandRunner's `commandArguments` parameter, but
- * commandRunner immediately overwrites its `command` param by reading
- * `commandArguments[1]` — off an empty list, discarding the `command` value read from the
- * clicked item's tag right above. Net effect: no menu button in the project currently does
- * what it's supposed to. See CLAUDE-BUGS.md #3 (fix belongs in commandRunner, not here).
+ * commandRunner() always overwrites its `command` param from `commandArguments[1]` (see its
+ * doc comment in commandParcer.tc), so this passes `[command]` — a one-element list — as
+ * `commandArguments` specifically so index [1] resolves back to the real clicked command.
+ * Trade-off: any menu-triggered command that reads real arguments starting at index [2]
+ * (e.g. admin commands like "@heal" expecting a target name) won't get them this way — those
+ * currently rely on acting on a previously-made player selection instead of a passed name.
  */
 playerevent clickMenuSlot {
   if (event.clickedSlotItem.hasTag("command")) {
