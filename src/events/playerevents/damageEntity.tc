@@ -1,0 +1,16 @@
+playerevent damageEntity {
+  if (victimEntity.hasTag("Trader", "wandering")) {
+    event.cancel();
+    moveTrader();
+  }
+}
+
+function moveTrader() {
+  select entitiesByCondition(entity.hasTag("Trader", "wandering"));
+  default.playSound(snd("Vault Break"));
+  allPlayers.displayParticleEffect(par("Poof", amount=10, spreadHoriz=0.5, spreadVert=1), victimEntity.midpointLocation);
+  selectedEntity.teleport(safeLocation());
+  selectedEntity.givePotionEffect(pot("Invisibility"), particles="None");
+
+  print(selectedEntity.getAllTags());
+}

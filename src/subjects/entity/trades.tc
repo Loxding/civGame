@@ -1,0 +1,44 @@
+function randomLvl1Trade(trades?: num = 1, uuid: str = entity.uuid) {
+  select entitiesByUUID(uuid);
+
+  line resultLst: list[item] = [
+    item("cooked_beef", n"%random(1,3)"),
+    item("diamond"),
+    item("iron_ingot", n"%random(1,16)"),
+    item("gold_ingot", n"%random(1,12)"),
+    item("redstone", n"%random(1,32)"),
+    item("glowstone", n"%random(1,16)"),
+    item("amethyst_shard", n"%random(1,12)")
+  ];
+  line requiredItemsLst: list[item] = [
+    item("diamond"),
+    item("oak_wood", n"%random(1,32)"),
+    item("wheat", n"%random(1,64)"),
+    item("cobblestone", n"%random(1,64)"),
+    item("coal", n"%random(1,24)"),
+    item("copper_ore", n"%random(1,12)"),
+    item("iron_ore", n"%random(1,12)"),
+    item("dirt", n"%random(1,64)"),
+    item("stone", n"%random(1,32)")
+  ];
+
+  line result: item;
+  line requiredItem: item;
+
+  repeat (trades) {
+
+    resultLst = resultLst.randomize();
+    requiredItemsLst = requiredItemsLst.randomize();
+
+    if (n"%random(0,2)" > 0 && !(resultLst[1] == item("emerald"))) {requiredItemsLst.set(1, item("emerald", n"%random(1,4)"));}
+    if (n"%random(0,2)" > 0 && !(requiredItemsLst[1] == item("emerald"))) {resultLst.set(1, item("emerald"));}
+
+    result = resultLst.pop(1);
+    requiredItem = requiredItemsLst.pop(1);
+
+    resultLst.remove(1);
+    requiredItemsLst.remove(1);
+
+    entity.addVillagerTrade(result, requiredItem, 1);
+  }
+}

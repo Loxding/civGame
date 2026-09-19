@@ -35,9 +35,23 @@ process dayNightCycle() {
       start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
     }
 
+    if (TIME == 6000) {spawnTrader();}
+    if (TIME == 8000) {moveTrader();}
+    if (TIME == 10000) {moveTrader();}
+    if (TIME == 12500) {select entitiesByCondition(entity.hasTag("Trader", "wandering")); selectedEntity.remove();}
+
     select allPlayers;
     start persec(targetMode="For each in selection");
   }
+}
+
+function spawnTrader() {
+  game.spawnMob(item("wandering_trader_spawn_egg"), safeLocation(PlaySpaceCorner1, PlaySpaceCorner2));
+  select lastEntity;
+  selectedEntity.setTag("Trader", "wandering");
+  selectedEntity.clearVillagerTrades();
+  selectedEntity.addVillagerTrade(litem("menuOpenerItems", "shop_base"), item("iron_ingot", 16), item("emerald", 4));
+  call randomLvl1Trade(5, selectedEntity.uuid);
 }
 
 /**
@@ -47,14 +61,19 @@ process dayNightCycle() {
  * and fog distance off distance from MAP_CENTER via bar_color().
  */
 process persec() {
-  line STATUS_BAR: list[txt] = [s""];
+  line STATUS_BAR: list[txt] = [];
   if (default.hasItem(item("clock"))) {STATUS_BAR.append(clock());}
 
   if (default.hasItem(item("compass"))) {STATUS_BAR.append(compass());}
 
+  line inStatusBar = STATUS_BAR.len();
   line statusBar: txt = s"";
+  line count: num;
+  for (line c of range(inStatusBar, 1.9, -1)) {
+    STATUS_BAR.insert(c, s" ○ ");
+  }
   for (line i of STATUS_BAR) {
-    statusBar += s"%var(i) ☆ ";
+    statusBar += s"%var(i)";
   }
 
   line DIST = MAP_CENTER.getDistance(default.location, type="Distance 2D (X/Z)");

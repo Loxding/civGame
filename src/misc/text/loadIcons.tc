@@ -38,4 +38,16 @@ function loadIcons() {
     "Compass_icon_N", "Compass_icon_NE", "Compass_icon_E", "Compass_icon_SE",
     "Compass_icon_S", "Compass_icon_SW", "Compass_icon_W", "Compass_icon_NW"
   );
+
+  foxheadmaker_extraction(litem("icons", "shop.png"),
+    "shop_icon_1", "shop_icon_2", "shop_icon_3", "shop_icon_4", "shop_icon_5",
+    "shop_icon_6", "shop_icon_7", "shop_icon_8", "shop_icon_9", "shop_icon_10",
+    "shop_icon_11", "shop_icon_12", "shop_icon_13", "shop_icon_14"
+  );
+
+  foxheadmaker_extraction(litem("icons", "count10.png"),
+    "count10_icon_1", "count10_icon_2", "count10_icon_3", "count10_icon_4", "count10_icon_5",
+    "count10_icon_6", "count10_icon_7", "count10_icon_8", "count10_icon_9", "count10_icon_10",
+    "count10_icon_11", "count10_icon_12", "count10_icon_13"
+  );
 }

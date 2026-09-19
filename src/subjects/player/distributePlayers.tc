@@ -16,6 +16,11 @@ function spawnPlayer(
   }
 
   select playersByName(Player);
+
+  selected.teleport(safeLocation(Corner1, Corner2));
+}
+
+function safeLocation(Corner1: loc = MAP_CORNER_1_Y0, Corner2: loc = MAP_CORNER_2_Y0): loc {
   line spawnPoint: loc;
   do {
     spawnPoint = loc.random(Corner1, Corner2);
@@ -25,5 +30,5 @@ function spawnPlayer(
     spawnPoint.y++;
   }
 
-  selected.teleport(spawnPoint);
+  return spawnPoint;
 }

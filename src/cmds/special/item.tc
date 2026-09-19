@@ -1,0 +1,15 @@
+function seticon(args: list[str]) {
+  player.setEquipmentItem(player.mainHandItem.setName(s"%var(%index(args,2))"), slot="Main hand");
+}
+
+function setname(args: list[str]) {
+  player.setEquipmentItem(player.mainHandItem.setName(s"%index(args,2)"), slot="Main hand");
+}
+
+function addname(args: list[str]) {
+  player.setEquipmentItem(player.mainHandItem.setName(player.mainHandItem.getName() + txt.parseExpression(" %index(args,2)")), slot="Main hand");
+}
+
+function addicon(args: list[str]) {
+  player.setEquipmentItem(player.mainHandItem.setName(player.mainHandItem.getName() + s" %var(%index(args,2))"), slot="Main hand");
+}
