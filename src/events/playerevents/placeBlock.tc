@@ -1,6 +1,7 @@
 /** Boundary enforcement for placement: blocks placement below Y=1 outright, and lets anything placed outside the safe circle land but immediately schedules it to be cracked away (breakPlacedBlock). */
 playerevent placeBlock {
   if (event.blockLocation.y < 1) {event.cancel(); endthread;}
+  if (illegalBlocks() == 1) {event.cancel(); endthread;}
   if !(event.blockLocation.isNear(MAP_CENTER, safeDistance, shape="Circle")) {
     start breakPlacedBlock(event.blockLocation);
   }
@@ -15,5 +16,26 @@ process breakPlacedBlock(blockLoc: loc, waitbetween: num = 5) {
   }
   if (!game.blockEquals(blockLoc, item("air"))) {
     game.spawnFallingBlock(blockLoc, reformOn="False");
+  }
+}
+
+function illegalBlocks(): num {
+  if (event.itemEquals(
+      litem("menuOpenerItems", "shop_base"),
+      litem("menuOpenerItems", "shop_black"),
+      litem("menuOpenerItems", "shop_blue"),
+      litem("menuOpenerItems", "shop_green"),
+      litem("menuOpenerItems", "shop_light_blue"),
+      litem("menuOpenerItems", "shop_light_pink"),
+      litem("menuOpenerItems", "shop_orange"),
+      litem("menuOpenerItems", "shop_pink"),
+      litem("menuOpenerItems", "shop_purple"),
+      litem("menuOpenerItems", "shop_red"),
+      litem("menuOpenerItems", "shop_white"),
+      litem("menuOpenerItems", "shop_yellow"),
+    )) {
+    return 1;
+  } else {
+    return 0;
   }
 }

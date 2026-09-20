@@ -1,0 +1,3 @@
+playerevent dropItem {
+  if (illegalBlocks() == 1) {event.cancel(); endthread;}
+}

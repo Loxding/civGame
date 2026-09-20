@@ -1,0 +1,8 @@
+playerevent pickUpItem {
+  if (illegalBlocks() == 1) {
+    event.cancel();
+    game.spawnItem(item("iron_ingot", 4), entity.location);
+    lastEntity.setPickupDelay(0);
+    entity.remove();
+  }
+}

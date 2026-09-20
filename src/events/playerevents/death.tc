@@ -3,3 +3,24 @@ playerevent death {
   select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
   allPlayers.setEntityHidden(game.selectionTargetUUIDs, hidden="Enable");
 }
+
+function illegalItems(): num {
+  if (player.hasItem(
+      litem("menuOpenerItems", "shop_base"),
+      litem("menuOpenerItems", "shop_black"),
+      litem("menuOpenerItems", "shop_blue"),
+      litem("menuOpenerItems", "shop_green"),
+      litem("menuOpenerItems", "shop_light_blue"),
+      litem("menuOpenerItems", "shop_light_pink"),
+      litem("menuOpenerItems", "shop_orange"),
+      litem("menuOpenerItems", "shop_pink"),
+      litem("menuOpenerItems", "shop_purple"),
+      litem("menuOpenerItems", "shop_red"),
+      litem("menuOpenerItems", "shop_white"),
+      litem("menuOpenerItems", "shop_yellow"),
+    )) {
+    return 1;
+  } else {
+    return 0;
+  }
+}
