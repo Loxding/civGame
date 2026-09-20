@@ -1,44 +1,149 @@
-function randomLvl1Trade(trades?: num = 1, uuid: str = entity.uuid) {
-  select entitiesByUUID(uuid);
+function randomLvl1Trade(
+  purchaseTrades: num = 2,
+  specialTrades: num = 2,
+  ordinaryTrades: num = 5,
+  maxTradeCount: num = 3,
+  uuid?: str
+) {
+  if (var.exists(uuid)) {
+    select entitiesByUUID(uuid);
+  }
 
-  line resultLst: list[item] = [
-    item("cooked_beef", n"%random(1,3)"),
-    item("diamond"),
-    item("iron_ingot", n"%random(1,16)"),
-    item("gold_ingot", n"%random(1,12)"),
-    item("redstone", n"%random(1,32)"),
-    item("glowstone", n"%random(1,16)"),
-    item("amethyst_shard", n"%random(1,12)")
-  ];
-  line requiredItemsLst: list[item] = [
-    item("diamond"),
-    item("oak_wood", n"%random(1,32)"),
-    item("wheat", n"%random(1,64)"),
-    item("cobblestone", n"%random(1,64)"),
-    item("coal", n"%random(1,24)"),
-    item("copper_ore", n"%random(1,12)"),
-    item("iron_ore", n"%random(1,12)"),
-    item("dirt", n"%random(1,64)"),
-    item("stone", n"%random(1,32)")
-  ];
+  if (!var.exists(wanderingTraderTrades)) {
+    declare global wanderingTraderTrades: dict[dict[list[item]]] = {
+      "wanderingTraderPurchaseTrades": {
+        "hay_bale": [item("emerald"), item("hay_block")],
+        //"water_bottle": [item("emerald"), item("water_bottle")], // water Bottle is a potion with the water affect, too much work lol
+        "baked_potato": [item("emerald"), item("baked_potato", 4)],
+        "milk_bucket": [item("emerald", 2), item("milk_bucket")],
+        "water_bucket": [item("emerald", 2), item("water_bucket")],
+        "fermented_spider_eye": [item("emerald", 3), item("fermented_spider_eye")],
+      },
 
-  line result: item;
-  line requiredItem: item;
+      "wanderingTraderSpecialTrades": {
+        "packed_ice": [item("packed_ice"), item("emerald")],
+        "gunpowder": [item("gunpowder", 4), item("emerald")],
+        "acacia_log": [item("acacia_log", 8), item("emerald")],
+        "birch_log": [item("birch_log", 8), item("emerald")],
+        "cherry_log": [item("cherry_log", 8), item("emerald")],
+        "dark_oak_log": [item("dark_oak_log", 8), item("emerald")],
+        "jungle_log": [item("jungle_log", 8), item("emerald")],
+        "mangrove_log": [item("mangrove_log", 8), item("emerald")],
+        "oak_log": [item("oak_log", 8), item("emerald")],
+        "pale_oak_log": [item("pale_oak_log", 8), item("emerald")],
+        "spruce_log": [item("spruce_log", 8), item("emerald")],
+        //"poplar_log": [item("poplar_log", 8), item("emerald")],
+        "podzol": [item("podzol", 3), item("emerald", 3)],
+        //"potion_of_invisibility": [item("potion_of_invisibility"), item("emerald", 5)],
+        "blue_ice": [item("blue_ice"), item("emerald", 6)],
+        "iron_pickaxe": [item("iron_pickaxe"), item("emerald", 6)],
+      },
 
-  repeat (trades) {
+      "wanderingTraderOrdinaryTrades": {
+        "fern": [item("fern"), item("emerald")], // example.
+        "sugar_cane": [item("sugar_cane"), item("emerald")],
+        "pumpkin": [item("pumpkin"), item("emerald")],
+        "dandelion": [item("dandelion"), item("emerald")],
+        "poppy": [item("poppy"), item("emerald")],
+        "allium": [item("allium"), item("emerald")],
+        "azure_bluet": [item("azure_bluet"), item("emerald")],
+        "red_tulip": [item("red_tulip"), item("emerald")],
+        "orange_tulip": [item("orange_tulip"), item("emerald")],
+        "white_tulip": [item("white_tulip"), item("emerald")],
+        "pink_tulip": [item("pink_tulip"), item("emerald")],
+        "oxeye_daisy": [item("oxeye_daisy"), item("emerald")],
+        "cornflower": [item("cornflower"), item("emerald")],
+        "blue_orchid": [item("blue_orchid"), item("emerald")],
+        "lily_of_the_valley": [item("lily_of_the_valley"), item("emerald")],
+        "open_eyeblossom": [item("open_eyeblossom"), item("emerald")],
+        "wheat_seeds": [item("wheat_seeds"), item("emerald")],
+        "beetroot_seeds": [item("beetroot_seeds"), item("emerald")],
+        "pumpkin_seeds": [item("pumpkin_seeds"), item("emerald")],
+        "melon_seeds": [item("melon_seeds"), item("emerald")],
+        "name_tag": [item("name_tag"), item("emerald")],
+        //"sulfur_spike": [item("sulfur_spike", 2), item("emerald", 2)],
+        "white_dye": [item("white_dye", 3), item("emerald", 3)],
+        "light_gray_dye": [item("light_gray_dye", 3), item("emerald", 3)],
+        "gray_dye": [item("gray_dye", 3), item("emerald", 3)],
+        "black_dye": [item("black_dye", 3), item("emerald", 3)],
+        "brown_dye": [item("brown_dye", 3), item("emerald", 3)],
+        "red_dye": [item("red_dye", 3), item("emerald", 3)],
+        "orange_dye": [item("orange_dye", 3), item("emerald", 3)],
+        "yellow_dye": [item("yellow_dye", 3), item("emerald", 3)],
+        "lime_dye": [item("lime_dye", 3), item("emerald", 3)],
+        "green_dye": [item("green_dye", 3), item("emerald", 3)],
+        "cyan_dye": [item("cyan_dye", 3), item("emerald", 3)],
+        "light_blue_dye": [item("light_blue_dye", 3), item("emerald", 3)],
+        "blue_dye": [item("blue_dye", 3), item("emerald", 3)],
+        "purple_dye": [item("purple_dye", 3), item("emerald", 3)],
+        "magenta_dye": [item("magenta_dye", 3), item("emerald", 3)],
+        "pink_dye": [item("pink_dye", 3), item("emerald", 3)],
+        "vine": [item("vine", 3), item("emerald", 3)],
+        "pale_hanging_moss": [item("pale_hanging_moss", 3), item("emerald", 3)],
+        "brown_mushroom": [item("brown_mushroom", 3), item("emerald", 3)],
+        "red_mushroom": [item("red_mushroom", 3), item("emerald", 3)],
+        //"shelf_mushroom": [item("shelf_mushroom", 3), item("emerald", 3)],
+        "lily_pad": [item("lily_pad", 5), item("emerald", 3)],
+        "small_dripleaf": [item("small_dripleaf", 2), item("emerald", 3)],
+        "sand": [item("sand", 8), item("emerald", 3)],
+        "red_sand": [item("red_sand", 4), item("emerald", 3)],
+        "pointed_dripstone": [item("pointed_dripstone", 2), item("emerald", 3)],
+        "rooted_dirt": [item("rooted_dirt", 2), item("emerald", 3)],
+        "moss_block": [item("moss_block", 2), item("emerald", 3)],
+        "pale_moss_block": [item("pale_moss_block", 2), item("emerald", 3)],
+        "wildflowers": [item("wildflowers"), item("emerald", 3)],
+        "tall_dry_grass": [item("tall_dry_grass"), item("emerald", 3)],
+        //"golden_dandelion": [item("golden_dandelion"), item("emerald", 2)],
+        "sea_pickle": [item("sea_pickle", 2), item("emerald", 2)],
+        "glowstone": [item("glowstone"), item("emerald", 2)],
+        "tropical_fish_bucket": [item("tropical_fish_bucket", 3), item("emerald", 3)],
+        "pufferfish_bucket": [item("pufferfish_bucket", 3), item("emerald", 3)],
+        "kelp": [item("kelp"), item("emerald", 3)],
+        "cactus": [item("cactus"), item("emerald", 3)],
+        "brain_coral_block": [item("brain_coral_block"), item("emerald", 3)],
+        "bubble_coral_block": [item("bubble_coral_block"), item("emerald", 3)],
+        "fire_coral_block": [item("fire_coral_block"), item("emerald", 3)],
+        "horn_coral_block": [item("horn_coral_block"), item("emerald", 3)],
+        "tube_coral_block": [item("tube_coral_block"), item("emerald", 3)],
+        "firefly_bush": [item("firefly_bush"), item("emerald", 3)],
+        "slime_ball": [item("slime_ball"), item("emerald", 4)],
+        "acacia_sapling": [item("acacia_sapling"), item("emerald", 5)],
+        "birch_sapling": [item("birch_sapling"), item("emerald", 5)],
+        "cherry_sapling": [item("cherry_sapling"), item("emerald", 5)],
+        "dark_oak_sapling": [item("dark_oak_sapling"), item("emerald", 5)],
+        "jungle_sapling": [item("jungle_sapling"), item("emerald", 5)],
+        "mangrove_propagule": [item("mangrove_propagule"), item("emerald", 5)],
+        "oak_sapling": [item("oak_sapling"), item("emerald", 5)],
+        "pale_oak_sapling": [item("pale_oak_sapling"), item("emerald", 5)],
+        "spruce_sapling": [item("spruce_sapling"), item("emerald", 5)],
+        //"poplar_sapling": [item("poplar_sapling"), item("emerald", 5)],
+        "nautilus_shell": [item("nautilus_shell"), item("emerald", 5)],
+      }
+    };
+  }
 
-    resultLst = resultLst.randomize();
-    requiredItemsLst = requiredItemsLst.randomize();
+  call tradesToAdd(wanderingTraderTrades["wanderingTraderPurchaseTrades"], purchaseTrades, maxTradeCount);
+  call tradesToAdd(wanderingTraderTrades["wanderingTraderSpecialTrades"], specialTrades, maxTradeCount);
+  call tradesToAdd(wanderingTraderTrades["wanderingTraderOrdinaryTrades"], ordinaryTrades, maxTradeCount);
+}
 
-    if (n"%random(0,2)" > 0 && !(resultLst[1] == item("emerald"))) {requiredItemsLst.set(1, item("emerald", n"%random(1,4)"));}
-    if (n"%random(0,2)" > 0 && !(requiredItemsLst[1] == item("emerald"))) {resultLst.set(1, item("emerald"));}
+function tradesToAdd(dictionary: dict[list[item]], amount: num, maxTradeCount: num) {
+  if (amount > 0) {
+    line keys = dictionary.getKeys();
+    line length;
+    line getIndex: num;
+    line trade: str;
+    line tradeItems: list[item];
 
-    result = resultLst.pop(1);
-    requiredItem = requiredItemsLst.pop(1);
+    repeat (amount) {
+      length = keys.len();
+      if (length == 0) {return;}
+      getIndex = n"%random(1,%var(length))";
+      trade = keys[getIndex];
+      keys.remove(getIndex);
+      tradeItems = dictionary[trade];
 
-    resultLst.remove(1);
-    requiredItemsLst.remove(1);
-
-    entity.addVillagerTrade(result, requiredItem, 1);
+      entity.addVillagerTrade(tradeItems[1], tradeItems[2], maxTradeCount);
+    }
   }
 }

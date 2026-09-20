@@ -51,7 +51,7 @@ function spawnTrader() {
   selectedEntity.setTag("Trader", "wandering");
   selectedEntity.clearVillagerTrades();
   selectedEntity.addVillagerTrade(litem("menuOpenerItems", "shop_base"), item("iron_ingot", 16), item("emerald", 4));
-  call randomLvl1Trade(5, selectedEntity.uuid);
+  call randomLvl1Trade();
 }
 
 /**

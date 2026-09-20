@@ -28,6 +28,8 @@ function safeLocation(Corner1: loc = MAP_CORNER_1_Y0, Corner2: loc = MAP_CORNER_
 
   while (!game.blockEquals(spawnPoint, item("air"))) {
     spawnPoint.y++;
+
+    if (spawnPoint.y > 255) {break;}
   }
 
   return spawnPoint;

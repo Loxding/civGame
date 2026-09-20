@@ -11,6 +11,4 @@ function moveTrader() {
   allPlayers.displayParticleEffect(par("Poof", amount=10, spreadHoriz=0.5, spreadVert=1), victimEntity.midpointLocation);
   selectedEntity.teleport(safeLocation());
   selectedEntity.givePotionEffect(pot("Invisibility"), particles="None");
-
-  print(selectedEntity.getAllTags());
 }
