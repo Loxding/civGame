@@ -10,9 +10,7 @@
  * below (both stay at their defaults — "white" and "" — for everyone right now). They're
  * reserved for a planned leaderboard feature: top-ranked players are meant to get a
  * trailing icon (ICON_AFTER) plus a matching COLOR_2, once the leaderboard exists to
- * source that ranking from. Not a bug — just not wired up yet. When that lands, note the
- * dead-code issue in spawnTag.tc's refreshNameTag() (CLAUDE-BUGS.md #5) will need fixing
- * first, or the new ICON_AFTER chat-tag logic still won't ever run.
+ * source that ranking from. Not a bug — just not wired up yet.
  */
 function getRank() {
   declare global "%uuid_COLOR_1": str = "white";

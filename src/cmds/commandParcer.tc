@@ -2,8 +2,9 @@
 declare global commands: dict[dict[any]];
 
 /**
- * Fills noticeColors and (the unused) textColors. Despite the name this does not
- * touch the `commands` table's per-command colors — it's just two color palettes.
+ * Despite the name, only declares one global palette (`noticeColors`) — there is no
+ * separate `textColors` variable anywhere in the project. Doesn't touch the `commands`
+ * table's per-command colors either.
  */
 function textColors() {
   /** Hex colors indexed by the `color` argument of notice(). */
@@ -113,16 +114,16 @@ function commandList() {
  * Resolves aliases via the `pointer`/`pointsTo` fields commandList() generates, checks
  * permissions, then dynamically calls the target function by name: `call "%var(command)"(...)`.
  *
- * BROKEN for the menu-click path: the `command` parameter below is immediately thrown
- * away and recomputed from `commandArguments[1]`. That's fine when called from the chat
- * handler (commandArguments[1] IS the typed command word), but clickMenuSlot.tc calls
- * this with an EMPTY commandArguments list, so `commandArguments[1]` can never resolve to
- * the clicked item's actual command tag — every menu button in the game is currently
- * broken because of this line. See CLAUDE-BUGS.md #3 for the one-line fix
- * (`command = command.setCase(...)` instead of re-deriving it from commandArguments[1]).
+ * The `command` parameter below is immediately overwritten from `commandArguments[1]`
+ * rather than used directly — that's safe today because every caller arranges for
+ * `commandArguments[1]` to already equal `command`: the chat handler passes
+ * `event.commandArguments` (where [1] IS the typed command word), and
+ * clickMenuSlot.tc deliberately passes `[command]` as a one-element list for exactly
+ * this reason (see its doc comment). Don't pass a `commandArguments` whose `[1]` isn't
+ * `command` without also fixing this line.
  */
 function commandRunner(
-  /** BROKEN: overwritten on the very next line instead of being used — see note above. */
+  /** Overwritten on the very next line from `commandArguments[1]` — see the doc comment above. */
   command: str,
   /** Unused inside this function; kept for callers that may want it (e.g. future logging). */
   playerUUID: str,

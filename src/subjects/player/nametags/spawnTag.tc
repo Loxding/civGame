@@ -62,16 +62,11 @@ function styleNameTag(text: str, index: num, height: num = 0.2) {
 /**
  * Substitutes the `{gradient}`/`{icon_before}`/`{icon_after}` placeholders in a nametag
  * template with this player's current rank styling (from getRank()'s globals) and returns
- * the resolved text ready for `txt.parseExpression()`.
- *
- * BROKEN: dead code below the `return`. The `if !(...) {...} else {...}` block that picks
- * which icon to use as the player's chat tag can never execute — everything after a
- * `return` is unreachable, and this compiler doesn't warn about it. No visible symptom
- * today since no rank currently sets `ICON_AFTER` (getRank.tc — that's reserved for a
- * planned leaderboard feature: top players are meant to get a trailing icon), but this
- * dead block needs to be fixed BEFORE that feature will work, since it's the only place
- * that would ever apply ICON_AFTER as the chat tag. See CLAUDE-BUGS.md #5 for the fix
- * (move this block above the `return`).
+ * the resolved text ready for `txt.parseExpression()`. Also picks which icon to use as
+ * the player's chat tag (ICON_AFTER if set, else ICON_BEFORE) before building the return
+ * value. No rank currently sets `ICON_AFTER` (getRank.tc) — it's reserved for a planned
+ * leaderboard feature (top players get a trailing icon) — so today this always falls
+ * back to ICON_BEFORE.
  */
 function refreshNameTag(text: str): str {
 
