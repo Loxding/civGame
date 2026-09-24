@@ -76,14 +76,34 @@ process persec() {
     statusBar += s"%var(i)";
   }
 
-  line DIST = MAP_CENTER.getDistance(default.location, type="Distance 2D (X/Z)");
+  line times: num = 1;
+  line displayDIST = 0;
+  if (player.hasItem(item("ender_eye"))) {
+    displayDIST = 1;
+    times = 20;
+  }
 
-  line BAR_COLOR, line SKY_EFFECT, line FOG_DIST = bar_color(DIST);
+  start bossbarUpdate(times, statusBar, displayDIST);
+}
 
-  if (FOG_DIST == 0) {default.setFogDistance();}
-  else {default.setFogDistance(FOG_DIST);}
+process bossbarUpdate(times: num, statusBar: txt, dDIST: num) {
 
-  default.setBossBar(statusBar, DIST, safeDistance, 4, color=BAR_COLOR, skyEffect=SKY_EFFECT);
+  repeat (times) {
+    line DIST = MAP_CENTER.getDistance(default.location, type="Distance 2D (X/Z)");
+
+    line BAR_COLOR, line SKY_EFFECT, line FOG_DIST = bar_color(DIST);
+
+    /* if (FOG_DIST == 0) {default.setFogDistance();}
+    else {default.setFogDistance(FOG_DIST);} */
+
+    line fullness: num = DIST;
+    if (dDIST == 0) {
+      fullness = safeDistance;
+    }
+
+    default.setBossBar(statusBar, fullness, safeDistance, 4, color=BAR_COLOR, skyEffect=SKY_EFFECT);
+    wait(1);
+  }
 }
 
 /**

@@ -22,14 +22,20 @@ playerevent join {
 
 /** Sends the "+ Name" / "- Name" join/leave line to everyone. No args = join (green); pass any value = leave (red). Called from here on join and from playerevents/leave.tc on leave. */
 function joinLeaveMessage(isJoin?: num) {
+  line channels1: list[num] = var.getColorChannels(global "%uuid_COLOR_1", colorSpace="HSB") as list[num];
+  line channels2: list[num] = var.getColorChannels(global "%uuid_COLOR_2", colorSpace="HSB") as list[num];
+  line color1 = var.setToHSBColor(n"%index(channels1,1)", n"%math(%index(channels1,2)*0.3)", n"%math(%index(channels1,3)*0.75)");
+  line color2 = var.setToHSBColor(n"%index(channels1,1)", n"%math(%index(channels2,2)*0.3)", n"%math(%index(channels2,3)*0.75)");
+
+  line message = txt.parseExpression("<gradient:%var(color1):%var(color2)>%default</gradient> <dark_gray>|</dark_gray> <white><head:%uuid></white>");
   if (!var.exists(isJoin)) {
-    player.sendMessage(s"<green>+ <gray>%default</gray></green>");
+    player.sendMessage(s"<green>+ %var(message)</green>");
   } else {
-    player.sendMessage(s"<red>- <gray>%default</gray></red>");
+    player.sendMessage(s"<red>- %var(message)</red>");
   }
 }
 
-/** Baseline per-join player setup: allow block edits, set health/hunger to the project's 16-heart cap, and enable death drops. */
+/** Baseline per-join player setup: allow block edits, set health/hunger to the project's 8-heart cap, and enable death drops. */
 function playerSettings() {
   player.setReducedDebugInfoEnabled();
   player.enableBlockModification();

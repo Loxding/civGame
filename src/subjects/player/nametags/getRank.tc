@@ -13,33 +13,33 @@
  * source that ranking from. Not a bug — just not wired up yet.
  */
 function getRank() {
-  declare global "%uuid_COLOR_1": str = "white";
-  declare global "%uuid_COLOR_2": str = "white";
+  declare global "%uuid_COLOR_1": str = "#ffffff";
+  declare global "%uuid_COLOR_2": str = "#ffffff";
   declare global "%uuid_ICON_BEFORE": str = "";
   declare global "%uuid_ICON_AFTER": str = "";
 
   if (hasVIP() == 1) {
-    global "%uuid_COLOR_1" = "gold";
+    global "%uuid_COLOR_1" = "#FFAA00";
     global "%uuid_ICON_BEFORE" = "<gold>⭐</gold> ";
   }
 
   if (player.hasPlotPermission(permission="Whitelisted")) {
-    global "%uuid_COLOR_1" = "aqua";
+    global "%uuid_COLOR_1" = "#55FFFF";
     global "%uuid_ICON_BEFORE" = "<aqua>♩</aqua> ";
   }
 
   if (player.hasPlotPermission(permission="Builder")) {
-    global "%uuid_COLOR_1" = "green";
+    global "%uuid_COLOR_1" = "#55FF55";
     global "%uuid_ICON_BEFORE" = "<green>♪</green> ";
   }
 
   if (player.hasPlotPermission(permission="Developer")) {
-    global "%uuid_COLOR_1" = "red";
+    global "%uuid_COLOR_1" = "#FF5555";
     global "%uuid_ICON_BEFORE" = "<red>♬</red> ";
   }
 
   if (player.hasPlotPermission(permission="Owner")) {
-    global "%uuid_COLOR_1" = "light_purple";
+    global "%uuid_COLOR_1" = "#FF55FF";
     global "%uuid_ICON_BEFORE" = "<light_purple>♫</light_purple> ";
   }
 }

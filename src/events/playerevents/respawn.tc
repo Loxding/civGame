@@ -50,7 +50,7 @@ function showQuitScreen() {
 
   global "%uuid-emergencyQuitScreen" = 1;
 
-  call notice(s"You have died five or more times in the last 20 seconds", 1);
+  call notice(s"You have died four or more times in the last 20 seconds", 1);
   call notice(s"Click the barrier to leave.", 3);
   call notice(s"Close the menu to rejoin.", 3);
   player.showInventoryMenu(a, a, a, a, b, a, a, a, a);
