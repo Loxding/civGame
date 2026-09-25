@@ -9,7 +9,7 @@ playerevent breakBlock {
         item("oak_log"), item("spruce_log"), item("birch_log"),
         item("jungle_log"), item("acacia_log"), item("dark_oak_log"),
         item("mangrove_log"), item("cherry_log"), item("pale_oak_log")
-      )) {start treeDestroy(event.blockLocation, 1);}
+      )) {if !(player.isHoldingItem(item("shears"))) {start treeDestroy(event.blockLocation, 1);}}
   }
 }
 
