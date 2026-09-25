@@ -6,22 +6,37 @@
  * later code reference the icon glyph by name instead of the raw item/lore index. Returns
  * the extracted characters concatenated as one styled text value.
  */
-function foxheadmaker_extraction(headchar_item: item, ...vars: str, startIndex?: num): txt, num {
+function foxheadmaker_extraction(headchar_item: item, ...vars: str, startIndex?: num): num {
   line items: list[txt] = headchar_item.getLore();
+  line Additive: num = 1;
   if (var.exists(startIndex)) {
+    Additive = 0;
     line items: list = headchar_item.getLore().trim(startIndex);
   }
   line vars: dict[txt] = dict.create(vars, items);
-  line headchar_deposity: txt = s"";
+  // line headchar_deposity: txt = s"";
   for (line var, line char of vars) {
     global "%var(var)": txt = char;
-    headchar_deposity.setToStyledText(headchar_deposity, char);
+    // headchar_deposity.setToStyledText(headchar_deposity, char);
   }
-  return headchar_deposity, vars.len() + 1;
+  return vars.len() + (Additive + startIndex);
 }
 
 function loadIcons() {
-  line temp, line length = foxheadmaker_extraction(litem("icons", "clock.png"),
+
+  call loadClockIcons();
+
+  call loadCompassIcons();
+
+  call loadShopIcons();
+
+  call loadCount10Icons();
+
+  call loadManaIcons();
+}
+
+function loadClockIcons() {
+  line length = foxheadmaker_extraction(litem("icons", "clock.png"),
     "clock_icon_1", "clock_icon_2", "clock_icon_3", "clock_icon_4", "clock_icon_5", "clock_icon_6", "clock_icon_7", "clock_icon_8", "clock_icon_9", "clock_icon_0",
     "clock_icon_blank", "clock_icon_empty", "clock_icon_middle", "clock_icon_moon", "clock_icon_sun", "clock_icon_start_0", "clock_icon_time_01", "clock_icon_time_02",
     "clock_icon_time_03", "clock_icon_time_04", "clock_icon_time_05", "clock_icon_time_06", "clock_icon_time_07", "clock_icon_time_08"
@@ -33,21 +48,82 @@ function loadIcons() {
     "clock_icon_time_21", "clock_icon_time_22", "clock_icon_time_23", "clock_icon_time_24", "clock_icon_end_00", "clock_icon_end_15", "clock_icon_end_30",
     "clock_icon_end_45", length
   );
+}
 
+function loadCompassIcons() {
   foxheadmaker_extraction(litem("icons", "compass.png"),
     "Compass_icon_N", "Compass_icon_NE", "Compass_icon_E", "Compass_icon_SE",
     "Compass_icon_S", "Compass_icon_SW", "Compass_icon_W", "Compass_icon_NW"
   );
+}
 
+function loadShopIcons() {
   foxheadmaker_extraction(litem("icons", "shop.png"),
     "shop_icon_1", "shop_icon_2", "shop_icon_3", "shop_icon_4", "shop_icon_5",
     "shop_icon_6", "shop_icon_7", "shop_icon_8", "shop_icon_9", "shop_icon_10",
     "shop_icon_11", "shop_icon_12", "shop_icon_13", "shop_icon_14"
   );
+}
 
+function loadCount10Icons() {
   foxheadmaker_extraction(litem("icons", "count10.png"),
     "count10_icon_1", "count10_icon_2", "count10_icon_3", "count10_icon_4", "count10_icon_5",
     "count10_icon_6", "count10_icon_7", "count10_icon_8", "count10_icon_9", "count10_icon_10",
     "count10_icon_11", "count10_icon_12", "count10_icon_13"
+  );
+}
+
+function loadManaIcons() {
+  line length: num;
+
+  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+    "mana_frame_left_00", "mana_frame_fill_00", "mana_frame_middle_00", "mana_frame_right_00",
+    "mana_frame_left_01", "mana_frame_fill_01", "mana_frame_middle_01", "mana_frame_right_01",
+    "mana_frame_left_02", "mana_frame_fill_02", "mana_frame_middle_02", "mana_frame_right_02",
+    "mana_frame_left_03", "mana_frame_fill_03", "mana_frame_middle_03", "mana_frame_right_03",
+    "mana_frame_left_04", "mana_frame_fill_04", "mana_frame_middle_04", "mana_frame_right_04",
+    "mana_frame_left_05", "mana_frame_fill_05", "mana_frame_middle_05", "mana_frame_right_05"
+  );
+
+  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+    "mana_frame_left_06", "mana_frame_fill_06", "mana_frame_middle_06", "mana_frame_right_06",
+    "mana_frame_left_07", "mana_frame_fill_07", "mana_frame_middle_07", "mana_frame_right_07",
+    "mana_frame_left_10", "mana_frame_fill_10", "mana_frame_middle_10", "mana_frame_right_10",
+    "mana_frame_left_11", "mana_frame_fill_11", "mana_frame_middle_11", "mana_frame_right_11",
+    "mana_frame_left_12", "mana_frame_fill_12", "mana_frame_middle_12", "mana_frame_right_12",
+    "mana_frame_left_13", "mana_frame_fill_13", "mana_frame_middle_13", "mana_frame_right_13", length
+  );
+
+  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+    "mana_frame_left_14", "mana_frame_fill_14", "mana_frame_middle_14", "mana_frame_right_14",
+    "mana_frame_left_15", "mana_frame_fill_15", "mana_frame_middle_15", "mana_frame_right_15",
+    "mana_frame_left_16", "mana_frame_fill_16", "mana_frame_middle_16", "mana_frame_right_16",
+    "mana_frame_left_17", "mana_frame_fill_17", "mana_frame_middle_17", "mana_frame_right_17",
+    "mana_frame_left_20", "mana_frame_fill_20", "mana_frame_middle_20", "mana_frame_right_20",
+    "mana_frame_left_21", "mana_frame_fill_21", "mana_frame_middle_21", "mana_frame_right_21", length
+  );
+
+  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+    "mana_frame_left_22", "mana_frame_fill_22", "mana_frame_middle_22", "mana_frame_right_22",
+    "mana_frame_left_23", "mana_frame_fill_23", "mana_frame_middle_23", "mana_frame_right_23",
+    "mana_frame_left_24", "mana_frame_fill_24", "mana_frame_middle_24", "mana_frame_right_24",
+    "mana_frame_left_25", "mana_frame_fill_25", "mana_frame_middle_25", "mana_frame_right_25",
+    "mana_frame_left_26", "mana_frame_fill_26", "mana_frame_middle_26", "mana_frame_right_26",
+    "mana_frame_left_27", "mana_frame_fill_27", "mana_frame_middle_27", "mana_frame_right_27", length
+  );
+
+  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+    "mana_frame_left_30", "mana_frame_fill_30", "mana_frame_middle_30", "mana_frame_right_30",
+    "mana_frame_left_31", "mana_frame_fill_31", "mana_frame_middle_31", "mana_frame_right_31",
+    "mana_frame_left_32", "mana_frame_fill_32", "mana_frame_middle_32", "mana_frame_right_32",
+    "mana_frame_left_33", "mana_frame_fill_33", "mana_frame_middle_33", "mana_frame_right_33",
+    "mana_frame_left_34", "mana_frame_fill_34", "mana_frame_middle_34", "mana_frame_right_34", length
+  );
+
+  foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+    "mana_frame_left_35", "mana_frame_fill_35", "mana_frame_middle_35", "mana_frame_right_35",
+    "mana_frame_left_36", "mana_frame_fill_36", "mana_frame_middle_36", "mana_frame_right_36",
+    "mana_frame_left_37", "mana_frame_fill_37", "mana_frame_middle_37", "mana_frame_right_37",
+    "mana_frame_left_40", "mana_frame_fill_40", "mana_frame_middle_40", "mana_frame_right_40", length
   );
 }
