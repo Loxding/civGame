@@ -7,9 +7,7 @@
 function varsOnLoad() {
   declare global Generating: num = 0;
   declare global ITEM_RAIN_ITEMS: list[item] = [];
-  declare global VIP_CODE: str;
-  line temp1: str = "__VIP_LINK__";
-  call "%var(temp1)"(VIP_CODE);
+  declare global VIP_CODE: str = game.vipStoreLink;
   declare global COOLDOWN_ICONS: list[txt] = [s"<red>☆</red>", s"<yellow>⯪</yellow>", s"<green>★</green>"];
   /** How many blocks of radius one additional player is worth, when growing the map. */
   declare global MAP_INCREASE: num = 25;

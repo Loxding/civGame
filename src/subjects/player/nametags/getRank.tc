@@ -18,7 +18,7 @@ function getRank() {
   declare global "%uuid_ICON_BEFORE": str = "";
   declare global "%uuid_ICON_AFTER": str = "";
 
-  if (hasVIP() == 1) {
+  if (player.hasVIP()) {
     global "%uuid_COLOR_1" = "#FFAA00";
     global "%uuid_ICON_BEFORE" = "<gold>⭐</gold> ";
   }

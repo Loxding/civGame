@@ -9,7 +9,7 @@ function ViewVIPPerks() {
   line a = litem("menuItems", "blank_slot");
   line b = a;
 
-  if (hasVIP() == 0) {
+  if (player.hasVIP()) {
     line b = litem("menuItems", "click_to_get_store_link");
   }
 
@@ -28,4 +28,8 @@ function vip() {
 function sendviplink() {
   player.playSound(snd("Chime"));
   notice(txt.parseExpression("<click:open_url:%var(VIP_CODE)><hover:show_text:'<dark_gray>%var(VIP_CODE)</dark_gray>'>Click to go to the <blue><u>VIP Pass</u></blue> store page", allowed="Full"), 9);
+}
+
+playerevent viewVIPPerks {
+  ViewVIPPerks();
 }

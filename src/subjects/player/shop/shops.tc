@@ -1,0 +1,10 @@
+function shopMenus() {
+  if (player.isHoldingItem(litem("menuOpenerItems", "shop_base"), hand="Main hand")) {call startShop(1);}
+}
+
+function startShop(shop: num) {
+  player.showInventoryMenu();
+  line name = player.mainHandItem.getName();
+  player.setInventoryMenuName(s"<shadow:gray:1><white>%var(name)</white></shadow>");
+  call "shop%var(shop)"();
+}
