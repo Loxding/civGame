@@ -184,6 +184,6 @@ function loadShopXPIcons() {
     "shop-level_0", "shop-level_1", "shop-level_2", "shop-level_4", "shop-level_5", "shop-level_6",
     "shop-level_7", "shop-level_8", "shop-level_9", "shop-level_10", "shop-level_11", "shop-level_12",
     "shop-level_13", "shop-level_14", "shop-level_15", "shop-level_16", "shop-level_17", "shop-level_18",
-    "shop-level_19", "shop-level_20", "shop-level_21", "shop-level_22", "shop-level_23"
+    "shop-level_19", "shop-level_20", "shop-level_21", "shop-level_22", "shop-level_23", "shop-level_24"
   );
 }

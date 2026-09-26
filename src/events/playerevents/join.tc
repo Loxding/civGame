@@ -45,9 +45,9 @@ function joinLeaveMessage(isJoin?: num) {
 
   line message = txt.parseExpression("<gradient:%var(color1):%var(color2)>%default</gradient> <dark_gray>|</dark_gray> <white><head:%uuid></white>");
   if (!var.exists(isJoin)) {
-    player.sendMessage(s"<green>+ %var(message)</green>");
+    allPlayers.sendMessage(s"<green>+ %var(message)</green>");
   } else {
-    player.sendMessage(s"<red>- %var(message)</red>");
+    allPlayers.sendMessage(s"<red>- %var(message)</red>");
   }
 }
 

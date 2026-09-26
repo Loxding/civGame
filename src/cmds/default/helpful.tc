@@ -51,7 +51,7 @@ process countDownVarTimer(seconds: num, resetVar: str) {
     wait(1, unit="Seconds");
     global "%var(resetVar)"--;
 
-    if (global "%var(resetVar)_icon" == i2 && global "%var(resetVar)" <= (seconds * 0.5)) {global "%var(resetVar)_icon" = i2;}
+    if (global "%var(resetVar)_icon" != i2 && global "%var(resetVar)" <= (seconds * 0.5)) {global "%var(resetVar)_icon" = i2;}
   }
   global "%var(resetVar)_icon" = i3;
   global "%var(resetVar)" = 0;

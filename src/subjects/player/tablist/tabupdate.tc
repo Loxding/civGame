@@ -21,8 +21,8 @@ function tabUpdate() {
   allPlayers.setTabListInfo(txt.parseExpression(TAB_FOOTER_TOP) + txt.parseExpression(tab_footer_middle) + txt.parseExpression(TAB_FOOTER_BOTTOM), field="Footer");
 }
 
-process tabUpdate() {
-  wait(3, unit="Seconds");
+process tabUpdate(name: str) {
+  while (game.plotPlayerNames.contains(name)) {wait(5);}
   call tabUpdate();
 }
 

@@ -1,6 +1,6 @@
 /** Cleans up on disconnect: refresh tab list, delete the nametag entity, send the leave message, and save the player's inventory (restored again in join.tc). */
 playerevent leave {
-  start tabUpdate(targetMode="With no targets");
+  start tabUpdate("%default", targetMode="With no targets");
   call removeNameTag();
   joinLeaveMessage(1);
   player.saveCurrentInventory();
