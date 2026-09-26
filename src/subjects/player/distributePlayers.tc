@@ -41,6 +41,11 @@ function spawnPlayer(
  * doesn't land exactly on the edge and immediately trip playerevents/move.tc's
  * out-of-bounds handling. The `y > 255` guard is the bail-out for a column that's solid
  * all the way up, so the loop can't run forever.
+ *
+ * BUG: `|| count <= 50` doesn't cap the search. It forces at least 51 draws (throwing
+ * away valid points) and then loops without limit exactly as before. With the default
+ * whole-map corners only ~0.2% of draws land in the circle, so defaulting to
+ * PlaySpaceCorner1/2 and using `&&` would be the real fix. See GitHub issue #55.
  */
 function safeLocation(Corner1: loc = MAP_CORNER_1_Y0, Corner2: loc = MAP_CORNER_2_Y0): loc {
   line spawnPoint: loc;

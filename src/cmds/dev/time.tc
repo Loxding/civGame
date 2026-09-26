@@ -7,7 +7,7 @@
  * exact command word) while the global it writes is `TIME` (uppercase, declared in
  * misc/daylightcycle/daylightCycle.tc). Different namespaces, so it compiles fine, but the
  * casing matters — writing `global time` instead creates a separate, unread global, which
- * is exactly the bug in worldgen/terrainGen.tc (GitHub issue #30).
+ * is exactly the bug worldgen/terrainGen.tc used to have (GitHub issue #30, fixed).
  *
  * BUG: dayNightCycle() advances TIME in steps of 20 and fires every scheduled event (mob
  * spawns, the trader) on an *exact* match, so setting a value that isn't a multiple of 20

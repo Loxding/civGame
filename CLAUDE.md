@@ -30,12 +30,12 @@ There is no CLI build, lint, or test command.
 
 There is exactly one game-event entry point, [src/events/gameevents/startup.tc](src/events/gameevents/startup.tc). Order matters and other code depends on it:
 
-1. `varsOnLoad()` ([src/vars/onLoad.tc](src/vars/onLoad.tc)) — **the single place every project-wide global is declared and initialized** (`declare global X: type = value;` inside the function body). Map corners/centre, `safeDistance`, `currentSeed`, `COOLDOWN_ICONS`, the `fonts` table, then `createTabList()`. Add new globals here, not inline.
+1. `varsOnLoad()` ([src/vars/onLoad.tc](src/vars/onLoad.tc)) — **the single place every project-wide global is declared and initialized** (`declare global X: type = value;` inside the function body). Map corners/centre, `safeDistance`, `currentSeed`, the growth state (`genCount`, `Generating`), `COOLDOWN_ICONS`, the `fonts` table, then `loadIcons()`, `createTabList()`, and `start dayNightCycle()`. Add new globals here, not inline.
 2. `commandList()` + `textColors()` ([src/cmds/commandParcer.tc](src/cmds/commandParcer.tc)) — builds the command table and colour palettes.
-3. First-ever terrain generation, guarded by `var.exists(saved testFloor)` so it runs once per plot lifetime; `@delmapvar` purges that flag to force a regen.
-4. `global terrainGenerated = 1` — **the readiness gate.** `playerevent join` and `respawn` spin on `var.exists(global terrainGenerated)` before spawning anyone. Anything that must not run before the world exists should block on this too.
 
-Per-player initialization is `process onJoin` (same file): it declares the `"%uuid_…"` globals (cooldowns, icon states, quit-screen flags) and calls `getRank()`.
+Startup **does not generate terrain** (it did until 69f8efd). Generation is driven from joins: per-player initialization is `process onJoin` (same file), which declares the `"%uuid_…"` globals (cooldowns, icon states, quit-screen flags), calls `getRank()`, then calls `maxPlayers()`, the map-growth ladder (see World generation below). Because `genCount` is an unsaved global, the first join after every plot restart regenerates the map from scratch unless `@disablerg` has set `saved regenerateMapOnJoin = 1`.
+
+**The readiness gate is `global Generating`**: `terrainGen()` holds it at `1` for its whole body, and `playerevent join`, `respawn` and `dayNightCycle()` wait while it's `1`. Anything that must not run against a half-built world should wait on it too. The wall and sky-clear processes a full regen starts keep running after it drops back to `0`. (The old `terrainGenerated`/`saved testFloor` flags are gone; `@delmapvar` still purges `testFloor` but is a no-op now.)
 
 ### Command framework (`src/cmds/`)
 
@@ -57,7 +57,14 @@ Complex-NBT items referenced as `litem("<library id>", "<name>")` come from the 
 
 ### World generation (`src/subjects/game/worldgen/`)
 
-`terrainGen()` (in [terrainGen.tc](src/subjects/game/worldgen/terrainGen.tc)) is the live generator, called by startup, `@regenmap`, and `@increasemap`. (Older revisions of this doc referred to a separate `"terrainGen-beta"` file as the live generator with `terrainGen.tc` kept alongside as "the older one" — that file no longer exists; don't go looking for it.) Pipeline: `getBounds()` shrinks the map to a circle of `safeDistance` around `MAP_CENTER` → `clearMap()` + `genFloor()` on first gen → `genMap()` (gradient-noise height map per column, `generateColumn()` holds the noise knobs with comments) → `genOres()` → `genTrees()` → `genFoliage()` → `genCaves()` (an empty stub) → `genWalls()` (first gen only). `withinArea()` is the shared predicate for "inside the playable circle but outside already-generated rings", which is how `@increasemap` grows the map incrementally (`generated_with_player_count`, `MAP_INCREASE`) — though as of this writing that growth trigger is disabled pending a redesign (see open GitHub issues), so the map doesn't currently grow from this path.
+`terrainGen(playerCount, withinCount?)` (in [terrainGen.tc](src/subjects/game/worldgen/terrainGen.tc)) is the live generator, called by `maxPlayers()` and `@regenmap`. (Older revisions of this doc referred to a separate `"terrainGen-beta"` file as the live generator — that file no longer exists; don't go looking for it.) Its first argument is a growth **step**, not a head count: it sets `safeDistance = MAP_INCREASE * step` (step 0 counts as 1, i.e. 25 blocks).
+
+- **Step 0 = full regen:** removes tagged mobs → `clearMap()` + `genFloor()` → generate the whole circle → reset `TIME` → `start genWalls()` and `start clearMap()` (the process overload that clears the sky, Y 50–255).
+- **Any other step = grow one ring:** `withinCount` is the previous step, and `withinArea()` skips everything inside `MAP_INCREASE * withinCount`, so only the new outer ring is filled.
+
+Pipeline for both: `getBounds()` turns centre + `safeDistance` into `PlaySpaceCorner1/2` → `genMap()` (gradient-noise height map per column, `generateColumn()` holds the noise knobs with comments) → `genOres()` → `genTrees()` → `genFoliage()` → `genCaves()` (an empty stub).
+
+`maxPlayers()` ([src/vars/onLoad.tc](src/vars/onLoad.tc)) is the trigger. It runs a step-0 regen whenever `genCount == 0` (i.e. the first join after a restart), then grows to steps 2/3/4 once `game.playerCount` reaches 2/4/8. `@increasemap <n>` runs the same check with `n` standing in for the player count, and `@disablerg`/`@enablerg` switch the whole thing off and on (`saved regenerateMapOnJoin`, where `1` means off). Open problems with it are tracked on GitHub.
 
 Two constraints every worldgen loop honours:
 - **Yield manually.** Every `grid()`/`path()` walk carries a counted budget (`count++; if (count >= N) { wait(1); count = 0; }`), charging expensive iterations more. Without this DiamondFire's LagSlayer kills the thread.
@@ -67,13 +74,13 @@ Transactions have a documented 1,000,000-block cap **per call**; an in-game test
 
 ### Player lifecycle and nametags
 
-`join` → fog effect via a slot-4 boss bar, `start onJoin`, tab update, wait for terrain, `spawnPlayer()` (random point in the safe circle, raised to open air), `playerSettings()`, `start joinNameTags`. `leave` saves the inventory; `join` restores it. `move`/`placeBlock` enforce the map boundary (`outOfMap()`, `breakPlacedBlock`). `respawn` counts recent deaths (`diedRecently`) and shows the quit screen after 4 in 20s.
+`join` → `start onJoin` (which also runs the map-growth check a second later), tab update, spectator while `Generating == 1`, `spawnPlayer()` (random point in the safe circle, raised to open air), `playerSettings()`, `start joinNameTags`. `leave` saves the inventory; `join` restores it. `move`/`placeBlock` enforce the map boundary (`outOfMap()`, `breakPlacedBlock`). `respawn` counts recent deaths (`diedRecently`) and shows the quit screen after 4 in 20s.
 
 Nametags ([src/subjects/player/nametags/](src/subjects/player/nametags/)) are text-display entities that `ride` the player, identified purely by entity tags (`ownerPlayer` = uuid, `nameTag` = index) and re-selected with `entitiesByCondition`. Their style comes from per-player globals `"%uuid_COLOR_1/2"`, `"%uuid_ICON_BEFORE/AFTER"` set by `getRank()`; the same globals drive chat formatting and the tab list, so rank appearance is changed in `getRank()` only. Sneak/unsneak shrink the tag into a `<head:%default>` badge.
 
 ### Day/night loop and the systems hanging off it
 
-`dayNightCycle()` ([src/misc/daylightcycle/daylightCycle.tc](src/misc/daylightcycle/daylightCycle.tc)) is the project's only recurring clock, started once from `varsOnLoad()`. It advances the global `TIME` (0-24000, **uppercase** — `@time` writes it too) and fires everything schedule-driven off fixed values: mob top-ups at dawn (1000) and dusk (13000), the wandering trader spawning at 6000, relocating at 8000/10000 and despawning at 12500. It also kicks `persec()` per player each second, which drives the status boss bar (clock/compass HUD) and the edge-proximity warning colour.
+`dayNightCycle()` ([src/misc/daylightcycle/daylightCycle.tc](src/misc/daylightcycle/daylightCycle.tc)) is the project's only recurring clock, started once from `varsOnLoad()`. It pauses while `Generating == 1`, advances the global `TIME` (0-24000, **uppercase** — `@time` and full regens write it too) and fires everything schedule-driven off exact values: passive mobs at dawn (1000), hostile mobs at dusk (13000), the wandering trader spawning at 6000, relocating at 8000/10000 and despawning at 12500. It also kicks `persec()` per player each second, which drives the status boss bar (clock/compass HUD) and the edge-proximity warning colour.
 
 Three smaller subsystems worth knowing exist:
 - **Font-head icons.** `loadIcons()` ([src/misc/text/loadIcons.tc](src/misc/text/loadIcons.tc)) reads glyphs out of the lore lines of custom head items in `items/icons.tcil` and binds each to a global, so code can write `%var(clock_icon_sun)`. Sets with more glyphs than one call can name are read in chained passes using the returned index. The clock HUD, compass, and `@seticon`/`@addicon` all depend on these names.

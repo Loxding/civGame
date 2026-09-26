@@ -1,8 +1,10 @@
+/** `@disablerg` — turns off the join-driven map regen/growth (maxPlayers() in vars/onLoad.tc returns early). Stored as `saved regenerateMapOnJoin = 1`, so it survives restarts. */
 function disablerg() {
   notice(s"Disabled", 4);
   saved regenerateMapOnJoin = 1;
 }
 
+/** `@enablerg` — turns the join-driven map regen/growth back on (`saved regenerateMapOnJoin = 0`, the default). */
 function enablerg() {
   notice(s"Enabled", 4);
   saved regenerateMapOnJoin = 0;

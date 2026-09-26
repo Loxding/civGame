@@ -1,12 +1,12 @@
 /**
- * `@regenmap` — forces a full terrain regeneration at the current `safeDistance`/seed:
- * puts the caller in spectator (so they don't fall/get buried), re-runs terrainGen()
- * with `firstGen=1` (clears the map and rebuilds the floor first, same as the very first
- * boot), and re-marks `saved testFloor` so a server restart won't redo it again.
+ * `@regenmap` — forces a full terrain regeneration: puts the caller in spectator (so they
+ * don't fall/get buried) and runs terrainGen(0), i.e. growth step 0. That clears the map,
+ * rebuilds the floor, and regenerates at the starting radius of 25 with the current seed.
  *
  * Only the caller is protected: other players stay in survival while the map is cleared
- * and rebuilt around them, the `terrainGenerated` join/respawn gate stays open throughout,
- * and nobody (the caller included) is put back afterwards. See GitHub issue #42.
+ * and rebuilt around them, and nobody (the caller included) is put back afterwards. See
+ * GitHub issue #42. It also leaves `genCount` alone, so on a map that had already grown the
+ * growth ladder can't advance again until a restart. See GitHub issue #54.
  */
 function regenmap(args: list[str]) {
   call spectator();
@@ -19,18 +19,13 @@ function teleporttoland() {
 }
 
 /**
- * `@increasemap <amount>` (registered command name is "increasemap", not "increasemapsize"
- * despite CLAUDE.md/older comments referring to it that way — fix those references, not
- * this one, if they still disagree). Currently a no-op beyond incrementing `maxPlayerCount`.
- * Bumps `maxPlayerCount` and starts `onJoin(1)`, expecting `process onJoin(override?)` in
- * vars/onLoad.tc to notice the override and grow `global safeDistance`. That block is
- * intentionally commented out — player-count-based map growth is planned to be reworked
- * into a different trigger mechanism, so this command will need to be re-pointed at
- * whatever that ends up being rather than fixed back to the old `onJoin`/`terrainGen-beta`
- * shape.
+ * `@increasemap <count>`: runs the map-growth check as if `<count>` players were online,
+ * by starting `onJoin(count)`, which forwards it to maxPlayers() as `override`. `@increasemap 0` on a
+ * fresh `genCount` is a full wipe and regen. After that, a count of at least 2 / 4 / 8 runs
+ * every growth step up to that size.
  *
- * NOTE: this unconditionally bumps `maxPlayerCount`, which `@regenmap` never resets — see
- * the tracked issue on `@regenmap` leaving a hole in the map if this was ever run first.
+ * Going through onJoin also resets the caller's heal/feed/saturate cooldowns and re-runs
+ * getRank(); calling maxPlayers() directly would avoid that. See GitHub issue #36.
  */
 function increasemap(args: list[str]) {
   start onJoin(n"%index(args, 2)");

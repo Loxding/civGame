@@ -1,9 +1,13 @@
 /**
- * Full join sequence: start per-player init (onJoin), refresh the tab list, send the join
- * message, force spectator mode while spinning on the `terrainGenerated` readiness gate
- * (so nobody spawns into a half-generated world — see CLAUDE.md's startup order notes),
- * then place them, apply base player settings, drop them into survival, restore their
- * saved inventory, and start their nametag.
+ * Full join sequence: start per-player init (onJoin, which also runs the map-growth
+ * check), refresh the tab list, send the join message, force spectator mode while
+ * terrainGen() is running (`Generating == 1`, so nobody spawns into a half-generated
+ * world), then place them, apply base player settings, drop them into survival, restore
+ * their saved inventory, and start their nametag.
+ *
+ * The gate is only checked once, straight away: onJoin's growth check starts a second
+ * later (maxPlayers() waits `fWait` first), so a generation it kicks off doesn't hold this
+ * join back. Growth steps only add an outer ring, so that's normally harmless.
  *
  * Note: tabUpdate() leaves a player selection active (the last UUID in plotPlayerUUIDs), so
  * the joinLeaveMessage() and setToSpectatorMode() calls right after it act on *that*

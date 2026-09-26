@@ -1,11 +1,11 @@
 /**
- * Shows the VIP perks menu: slot 1 is either blank or a "click to get store link" advert,
- * slot 5 shows the nametags perk item from the `vipMenu` item library. Only one perk is
- * wired up so far — add more populated slots here as more VIP perks are built.
+ * Shows the VIP perks menu: slot 1 is a "click to get store link" advert for players
+ * without VIP (blank for those who already have it), slot 5 shows the nametags perk item
+ * from the `vipMenu` item library. Only one perk is wired up so far — add more populated
+ * slots here as more VIP perks are built.
  *
- * BUG: the hasVIP() check below is inverted — the advert (which pitches buying VIP) is
- * shown only to players who already *have* VIP, and non-VIPs get a blank slot. Should be
- * `!player.hasVIP()`. See GitHub issue #35.
+ * The inner `line b =` re-declares `b` rather than assigning it; that works only because
+ * declarations are function-scoped, so `b = ...` would say the same thing more plainly.
  *
  * The store-link item carries its own `hypercube:command: sendviplink` tag, so clicking it
  * routes through playerevents/clickMenuSlot.tc into sendviplink() like any other menu item.

@@ -1,7 +1,9 @@
 /**
- * Replaces the entire generation area with air (in spacing-sized column chunks, batched
- * via writeTransaction/applyTransaction + doClearWait() between rows) ahead of a full
- * regen. Called by terrainGen() when `firstGen` is set.
+ * Replaces a 50-block-tall band of the whole map with air (in spacing-sized column chunks,
+ * batched via writeTransaction/applyTransaction + doClearWait() between rows). With no
+ * args that's Y 0-50, run by terrainGen() ahead of a full regen (step 0); `shiftUp` moves
+ * the band up (capped at Y=255) and `title` labels the progress bar, which is how the
+ * `process clearMap()` below reuses it for the sky.
  *
  * Reached as a player command via the `clearmap()` wrapper in cmds/max/map.tc — dispatch
  * calls functions by exact case-sensitive name, and commandParcer.tc registers the command
@@ -56,6 +58,16 @@ function doClearWait() {
   }
 }
 
+/**
+ * Sky clear: the Y 50-255 counterpart to the function above, started at the end of a full
+ * regen (terrainGen() step 0) alongside genWalls(). It first waits for genWalls()'s
+ * transaction to start and then finish, so the two don't write at the same time, then
+ * clears five 50-block bands.
+ *
+ * Runs after terrainGen() has already dropped `Generating`, so players are spawning while
+ * it works, and it removes anything above Y=50 by then. Each band repeats the p1-anchoring
+ * overwrite described above. See GitHub issue #43.
+ */
 process clearMap() {
 
   while (game.activeBlockTransactions == 0) {wait(1, unit="Seconds");}

@@ -2,16 +2,10 @@
  * Grows two corner locations outward from CENTER by DISTANCE (one block per tick, yielding
  * every `waitAfter` iterations) and returns them — this is how the project turns a center
  * point + radius into the two corners every other worldgen function expects.
- *
- * BROKEN: the DISTANCE clamp below does nothing. `line DISTANCE.clamp(0, 499);` is a bare
- * expression statement, not an assignment — compile-verified (decoding the DF bytecode
- * shows the clamped value is written to a throwaway temp variable, never back into
- * DISTANCE). So DISTANCE is never actually bounded to the plot's safe range here; whatever
- * value the caller passes is used as-is. See GitHub issue #12. Fix: `DISTANCE = DISTANCE.clamp(0, 499);`
  */
 function getBounds(
   CENTER: loc,
-  /** Intended to be clamped to [0, 499] below — currently isn't (see doc comment above). */
+  /** Half-width of the square. Not clamped: anything past 499 would reach beyond the 1000-block map, but safeDistance currently tops out at 100. */
   DISTANCE: num
 ): loc, loc {
 

@@ -21,6 +21,11 @@ function tabUpdate() {
   allPlayers.setTabListInfo(txt.parseExpression(TAB_FOOTER_TOP) + txt.parseExpression(tab_footer_middle) + txt.parseExpression(TAB_FOOTER_BOTTOM), field="Footer");
 }
 
+process tabUpdate() {
+  wait(3, unit="Seconds");
+  call tabUpdate();
+}
+
 /**
  * Builds the tab-list's player-name block: one rank-colored, head-icon-prefixed entry per
  * online player, wrapping every `playersPerRow` entries and right-padding shorter entries

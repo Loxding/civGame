@@ -1,16 +1,15 @@
 /**
- * On respawn: if terrain somehow isn't ready yet, hold the player in spectator until it
- * is (mirrors the same gate in join.tc). Then track recent-death frequency (diedRecently)
- * to catch death-loop players, and place/re-attach them (spawnPlayer, returnNameTags).
+ * On respawn: while terrainGen() is running (`Generating == 1`, the same gate join.tc
+ * uses), hold the player in spectator; then put them in survival. Then track recent-death
+ * frequency (diedRecently) to catch death-loop players, and place/re-attach them
+ * (spawnPlayer, returnNameTags).
  */
 playerevent respawn {
-  if (!var.exists(global terrainGenerated)) {
-    while (!var.exists(global terrainGenerated)) {
-      player.setToSpectatorMode();
-      wait(5);
-    }
-    player.setToSurvivalMode();
+  while (global Generating == 1) {
+    player.setToSpectatorMode();
+    wait(5);
   }
+  player.setToSurvivalMode();
 
   start diedRecently();
   call spawnPlayer();

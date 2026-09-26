@@ -171,6 +171,14 @@ function loadManaIcons() {
   );
 }
 
+/**
+ * Shop level glyphs, `shop-level_0` … `shop-level_23`, for the shop menus (player/shop/).
+ * Not referenced anywhere yet.
+ *
+ * BUG: the list skips `shop-level_3`. The head has 24 glyphs, so every name from `_4` up
+ * is bound to the glyph one below it, and `_3` plus the last glyph are never bound. See
+ * GitHub issue #56.
+ */
 function loadShopXPIcons() {
   foxheadmaker_extraction(litem("icons", "shop-level.png"),
     "shop-level_0", "shop-level_1", "shop-level_2", "shop-level_4", "shop-level_5", "shop-level_6",
