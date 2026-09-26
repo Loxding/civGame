@@ -32,7 +32,6 @@ process dayNightCycle() {
 
     if (TIME == 13000) {
       start spawnHostileMobs(PlaySpaceCorner1, PlaySpaceCorner2);
-      start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
     }
 
     if (TIME == 6000) {spawnTrader();}

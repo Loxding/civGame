@@ -17,6 +17,10 @@
 playerevent chat {
   event.cancel();
 
+  line color1: str = global "%uuid_COLOR_1";
+  line color2: str = global "%uuid_COLOR_2";
+  line icon: str = global "%uuid_ICON_BEFORE";
+
   select playersByCondition(player.isNearLocation(player.location, 50, shape="Sphere"));
-  selected.sendMessage(txt.parseExpression("<head:%default> <gray>|</gray> %var(%uuid_ICON_BEFORE)<gradient:%var(%uuid_COLOR_1):%var(%uuid_COLOR_2)>%default</gradient>: ") + event.message);
+  selected.sendMessage(txt.parseExpression("<head:%default> <gray>|</gray> %var(icon)<gradient:%var(color1):%var(color2)>%default</gradient>: ") + event.message);
 }

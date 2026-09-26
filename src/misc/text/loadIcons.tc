@@ -51,6 +51,8 @@ function loadIcons() {
   call loadCount10Icons();
 
   call loadManaIcons();
+
+  call loadShopXPIcons();
 }
 
 /**
@@ -166,5 +168,14 @@ function loadManaIcons() {
     "mana_frame_left_36", "mana_frame_fill_36", "mana_frame_middle_36", "mana_frame_right_36",
     "mana_frame_left_37", "mana_frame_fill_37", "mana_frame_middle_37", "mana_frame_right_37",
     "mana_frame_left_40", "mana_frame_fill_40", "mana_frame_middle_40", "mana_frame_right_40", length
+  );
+}
+
+function loadShopXPIcons() {
+  foxheadmaker_extraction(litem("icons", "shop-level.png"),
+    "shop-level_0", "shop-level_1", "shop-level_2", "shop-level_4", "shop-level_5", "shop-level_6",
+    "shop-level_7", "shop-level_8", "shop-level_9", "shop-level_10", "shop-level_11", "shop-level_12",
+    "shop-level_13", "shop-level_14", "shop-level_15", "shop-level_16", "shop-level_17", "shop-level_18",
+    "shop-level_19", "shop-level_20", "shop-level_21", "shop-level_22", "shop-level_23"
   );
 }
