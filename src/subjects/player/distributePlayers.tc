@@ -44,9 +44,12 @@ function spawnPlayer(
  */
 function safeLocation(Corner1: loc = MAP_CORNER_1_Y0, Corner2: loc = MAP_CORNER_2_Y0): loc {
   line spawnPoint: loc;
+  line count: num = 0;
+
   do {
     spawnPoint = loc.random(Corner1, Corner2);
-  } while (!spawnPoint.isNear(MAP_CENTER, safeDistance - 1, shape="Circle"))
+    count++;
+  } while (!spawnPoint.isNear(MAP_CENTER, safeDistance - 1, shape="Circle") || count <= 50)
 
   while (!game.blockEquals(spawnPoint, item("air"))) {
     spawnPoint.y++;

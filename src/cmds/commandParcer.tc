@@ -90,7 +90,9 @@ function commandList() {
     "passivemobs":       {"permLvl": 2, "description": "Spawn Passive Mobs",                                                                                                                                          "icon": item("vex_armor_trim_smithing_template")},
     "hostilemobs":       {"permLvl": 2, "description": "Spawn Hostile Mobs",                                                                                                                                          "icon": item("spire_armor_trim_smithing_template")},
 
-    "increasemap":       {"permLvl": 3, "description": "Make the map bigger",                                                                                              "args": {"amount": "num"},                 "icon": item("ward_armor_trim_smithing_template")},
+    "increasemap":       {"permLvl": 3, "description": "Make the map bigger",                                                                                              "args": {"amount": "num"},                 "icon": item("ward_armor_trim_smithing_template"),  "pos": -1},
+    "disablerg":         {"permLvl": 3, "description": s"<red>Disable Map Auto Regen</red>",                                                                           "args": {"amount": "num"},                 "icon": litem("commandItems", "disable_map_auto_regen")},
+    "enablerg":          {"permLvl": 3, "description": s"<green>Enable Map Auto Regen</green>",                                                                        "args": {"amount": "num"},                 "icon": litem("commandItems", "enable_map_auto_regen")},
 
     "regenmap":          {"permLvl": 4, "description": "Regenerates the Map",                                                                                                                                         "icon": item("smooth_stone")},
     "clearmap":          {"permLvl": 4, "description": s"<red>Clears the Map</red>",                                                                                                                              "icon": item("water_bucket")},

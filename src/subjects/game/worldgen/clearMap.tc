@@ -13,7 +13,7 @@
  * regions that grow toward the end of the row — ~2x the writes needed, and single calls of
  * 2-8M blocks against a documented (unverified) 1M-per-call cap. See GitHub issue #43.
  */
-function clearMap() {
+function clearMap(shiftUp?: num = 0, title: txt = s"<aqua>Clearing Map</aqua>") {
   line spacing: num = 200;
   line XCoord1: num = MAP_CORNER_1.getCoordinate(coord="X");
   line XCoord2: num = MAP_CORNER_2.getCoordinate(coord="X");
@@ -24,18 +24,23 @@ function clearMap() {
   line amountFinished: num = 0;
   line progressBarMax: num = (game.plotSize - 1) / spacing;
 
+  line startBottom = 0 + shiftUp;
+  line startTop = 50 + shiftUp;
+
+  if (startTop > 255) {startTop = 255;}
+
   for (line p1 of path(MAP_CORNER_1, Path1, spacing)) {
     doClearWait();
     path2 = p1.setCoordinate(XCoord2, coord="X");
 
     for (line p2 of path(p1, path2, spacing)) {
-      set1 = p1.shiftAllAxes(spacing, 0, spacing).setCoordinate(0, coord="Y");
-      set2 = p2.setCoordinate(50, coord="Y");
+      set1 = p1.shiftAllAxes(spacing, 0, spacing).setCoordinate(startBottom, coord="Y");
+      set2 = p2.setCoordinate(startTop, coord="Y");
       game.writeTransaction(item("air"), set1, set2);
     }
     amountFinished += 1;
     game.applyTransaction();
-    allPlayers.setBossBar(s"<aqua>Clearing Map</aqua>", amountFinished, progressBarMax, color="White");
+    allPlayers.setBossBar(title, amountFinished, progressBarMax, color="White");
     if !(amountFinished >= progressBarMax) {wait(2, unit="Seconds");}
   }
 
@@ -49,4 +54,16 @@ function doClearWait() {
   while (game.activeBlockTransactions > 0) {
     wait(1);
   }
+}
+
+process clearMap() {
+
+  while (game.activeBlockTransactions == 0) {wait(1, unit="Seconds");}
+  while (game.activeBlockTransactions > 0) {wait(1, unit="Seconds");}
+
+  clearMap(50, s"<aqua>Clearing Sky</aqua>");
+  clearMap(100, s"<aqua>Clearing Sky</aqua>");
+  clearMap(150, s"<aqua>Clearing Sky</aqua>");
+  clearMap(200, s"<aqua>Clearing Sky</aqua>");
+  clearMap(250, s"<aqua>Clearing Sky</aqua>");
 }

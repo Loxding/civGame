@@ -1,0 +1,9 @@
+function disablerg() {
+  notice(s"Disabled", 4);
+  saved regenerateMapOnJoin = 1;
+}
+
+function enablerg() {
+  notice(s"Enabled", 4);
+  saved regenerateMapOnJoin = 0;
+}

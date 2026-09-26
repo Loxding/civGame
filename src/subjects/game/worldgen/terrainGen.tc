@@ -12,42 +12,63 @@
  * vars/onLoad.tc's onJoin()), so this path isn't driven by anything today, but the logic
  * itself is intended to be reused once the new trigger is built. See GitHub issue #22.
  */
-function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", firstGen?: num) {
+function terrainGen(
+  playerCount: num,
+  withinCount?: num,
+  Corner1: loc = MAP_CORNER_1_Y0,
+  Corner2: loc = MAP_CORNER_2_Y0,
+  seed: num = currentSeed
+) {
 
   global Generating: num = 1;
+
+  line oldSize: num;
+  if (var.exists(withinCount)) {oldSize = (MAP_INCREASE * withinCount);}
 
   if (!var.exists(global currentSeed)) {global currentSeed = seed;}
   line size: num = (game.plotSize * game.plotSize);
   line dividedWait: num = size * 0.001;
   line finalWait: num = dividedWait * (game.serverTPS / 5);
-  line DISTANCE: num = safeDistance;
-  line currentPlayerCount = maxPlayerCount;
+  line additive: num = 0;
+  if (playerCount == 0) {additive = 1;}
+  safeDistance = (MAP_INCREASE * (playerCount + additive));
 
-  if (var.exists(firstGen)) {
+  if (playerCount == 0) {
     select entitiesByCondition(entity.hasTag("HostileMob") || entity.hasTag("PassiveMob"));
     selectedEntity.remove();
     select reset;
     call clearMap();
     call genFloor();
   }
-  PlaySpaceCorner1, PlaySpaceCorner2 = getBounds(loc.getCenter(Corner1, Corner2), DISTANCE);
-  call genMap(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount, dividedWait);
-  call genOres(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
-  call genTrees(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
-  call genFoliage(PlaySpaceCorner1, PlaySpaceCorner2, currentPlayerCount);
+  PlaySpaceCorner1, PlaySpaceCorner2 = getBounds(loc.getCenter(Corner1, Corner2), safeDistance);
+
+  line biomeCount: num;
+  while (biomeCount <= 50) {
+    line b1 = PlaySpaceCorner1.setCoordinate(biomeCount, coord="Y");
+    line b2 = PlaySpaceCorner2.setCoordinate(biomeCount, coord="Y");
+    game.setBiome(b1, b2, "plains");
+    biomeCount++;
+  }
+
+  call genMap(PlaySpaceCorner1, PlaySpaceCorner2, playerCount, dividedWait, oldSize);
+  call genOres(PlaySpaceCorner1, PlaySpaceCorner2, playerCount, oldSize);
+  call genTrees(PlaySpaceCorner1, PlaySpaceCorner2, playerCount, oldSize);
+  call genFoliage(PlaySpaceCorner1, PlaySpaceCorner2, playerCount, oldSize);
   call genCaves();
 
-  if (var.exists(firstGen)) {
+  if (playerCount == 0) {
     // BUG: meant to reset the world clock, but the day/night global is `TIME` (uppercase,
     // declared in misc/daylightcycle/daylightCycle.tc). `global time` is a separate global
     // that nothing else in the project reads, so the clock is never actually reset on a
     // first gen or an @regenmap. See GitHub issue #30.
-    global time = 0;
+    global TIME = 0;
     start genWalls();
+    start clearMap();
+  } else {
+    allPlayers.removeBossBar(1);
   }
 
   global Generating: num = 0;
-  generated_with_player_count = currentPlayerCount;
 }
 
 /**
@@ -64,9 +85,9 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
  * onJoin()). See GitHub issue #22. This is the piece the new trigger should be able to
  * call into once it exists.
  */
-function withinArea(playerCount: num, location: loc): num {
+function withinArea(playerCount: num, location: loc, oldSize?: num): num {
   if (location.isNear(MAP_CENTER, safeDistance, shape="Circle")
-    && (!location.isNear(MAP_CENTER, (MAP_INCREASE * playerCount), shape="Circle") || playerCount == 0)) {return 1;}
+    && (playerCount == 0 || !location.isNear(MAP_CENTER, oldSize, shape="Circle"))) {return 1;}
   else {return 0;}
 }
 
@@ -76,7 +97,9 @@ function withinArea(playerCount: num, location: loc): num {
  * a counted budget (`count`/`blocksInRow`) rather than transactions — each column does its
  * own individual setBlock/setRegion calls in generateColumn(), it isn't batched.
  */
-function genMap(Corner1: loc, Corner2: loc, currentPlayerCount: num, dividedWait: num) {
+function genMap(Corner1: loc, Corner2: loc, currentPlayerCount: num, dividedWait: num, oldSize: num) {
+
+  //if (saved regenerateMapOnJoin == 1) {return;}
 
   line Center: loc = loc.getCenter(Corner1, Corner2);
   line count: num = 0;
@@ -90,7 +113,7 @@ function genMap(Corner1: loc, Corner2: loc, currentPlayerCount: num, dividedWait
     finalWait = dividedWait * (game.serverTPS / 8);
     count++;
     if (count >= 500) {wait(1); count = 0;}
-    if (withinArea(currentPlayerCount, g) == 0) {blocksInRow = 0; continue;}
+    if (withinArea(currentPlayerCount, g, oldSize) == 0) {blocksInRow = 0; continue;}
     if (blocksInRow >= 125) {wait(1); blocksInRow = 0; count = 0;}
     blocksInRow++;
     count += 2;
@@ -155,7 +178,7 @@ function generateColumn(Location: loc) {
 }
 
 /** Bone-meals random grass-block surface points across the play area to grow decorative foliage. `cpc` = current player count, forwarded straight into withinArea(). */
-function genFoliage(Corner1: loc, Corner2: loc, cpc: num) {
+function genFoliage(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
   line location: loc;
   line count: num;
   line repeatFor: num = (safeDistance * 1.8).ceil();
@@ -168,7 +191,7 @@ function genFoliage(Corner1: loc, Corner2: loc, cpc: num) {
 
     do {
       location = loc.random(Corner1, Corner2);
-    } while (withinArea(cpc, location) == 0)
+    } while (withinArea(cpc, location, oldSize) == 0)
 
     while !(game.blockEquals(location, item("grass_block"))) {
       location = location.shiftOnAxis(1, coord="Y");
@@ -187,7 +210,7 @@ function genFoliage(Corner1: loc, Corner2: loc, cpc: num) {
  * "First air going up" can land inside an existing tree's canopy, which is how trees end
  * up growing out of trees (GitHub issue #5 has the fix).
  */
-function genTrees(Corner1: loc, Corner2: loc, cpc: num) {
+function genTrees(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
 
   line location: loc;
   line count: num;
@@ -203,7 +226,7 @@ function genTrees(Corner1: loc, Corner2: loc, cpc: num) {
 
     do {
       location = loc.random(Corner1, Corner2);
-    } while (withinArea(cpc, location) == 0)
+    } while (withinArea(cpc, location, oldSize) == 0)
 
     while !(game.blockEquals(location, item("air"))) {
       location = location.shiftOnAxis(1, coord="Y");
@@ -230,7 +253,7 @@ function genCaves() {
  * one is picked at random from whichever list it built up. `cpc` = current player count,
  * forwarded straight into withinArea().
  */
-function genOres(Corner1: loc, Corner2: loc, cpc: num) {
+function genOres(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
   line location: loc;
   line count: num;
   line repeatFor: num = (safeDistance * 16).ceil();
@@ -246,7 +269,7 @@ function genOres(Corner1: loc, Corner2: loc, cpc: num) {
 
     do {
       location = loc.random(Corner1, Corner2);
-    } while (withinArea(cpc, location) == 0 || !game.blockEquals(location, item("stone")))
+    } while (withinArea(cpc, location, oldSize) == 0 || !game.blockEquals(location, item("stone")))
 
     ly = location.y;
     if (ly > 32) {blocks.append(item("emerald_ore"));}

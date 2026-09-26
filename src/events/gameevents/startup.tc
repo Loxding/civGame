@@ -10,10 +10,4 @@ gameevent startup {
   call commandList();
   call textColors();
   game.enableBlockDrops();
-
-  if (!var.exists(saved testFloor)) {
-    call terrainGen(MAP_CORNER_1.setCoordinate(0, coord="Y"), MAP_CORNER_2.setCoordinate(0, coord="Y"), n"%random(0,1000)", 1);
-    saved testFloor: num = 1;
-  }
-  global terrainGenerated = 1;
 }

@@ -15,7 +15,6 @@ function getBounds(
   DISTANCE: num
 ): loc, loc {
 
-  line DISTANCE.clamp(0, 499);
   line firstCorner: loc = CENTER.shiftAllAxes(DISTANCE, 0, DISTANCE);
   line lastCorner: loc = CENTER.shiftAllAxes(-DISTANCE, 0, -DISTANCE);
   line waitAfter = game.serverTPS * 100;
