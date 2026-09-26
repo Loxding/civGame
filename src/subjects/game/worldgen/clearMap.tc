@@ -7,7 +7,11 @@
  * calls functions by exact case-sensitive name, and commandParcer.tc registers the command
  * as all-lowercase "clearmap", so this capitalized `clearMap()` needed that thin wrapper
  * rather than being callable directly. (Previously this command had no wrapper at all and
- * was broken — see CLAUDE-BUGS.md #2, now fixed.)
+ * was broken and the command silently did nothing; the wrapper is the fix.)
+ *
+ * BUG: `set1` is computed from `p1` (the row start) instead of `p2`, so each row issues
+ * regions that grow toward the end of the row — ~2x the writes needed, and single calls of
+ * 2-8M blocks against a documented (unverified) 1M-per-call cap. See GitHub issue #43.
  */
 function clearMap() {
   line spacing: num = 200;

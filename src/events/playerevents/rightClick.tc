@@ -1,3 +1,8 @@
+/**
+ * Single entry point for every right-click interaction. Currently only the shop openers
+ * respond — shopMenus() (player/shop/shops.tc) does the "what am I holding?" dispatch, so
+ * new right-click items get added there rather than here.
+ */
 playerevent rightClick {
   call shopMenus();
 }

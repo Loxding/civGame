@@ -1,4 +1,14 @@
-/** Boundary enforcement on every move: pushes a swimming player back up (a small anti-sink nudge near the map edge) and defers the actual kill-if-out-of-bounds logic to outOfMap(). */
+/**
+ * Boundary enforcement on every move, outside the safe circle only:
+ * - A swimming player is pushed *down* — `launchUp` with a negative power launches downward
+ *   (DiamondFire's own action docs). Past the island's edge that drags them through the
+ *   one-block water floor into the void, where outOfMap() kills them: the ocean is a hazard,
+ *   not a way off the map.
+ * - outOfMap() does the actual kill once they're below Y=0.
+ * - Anyone who gets 2x safeDistance out anyway (boat, pearl, elytra, creative/spectator)
+ *   is teleported back to MAP_CENTER — which sits at Y=49.5, well above the terrain, so the
+ *   drop is usually fatal at 16 HP. GitHub issue #44 has the fix (use safeLocation()).
+ */
 playerevent move {
   if (!player.isNearLocation(MAP_CENTER, safeDistance, shape="Circle")) {
     if (player.isSwimming()) {

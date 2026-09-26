@@ -1,7 +1,23 @@
+/**
+ * Right-click dispatch for the shop openers (items/menuOpenerItems.tcil). Called from
+ * playerevents/rightClick.tc on every right-click; only acts if the player is holding a
+ * recognised opener in their main hand. Add a branch here per opener colour as more shops
+ * are built — each one maps to a `shopN()` function via startShop's dynamic call.
+ */
 function shopMenus() {
   if (player.isHoldingItem(litem("menuOpenerItems", "shop_base"), hand="Main hand")) {call startShop(1);}
 }
 
+/**
+ * Opens the inventory menu for shop number `shop`, titles it after the held opener item
+ * (so each colour of opener names its own shop), and then fills it by dynamically calling
+ * `shop1()`, `shop2()`, … — the same `call "%var(name)"()` dispatch-by-name idiom the
+ * command router uses in cmds/commandParcer.tc.
+ *
+ * INCOMPLETE: `shop1()` (player/shop/shop1.tc) is an empty stub, and the menu is opened
+ * here with no items passed to `showInventoryMenu()`, so right-clicking the opener today
+ * shows an empty menu. See GitHub issue #33.
+ */
 function startShop(shop: num) {
   player.showInventoryMenu();
   line name = player.mainHandItem.getName();

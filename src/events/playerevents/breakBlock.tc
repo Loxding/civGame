@@ -1,3 +1,17 @@
+/**
+ * Tree felling: breaking any part of a tree collapses the rest of it, so players don't
+ * leave floating leaf canopies behind.
+ *
+ * Sneaking disables the whole behaviour — that's the escape hatch for anyone who wants to
+ * harvest a single block by hand. Breaking *leaves* starts the cascade immediately;
+ * breaking a *log* starts it with the `log` flag (which costs a one-tick delay, see
+ * treeDestroy below) and is skipped entirely when holding shears, so shears can be used to
+ * cut logs out of a tree without felling it.
+ *
+ * The leaf lists cover every wood type in the game so the check works on generated trees
+ * (genTrees() only places oak, but players can plant the saplings the wandering trader
+ * sells — see entity/trades.tc).
+ */
 playerevent breakBlock {
   if !(player.isSneaking()) {
     if (event.blockEquals(
@@ -13,6 +27,26 @@ playerevent breakBlock {
   }
 }
 
+/**
+ * Flood-fills outward from `originBlock`, breaking every connected decaying leaf block and
+ * recursing into each one. Each neighbour spawns its own thread, so the tree comes apart
+ * roughly spherically from the break point rather than in one long serial walk.
+ *
+ * Two pieces of Minecraft block state do the actual work:
+ * - `distance` — vanilla leaves track how far they are from the nearest log (1-7). The
+ *   game recalculates this as soon as the log is gone, so leaves that have become
+ *   orphaned read `"7"`. That's the whole "is this leaf part of a felled tree" test; it
+ *   automatically spares leaves still attached to a neighbouring standing tree.
+ * - `persistent` — `"true"` marks player-placed leaves, which never decay. Bailing out on
+ *   those keeps the cascade from eating someone's build.
+ *
+ * `log?` exists only for timing: when the break was a *log*, the neighbouring leaves
+ * haven't had their `distance` recalculated yet at the moment the event fires, so the
+ * caller passes it to buy one tick before sampling. Recursive calls don't need it.
+ *
+ * The `wait(1)` inside the loop is the mandatory manual yield — an unthrottled recursive
+ * flood fill would be killed by DiamondFire's LagSlayer.
+ */
 process treeDestroy(originBlock: loc, log?: num) {
   if (var.exists(log)) {wait(1, unit="Ticks");}
 

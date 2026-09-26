@@ -1,15 +1,41 @@
+/**
+ * Four builder utilities for labelling items in hand. All of them rewrite the held item's
+ * name and put it straight back in the main hand.
+ *
+ * The pair-wise difference is what happens to the argument text:
+ * - `seticon`/`addicon` wrap it in `%var(...)`, so the argument is treated as the *name of
+ *   a global* and resolves to that global's value. That's how the font-head icon glyphs
+ *   loaded by misc/text/loadIcons.tc get onto an item: `@seticon clock_icon_sun` puts the
+ *   sun glyph on it, not the literal text "clock_icon_sun".
+ * - `setname`/`addname` use the argument as literal text.
+ *
+ * And `set*` replaces the whole name while `add*` appends to the existing one after a
+ * space.
+ *
+ * Caveat shared by all four: they read `%index(args, 2)`, i.e. only the first argument
+ * word, so multi-word names get truncated at the first space.
+ *
+ * All four are registered in cmds/commandParcer.tc with the same copy-pasted description,
+ * "renames an item with an icon", which is only accurate for two of them — worth
+ * differentiating there, since that string is what the `@commands` menu shows.
+ */
+
+/** `@seticon <globalName>` — replaces the held item's name with the glyph stored in that global. */
 function seticon(args: list[str]) {
   player.setEquipmentItem(player.mainHandItem.setName(s"%var(%index(args,2))"), slot="Main hand");
 }
 
+/** `@setname <text>` — replaces the held item's name with the literal argument text. */
 function setname(args: list[str]) {
   player.setEquipmentItem(player.mainHandItem.setName(s"%index(args,2)"), slot="Main hand");
 }
 
+/** `@addname <text>` — appends " <text>" to the held item's current name. */
 function addname(args: list[str]) {
   player.setEquipmentItem(player.mainHandItem.setName(player.mainHandItem.getName() + txt.parseExpression(" %index(args,2)")), slot="Main hand");
 }
 
+/** `@addicon <globalName>` — appends " <glyph>" (resolved from that global) to the held item's current name. */
 function addicon(args: list[str]) {
   player.setEquipmentItem(player.mainHandItem.setName(player.mainHandItem.getName() + s" %var(%index(args,2))"), slot="Main hand");
 }

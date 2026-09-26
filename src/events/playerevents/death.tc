@@ -4,6 +4,17 @@ playerevent death {
   allPlayers.setEntityHidden(game.selectionTargetUUIDs, hidden="Enable");
 }
 
+/**
+ * DEAD CODE: never called from anywhere (GitHub issue #29). Presumably intended to run on
+ * death so a player's shop-opener items aren't scattered into the world by death drops
+ * (`playerSettings()` in playerevents/join.tc enables death drops).
+ *
+ * Note this is a near-duplicate of `illegalBlocks()` in playerevents/placeBlock.tc over the
+ * same item list — that one is live and is the version wired into place/drop/pickup. The
+ * difference is the test: this uses `player.hasItem` (does the player carry one?) where
+ * that uses `event.itemEquals` (is the event's item one?). If this gets wired up, the two
+ * lists need to stay in sync, so consider folding them together.
+ */
 function illegalItems(): num {
   if (player.hasItem(
       litem("menuOpenerItems", "shop_base"),

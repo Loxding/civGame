@@ -11,12 +11,12 @@ function varsOnLoad() {
   declare global COOLDOWN_ICONS: list[txt] = [s"<red>☆</red>", s"<yellow>⯪</yellow>", s"<green>★</green>"];
   /** How many blocks of radius one additional player is worth, when growing the map. */
   declare global MAP_INCREASE: num = 25;
-  /** Written in 3 places (here, terrainGen(), @regenmap/@increasemapsize) but not read anywhere yet — was meant to gate "don't regenerate for a player count already grown to." Player-count-based worldgen is being redesigned (see onJoin() below), so revisit whether this survives the new trigger mechanism. See CLAUDE-BUGS.md #1. */
+  /** Written in 3 places (here, terrainGen(), @regenmap/@increasemap) but not read anywhere yet — was meant to gate "don't regenerate for a player count already grown to." Player-count-based worldgen is being redesigned (see onJoin() below), so revisit whether this survives the new trigger mechanism. See GitHub issue #22. */
   declare global generated_with_player_count: num = 0;
   declare global currentSeed: num = n"%random(0,1000)";
-  /** Only ever incremented by @increasemapsize; nothing currently reads it back into safeDistance (the old trigger for that is intentionally commented out in onJoin() below, pending a planned rework of how map growth is triggered). See CLAUDE-BUGS.md #1. */
+  /** Only ever incremented by @increasemap; nothing currently reads it back into safeDistance (the old trigger for that is intentionally commented out in onJoin() below, pending a planned rework of how map growth is triggered). See GitHub issue #22. */
   declare global maxPlayerCount: num = 0;
-  /** The current playable radius from MAP_CENTER. Set once here to MAP_INCREASE (25 blocks) and not currently grown after that — the player-count-based growth trigger that used to update this is intentionally disabled while it's being redesigned (see onJoin() below). See CLAUDE-BUGS.md #1. */
+  /** The current playable radius from MAP_CENTER. Set once here to MAP_INCREASE (25 blocks) and not currently grown after that — the player-count-based growth trigger that used to update this is intentionally disabled while it's being redesigned (see onJoin() below). See GitHub issue #22. */
   declare global safeDistance: num = MAP_INCREASE;
   declare global MAP_CORNER_1: loc = loc(0.5, 49.5, 0.5);
   declare global MAP_CORNER_2: loc = loc(1000.5, 49.5, 1000.5);
@@ -100,14 +100,18 @@ function varsOnLoad() {
  * Called with no args from playerevents/join.tc on every join.
  *
  * The commented-out block below is the OLD map-growth trigger (`onJoin(1)`, an explicit
- * override, was meant to be started by @increasemapsize to force a regrow, and the same
+ * override, was meant to be started by @increasemap to force a regrow, and the same
  * block un-overridden was meant to auto-grow on every join). It's intentionally left
  * commented out, not forgotten: player-count-based worldgen triggering is planned to be
  * reworked into a different mechanism, so this old shape (which also calls
  * `"terrainGen-beta"`, a name that no longer exists — the live generator is `terrainGen()`
  * in worldgen/terrainGen.tc) is being kept only as a reference for what used to happen,
  * not as something to just re-enable. Until the new trigger lands, `safeDistance` stays
- * fixed and @increasemapsize is a no-op. See CLAUDE-BUGS.md #1.
+ * fixed and @increasemap is a no-op. See GitHub issue #22.
+ *
+ * BUG: `declare global X: t = v` compiles to a plain assignment that runs every time, so
+ * every rejoin resets this player's heal/feed/saturate cooldowns to 0 (and @increasemap,
+ * which starts onJoin(1), resets the caller's). See GitHub issue #36.
  */
 process onJoin(override?) {
   declare global "%uuid-died-recently": num = 0;

@@ -7,7 +7,7 @@
  * expression statement, not an assignment — compile-verified (decoding the DF bytecode
  * shows the clamped value is written to a throwaway temp variable, never back into
  * DISTANCE). So DISTANCE is never actually bounded to the plot's safe range here; whatever
- * value the caller passes is used as-is. See CLAUDE-BUGS.md #4. Fix: `DISTANCE = DISTANCE.clamp(0, 499);`
+ * value the caller passes is used as-is. See GitHub issue #12. Fix: `DISTANCE = DISTANCE.clamp(0, 499);`
  */
 function getBounds(
   CENTER: loc,

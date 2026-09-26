@@ -40,6 +40,12 @@ function nameTagSpawn(tagNum?: num = 0) {
  * "NTtxt" — sneak/unsneak read "NTtxt" back to restore the tag after temporarily shrinking
  * it — then applies the resolved text and vertical offset (also stashed as "NTheight" so
  * sneak/unsneak can restore it).
+ *
+ * BUG: `select eventTarget(target="Default")` *replaces* the display-entity selection with
+ * the player (compile-verified), so every `selectedEntity.*` call after it targets the
+ * player, not the nametag. Expected symptoms: the tag keeps its plain spawn-time name, and
+ * goes blank after a sneak/unsneak (unsneak reads NTtxt/NTheight back from the display,
+ * which never received them). Fix is to delete that line. See GitHub issue #28.
  */
 function styleNameTag(text: str, index: num, height: num = 0.2) {
   select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid) && entity.hasTag("nameTag", index));

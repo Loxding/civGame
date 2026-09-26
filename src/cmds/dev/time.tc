@@ -1,8 +1,17 @@
 /**
- * `@time <amount>` — manually overrides the global `time` variable (0-24000, wrapped by
- * dayNightCycle()'s own tick loop). Note the function name and the global variable it
- * writes are both called `time` — they're in different namespaces (function vs. variable)
- * so it compiles fine, but it's an easy name to trip over when searching the codebase.
+ * `@time <amount>` — manually overrides the global `TIME` variable (0-24000, wrapped by
+ * dayNightCycle()'s own tick loop, which is also what pushes the value to the world with
+ * `allPlayers.setTime()`; this command only moves the number).
+ *
+ * Note the function is `time` (lowercase, because command dispatch calls functions by the
+ * exact command word) while the global it writes is `TIME` (uppercase, declared in
+ * misc/daylightcycle/daylightCycle.tc). Different namespaces, so it compiles fine, but the
+ * casing matters — writing `global time` instead creates a separate, unread global, which
+ * is exactly the bug in worldgen/terrainGen.tc (GitHub issue #30).
+ *
+ * BUG: dayNightCycle() advances TIME in steps of 20 and fires every scheduled event (mob
+ * spawns, the trader) on an *exact* match, so setting a value that isn't a multiple of 20
+ * silently disables all of them until the next restart. See GitHub issue #37.
  */
 function time(args: list[str]) {
   if (args.len() == 1) {

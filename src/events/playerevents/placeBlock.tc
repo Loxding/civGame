@@ -19,6 +19,20 @@ process breakPlacedBlock(blockLoc: loc, waitbetween: num = 5) {
   }
 }
 
+/**
+ * Shared "is the event item one of the shop-opener items?" test — returns 1 if so, 0
+ * otherwise. Used by three events to keep the openers inside a player's inventory:
+ * placeBlock (above), dropItem (playerevents/drop.tc) and pickUpItem
+ * (playerevents/pickup.tc). It lives here rather than with the shop code because
+ * placeBlock was the first caller.
+ *
+ * The list has to be spelled out item by item — these are complex-NBT items from
+ * items/menuOpenerItems.tcil, so there's no material check that would catch them all.
+ * Keep it in sync with that library when a new shop colour is added. (Note
+ * playerevents/death.tc has a near-identical `illegalItems()` over the same list, using
+ * `player.hasItem` instead of `event.itemEquals` — it's currently dead code, GitHub
+ * issue #29.)
+ */
 function illegalBlocks(): num {
   if (event.itemEquals(
       litem("menuOpenerItems", "shop_base"),

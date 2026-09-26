@@ -1,3 +1,9 @@
+/**
+ * Makes the wandering trader unkillable-by-annoyance: any hit on it is cancelled and the
+ * trader teleports somewhere else in the play area instead of taking damage. The trader is
+ * identified purely by its `Trader` = `"wandering"` entity tag, set when it spawns in
+ * misc/daylightcycle/daylightCycle.tc's spawnTrader().
+ */
 playerevent damageEntity {
   if (victimEntity.hasTag("Trader", "wandering")) {
     event.cancel();
@@ -5,6 +11,21 @@ playerevent damageEntity {
   }
 }
 
+/**
+ * Relocates the wandering trader to a fresh random safe spot, with a poof effect at its old
+ * position and a sound cue. Also called on a timer from dayNightCycle() (at TIME 8000 and
+ * 10000) so the trader drifts around the map over the course of a day, not just when hit.
+ *
+ * The invisibility has no duration, and `pot()`'s default compiles to 1,000,000 ticks —
+ * so after the first move the trader stays invisible until it's removed at TIME 12500.
+ * Whether that's intended is an open question in GitHub issue #34.
+ *
+ * CAUTION: the first two lines depend on damageEntity's event context — `default` is the
+ * player who swung, and `victimEntity.midpointLocation` is the trader's pre-teleport
+ * position. Neither exists on the dayNightCycle() timer path, where reading a value from
+ * an absent target aborts the whole statement: the timed relocations happen with no sound
+ * and no particles. See GitHub issue #34.
+ */
 function moveTrader() {
   select entitiesByCondition(entity.hasTag("Trader", "wandering"));
   default.playSound(snd("Vault Break"));

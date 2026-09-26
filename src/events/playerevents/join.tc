@@ -4,6 +4,10 @@
  * (so nobody spawns into a half-generated world — see CLAUDE.md's startup order notes),
  * then place them, apply base player settings, drop them into survival, restore their
  * saved inventory, and start their nametag.
+ *
+ * Note: tabUpdate() leaves a player selection active (the last UUID in plotPlayerUUIDs), so
+ * the joinLeaveMessage() and setToSpectatorMode() calls right after it act on *that*
+ * player until spawnPlayer() re-selects the joiner. See GitHub issue #41.
  */
 playerevent join {
   start onJoin();
@@ -20,7 +24,15 @@ playerevent join {
   start joinNameTags();
 }
 
-/** Sends the "+ Name" / "- Name" join/leave line to everyone. No args = join (green); pass any value = leave (red). Called from here on join and from playerevents/leave.tc on leave. */
+/**
+ * Builds the "+ Name" / "- Name" join/leave line. No args = join (green); pass any value =
+ * leave (red). Called from here on join and from playerevents/leave.tc on leave.
+ *
+ * BUG: it's meant for everyone but uses `player.sendMessage`, so only one player sees it —
+ * on leave, the player who is disconnecting. Should be `allPlayers.sendMessage`. Also,
+ * `color2` takes its hue from channels1 (copy-paste slip; invisible today because COLOR_2
+ * is always white). See GitHub issue #38.
+ */
 function joinLeaveMessage(isJoin?: num) {
   line channels1: list[num] = var.getColorChannels(global "%uuid_COLOR_1", colorSpace="HSB") as list[num];
   line channels2: list[num] = var.getColorChannels(global "%uuid_COLOR_2", colorSpace="HSB") as list[num];

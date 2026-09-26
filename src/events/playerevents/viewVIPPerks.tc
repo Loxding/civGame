@@ -1,8 +1,14 @@
 /**
- * Shows the VIP perks menu: slot 1 is either blank (already VIP) or a "click to get store
- * link" prompt (checked via hasVIP()), slot 5 shows the nametags perk item from the
- * `vipMenu` item library. Only one perk is wired up so far — add more populated slots here
- * as more VIP perks are built.
+ * Shows the VIP perks menu: slot 1 is either blank or a "click to get store link" advert,
+ * slot 5 shows the nametags perk item from the `vipMenu` item library. Only one perk is
+ * wired up so far — add more populated slots here as more VIP perks are built.
+ *
+ * BUG: the hasVIP() check below is inverted — the advert (which pitches buying VIP) is
+ * shown only to players who already *have* VIP, and non-VIPs get a blank slot. Should be
+ * `!player.hasVIP()`. See GitHub issue #35.
+ *
+ * The store-link item carries its own `hypercube:command: sendviplink` tag, so clicking it
+ * routes through playerevents/clickMenuSlot.tc into sendviplink() like any other menu item.
  */
 function ViewVIPPerks() {
 
@@ -25,11 +31,20 @@ function vip() {
   ViewVIPPerks();
 }
 
+/**
+ * `@sendviplink` — sends a clickable link to DiamondFire's own VIP store page. `VIP_CODE`
+ * is set once in vars/onLoad.tc from the `game.vipStoreLink` game value, so the URL comes
+ * from the server rather than being hard-coded here.
+ *
+ * `allowed="Full"` is required: the default parse mode strips `click`/`hover` tags, which
+ * would leave the message as plain text with no link.
+ */
 function sendviplink() {
   player.playSound(snd("Chime"));
   notice(txt.parseExpression("<click:open_url:%var(VIP_CODE)><hover:show_text:'<dark_gray>%var(VIP_CODE)</dark_gray>'>Click to go to the <blue><u>VIP Pass</u></blue> store page", allowed="Full"), 9);
 }
 
+/** DiamondFire's built-in "view VIP perks" button fires this; it shows the same menu as `@vip`. */
 playerevent viewVIPPerks {
   ViewVIPPerks();
 }

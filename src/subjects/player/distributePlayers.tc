@@ -4,6 +4,17 @@
  * corners flattened to Y=0, which is the "spawn anywhere in the world" case used on join/
  * respawn/leave-emergency-screen; callers can pass tighter corners to constrain where a
  * specific spawn happens (e.g. after regenmap's spectator hop).
+ *
+ * The `Corner1 == MAP_CORNER_1` check exists because the default corners sit at Y=49.5
+ * (they double as the worldgen bounds) and safeLocation() wants to search from ground
+ * level; explicitly-passed corners are left at whatever Y the caller chose.
+ *
+ * NOTE: this leaves its player selection active — there's no `select reset`. Callers
+ * currently rely on that (playerevents/join.tc does `selected.setToSurvivalMode()` on the
+ * next line), so resetting it here would break them.
+ *
+ * Unconfirmed: teleporting a player may drop their riding nametag. Only the respawn path
+ * re-attaches it afterwards (returnNameTags); see GitHub issue #48.
  */
 function spawnPlayer(
   Corner1: loc = MAP_CORNER_1,
@@ -20,6 +31,17 @@ function spawnPlayer(
   selected.teleport(safeLocation(Corner1, Corner2));
 }
 
+/**
+ * Picks a random point inside the corners that's also inside the safe circle, then walks
+ * it straight up until it finds air — i.e. "a random spot on the surface, not inside the
+ * terrain". Shared by player spawning (above) and by the wandering trader's spawn and
+ * relocation (misc/daylightcycle/daylightCycle.tc).
+ *
+ * The `safeDistance - 1` margin keeps spawns a block clear of the boundary, so a player
+ * doesn't land exactly on the edge and immediately trip playerevents/move.tc's
+ * out-of-bounds handling. The `y > 255` guard is the bail-out for a column that's solid
+ * all the way up, so the loop can't run forever.
+ */
 function safeLocation(Corner1: loc = MAP_CORNER_1_Y0, Corner2: loc = MAP_CORNER_2_Y0): loc {
   line spawnPoint: loc;
   do {

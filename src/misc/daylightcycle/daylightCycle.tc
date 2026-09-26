@@ -45,6 +45,13 @@ process dayNightCycle() {
   }
 }
 
+/**
+ * Spawns the daily wandering trader at a random safe surface point (TIME 6000, i.e. noon).
+ * Tags it `Trader` = `"wandering"` — that tag is the only handle anything else has on it,
+ * used by moveTrader() and by the TIME 12500 despawn below. Gives it one fixed trade (the
+ * shop opener, for 16 iron + 4 emeralds) plus a randomised list from randomLvl1Trade()
+ * in entity/trades.tc, so each day's trader is different.
+ */
 function spawnTrader() {
   game.spawnMob(item("wandering_trader_spawn_egg"), safeLocation(PlaySpaceCorner1, PlaySpaceCorner2));
   select lastEntity;
@@ -86,6 +93,20 @@ process persec() {
   start bossbarUpdate(times, statusBar, displayDIST);
 }
 
+/**
+ * Draws one player's status boss bar, `times` times at one-tick intervals. persec() runs
+ * once a second, so `times = 1` means "one redraw per second" for a normal player, while
+ * holding an ender eye bumps it to 20 — a full 20 ticks/second live readout, at the cost
+ * of 20x the boss-bar updates. That's the whole reason this is split out of persec().
+ *
+ * `dDIST` switches what the bar's *fill* means: off, the bar is pinned full (`fullness =
+ * safeDistance`) and only its colour carries information; on (ender eye again), the fill
+ * tracks actual distance from MAP_CENTER, turning it into a live "how close to the edge
+ * am I" gauge.
+ *
+ * The fog lines are commented out deliberately — bar_color() still computes and returns
+ * FOG_DIST, so re-enabling edge fog is a matter of uncommenting these two lines.
+ */
 process bossbarUpdate(times: num, statusBar: txt, dDIST: num) {
 
   repeat (times) {
@@ -108,7 +129,8 @@ process bossbarUpdate(times: num, statusBar: txt, dDIST: num) {
 
 /**
  * Renders the current `TIME` (0-24000) as an icon string using the clock_icon_* globals
- * (start/time/middle/end faces, set up in vars/onLoad.tc's `fonts`-adjacent icon table).
+ * (start/time/middle/end faces, loaded from the `clock.png` font head by
+ * loadClockIcons() in misc/text/loadIcons.tc).
  * `end` picks a quarter-past subdivision from the last two digits of `TIME`.
  */
 function clock(): txt {

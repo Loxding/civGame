@@ -2,6 +2,9 @@
  * `@kill [name]` — kills the caller, or the named player if given. Strips a totem of
  * undying from either hand first so it can't save them, then applies 100 damage
  * (well above any possible max health) rather than a dedicated "kill" action.
+ *
+ * None of the name-taking admin commands in this file check that the name matched anyone,
+ * hence the hedged "Attempted to …" messages. See GitHub issue #47.
  */
 function kill(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}

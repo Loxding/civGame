@@ -3,6 +3,15 @@
  * table: one icon per non-alias entry the caller has permission to see, at its fixed
  * `pos` if it has one, otherwise appended in reading order (adding new rows as needed).
  * Clicking an icon round-trips through playerevents/clickMenuSlot.tc -> commandRunner().
+ *
+ * Two conventions in the `commands` table drive the layout:
+ * - `pos` present and >= 1 pins the command to that exact slot.
+ * - `pos: -1` is how a command is *hidden* from this menu: it's still dispatchable by
+ *   typing it, but -1 isn't a real slot so nothing is drawn. (Commands with no `pos` key
+ *   at all are the ones that flow into the auto-placed block below.)
+ *
+ * `rows` counts auto-placed rows, not total menu rows — auto placement starts at slot 10
+ * (the second row), leaving row 1 for the pinned `pos` entries.
  */
 function commands(args: list[str]) {
   line a: item = litem("menuItems", "blank_slot");

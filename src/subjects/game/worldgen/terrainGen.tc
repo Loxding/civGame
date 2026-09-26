@@ -10,7 +10,7 @@
  * for the current player count — this is the incremental-growth path used for player-count-
  * based map growth. That trigger mechanism is currently disabled/being redesigned (see
  * vars/onLoad.tc's onJoin()), so this path isn't driven by anything today, but the logic
- * itself is intended to be reused once the new trigger is built. See CLAUDE-BUGS.md #1.
+ * itself is intended to be reused once the new trigger is built. See GitHub issue #22.
  */
 function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", firstGen?: num) {
 
@@ -38,6 +38,10 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
   call genCaves();
 
   if (var.exists(firstGen)) {
+    // BUG: meant to reset the world clock, but the day/night global is `TIME` (uppercase,
+    // declared in misc/daylightcycle/daylightCycle.tc). `global time` is a separate global
+    // that nothing else in the project reads, so the clock is never actually reset on a
+    // first gen or an @regenmap. See GitHub issue #30.
     global time = 0;
     start genWalls();
   }
@@ -57,7 +61,7 @@ function terrainGen(Corner1: loc, Corner2: loc, seed: num = n"%random(0,1000)", 
  * *changing* player count — `global safeDistance` (the outer bound) isn't updated after
  * startup because player-count-based map growth is planned to be reworked into a new
  * trigger mechanism (the old one is intentionally commented out in vars/onLoad.tc's
- * onJoin()). See CLAUDE-BUGS.md #1. This is the piece the new trigger should be able to
+ * onJoin()). See GitHub issue #22. This is the piece the new trigger should be able to
  * call into once it exists.
  */
 function withinArea(playerCount: num, location: loc): num {
@@ -175,7 +179,14 @@ function genFoliage(Corner1: loc, Corner2: loc, cpc: num) {
   }
 }
 
-/** Scatters oak/big-oak trees across the play area at random surface (air-above-solid) points. `cpc` = current player count, forwarded straight into withinArea(). */
+/**
+ * Scatters oak/big-oak trees across the play area at random surface (air-above-solid)
+ * points. `cpc` = current player count, forwarded straight into withinArea().
+ *
+ * The `%random(-6, 2)` clamped to [1, 2] is a weighting: Oak 8/9 of the time, Big Oak 1/9.
+ * "First air going up" can land inside an existing tree's canopy, which is how trees end
+ * up growing out of trees (GitHub issue #5 has the fix).
+ */
 function genTrees(Corner1: loc, Corner2: loc, cpc: num) {
 
   line location: loc;
@@ -205,7 +216,7 @@ function genTrees(Corner1: loc, Corner2: loc, cpc: num) {
 /**
  * STUB — empty function body. Already wired into the pipeline (terrainGen() calls this on
  * every run), but it currently does nothing, so no caves are ever generated. See
- * CLAUDE-BUGS.md #9/#10 for a suggested implementation approach (reuse the
+ * GitHub issue #19 for a suggested implementation approach (reuse the
  * num.getGradientNoise pattern from generateColumn(), 3D this time, and carve air below
  * some threshold).
  */

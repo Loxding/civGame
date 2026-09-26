@@ -1,12 +1,18 @@
 /**
- * BROKEN: intended as proximity/local chat (only players within 50 blocks see a message),
- * but the `isNearLocation` check runs against `allPlayers` as the condition target, which
- * always includes the sender themself (trivially 0 blocks from their own location) — so
- * this condition is either always true or requires every online player be within range,
- * depending on DF's default AND/OR mode for a multi-target condition. Either way, the
- * message is still sent via `allPlayers.sendMessage(...)`, which broadcasts globally
- * regardless of the check's outcome — nothing here actually filters recipients by
- * distance. See CLAUDE-BUGS.md #7 for a fix using `select playersByCondition(...)`.
+ * Proximity ("local") chat: cancels the vanilla chat message and re-sends it only to the
+ * players actually within 50 blocks of the speaker, by narrowing the recipient list with
+ * `select playersByCondition(...)` and then sending to `selected` rather than to
+ * `allPlayers`. (An earlier version checked the distance but still broadcast globally —
+ * GitHub issue #15, fixed.)
+ *
+ * The message line is built from the speaker's rank globals (`%uuid_ICON_BEFORE`,
+ * `%uuid_COLOR_1/2`, set once in nametags/getRank.tc), so chat, nametags and the tab list
+ * all stay visually in sync. It's assembled as a plain `str` and run through
+ * `txt.parseExpression()` because a compile-time `s"..."` literal can't pick colors at
+ * runtime.
+ *
+ * Note this leaves the selection active when the event ends (there's no `select reset`),
+ * which is harmless here since the event thread finishes immediately afterwards.
  */
 playerevent chat {
   event.cancel();

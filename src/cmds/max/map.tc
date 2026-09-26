@@ -3,6 +3,10 @@
  * puts the caller in spectator (so they don't fall/get buried), re-runs terrainGen()
  * with `firstGen=1` (clears the map and rebuilds the floor first, same as the very first
  * boot), and re-marks `saved testFloor` so a server restart won't redo it again.
+ *
+ * Only the caller is protected: other players stay in survival while the map is cleared
+ * and rebuilt around them, the `terrainGenerated` join/respawn gate stays open throughout,
+ * and nobody (the caller included) is put back afterwards. See GitHub issue #42.
  */
 function regenmap(args: list[str]) {
   generated_with_player_count = 0;
@@ -39,7 +43,7 @@ function increasemap(args: list[str]) {
  * `@clearmap` — thin dispatch wrapper around worldgen/clearMap.tc's `clearMap()`. Needed
  * because command dispatch calls functions by exact case-sensitive name and the command is
  * registered as all-lowercase "clearmap" in commandParcer.tc, which wouldn't otherwise
- * match `clearMap` (capital M). See CLAUDE-BUGS.md #2.
+ * match `clearMap` (capital M).
  */
 function clearmap() {
   call clearMap();

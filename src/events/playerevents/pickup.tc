@@ -1,3 +1,18 @@
+/**
+ * Meant to refund a shop-opener item lying on the ground (e.g. from a death drop) instead
+ * of letting it be picked back up: cancel the pickup, drop 4 iron ingots in its place, and
+ * delete the original.
+ *
+ * LIKELY BROKEN: `entity.remove()` compiles with *no* target, and elsewhere in this project
+ * a no-target entity action resolves to the last-spawned entity — which here is the iron
+ * spawned two lines earlier. If so, the refund is deleted and the opener stays on the
+ * ground. Needs an in-game check; GitHub issue #45 has a rewrite that avoids entity
+ * targeting entirely.
+ *
+ * Together with drop.tc (can't drop it) and placeBlock.tc (can't place it), this is the
+ * set of rules that keeps the opener from escaping a player's inventory into the world.
+ * `illegalBlocks()` is defined in playerevents/placeBlock.tc.
+ */
 playerevent pickUpItem {
   if (illegalBlocks() == 1) {
     event.cancel();

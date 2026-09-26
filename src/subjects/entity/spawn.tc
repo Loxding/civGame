@@ -42,6 +42,9 @@ process spawnMobs(Corner1: loc, Corner2: loc) {
  * daylight; dayNightCycle() strips that helmet off again at dawn so they burn normally.
  * Skeletons additionally get a bow. Started from dayNightCycle() at dusk (time 13000) and
  * from `@hostilemobs`.
+ *
+ * Only zombies and skeletons burn in daylight, so spiders/creepers survive every dawn and
+ * gradually take over the shared cap. See GitHub issue #46.
  */
 process spawnHostileMobs(Corner1: loc, Corner2: loc) {
 

@@ -6,6 +6,9 @@
  * against project_patterns.md — not a mistake despite the odd-looking item name).
  * Called once by gameevents/startup.tc on first-ever generation, and again by
  * terrainGen() whenever `firstGen` is passed.
+ *
+ * Same `p1`-instead-of-`p2` corner bug as clearMap() (GitHub issue #43) — here it only
+ * causes redundant writes, since a 1-block-tall layer stays well under the cap.
  */
 function genFloor() {
   line spacing: num = 250;

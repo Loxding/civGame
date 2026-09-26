@@ -3,8 +3,21 @@
  * Extracts icon characters from a font-head item's lore lines and binds each one to a
  * global named after the matching entry in `vars` (so e.g. passing "COOLDOWN_ICON" pairs
  * that name with the item's first lore line, "SECOND_ICON" with the second, etc.), letting
- * later code reference the icon glyph by name instead of the raw item/lore index. Returns
- * the extracted characters concatenated as one styled text value.
+ * later code reference the icon glyph by name instead of the raw item/lore index.
+ *
+ * "Font heads" are custom-texture player heads whose glyphs are stored one per lore line
+ * on a single item in items/icons.tcil. This zips that lore list against the variadic
+ * `...vars` names and writes one global per pair, so e.g. the clock HUD in
+ * misc/daylightcycle/daylightCycle.tc can just write `%var(clock_icon_sun)`.
+ *
+ * Returns the lore index the *next* call should start from, which is how a single item
+ * with more glyphs than one call can name gets read in several passes: pass the previous
+ * call's return value as `startIndex` (see loadClockIcons() and loadManaIcons() below).
+ * Without `startIndex` it reads from the top and adds 1 to account for the 1-based index;
+ * with it, `Additive` drops to 0 so the offsets don't double-count.
+ *
+ * Note the two inner `line items`/`line vars` declarations deliberately shadow the
+ * parameters of the same name.
  */
 function foxheadmaker_extraction(headchar_item: item, ...vars: str, startIndex?: num): num {
   line items: list[txt] = headchar_item.getLore();
@@ -22,6 +35,11 @@ function foxheadmaker_extraction(headchar_item: item, ...vars: str, startIndex?:
   return vars.len() + (Additive + startIndex);
 }
 
+/**
+ * Loads every font-head icon set into globals. Called once from varsOnLoad() at startup,
+ * before anything that renders an icon — the clock/compass HUD (daylightCycle.tc), the
+ * shop menus, and the `@seticon`/`@addicon` builder commands all look these up by name.
+ */
 function loadIcons() {
 
   call loadClockIcons();
@@ -35,6 +53,17 @@ function loadIcons() {
   call loadManaIcons();
 }
 
+/**
+ * The clock HUD glyphs. Split across two calls because items/icons.tcil's `clock.png` head
+ * carries more glyphs than one call names: the second pass resumes at `length`, the index
+ * the first pass returned. Names follow the pattern daylightCycle.tc's clock() builds at
+ * runtime — `clock_icon_start_<h1>`, `clock_icon_time_<h1><h2>`, `clock_icon_middle`,
+ * `clock_icon_end_<00|15|30|45>` — so renaming one here silently breaks that lookup.
+ *
+ * BUG: there is no `clock_icon_time_20` — the texture's "2" decade is drawn 1,2,3,4 rather
+ * than 1,2,3,0, so `time_24` is bound (never used; TIME < 24000) and the hour glyph is blank
+ * for TIME 20000-20999. See GitHub issue #39.
+ */
 function loadClockIcons() {
   line length = foxheadmaker_extraction(litem("icons", "clock.png"),
     "clock_icon_1", "clock_icon_2", "clock_icon_3", "clock_icon_4", "clock_icon_5", "clock_icon_6", "clock_icon_7", "clock_icon_8", "clock_icon_9", "clock_icon_0",
@@ -50,6 +79,7 @@ function loadClockIcons() {
   );
 }
 
+/** The 8 compass-rose glyphs, looked up by daylightCycle.tc's compass() from the player's yaw. */
 function loadCompassIcons() {
   foxheadmaker_extraction(litem("icons", "compass.png"),
     "Compass_icon_N", "Compass_icon_NE", "Compass_icon_E", "Compass_icon_SE",
@@ -57,6 +87,7 @@ function loadCompassIcons() {
   );
 }
 
+/** Shop UI glyphs, for the shop menus (player/shop/). Not referenced anywhere yet — the shop itself is still a stub, GitHub issue #33. */
 function loadShopIcons() {
   foxheadmaker_extraction(litem("icons", "shop.png"),
     "shop_icon_1", "shop_icon_2", "shop_icon_3", "shop_icon_4", "shop_icon_5",
@@ -65,6 +96,7 @@ function loadShopIcons() {
   );
 }
 
+/** A 1-13 counter glyph set. Loaded but not referenced anywhere in src/ yet. */
 function loadCount10Icons() {
   foxheadmaker_extraction(litem("icons", "count10.png"),
     "count10_icon_1", "count10_icon_2", "count10_icon_3", "count10_icon_4", "count10_icon_5",
@@ -73,6 +105,15 @@ function loadCount10Icons() {
   );
 }
 
+/**
+ * The mana bar glyphs: a left cap, fill, middle and right cap per frame, across ~24 frames
+ * of a fill animation. Needs six chained passes over the same `mana-frame.png` head, each
+ * resuming from the previous pass's returned index. Loaded but not referenced anywhere in
+ * src/ yet — there's no mana system built on top of them.
+ *
+ * Frame numbering is octal-ish (…_07 is followed by …_10, not …_08), matching how the
+ * glyphs are laid out in the source texture rather than a plain count.
+ */
 function loadManaIcons() {
   line length: num;
 

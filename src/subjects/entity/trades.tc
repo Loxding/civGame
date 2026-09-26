@@ -1,3 +1,25 @@
+/**
+ * Gives a wandering trader a randomised trade list. Called by spawnTrader() in
+ * misc/daylightcycle/daylightCycle.tc right after the trader spawns (at TIME 6000), on
+ * top of the one fixed trade that sells the shop opener.
+ *
+ * The three pools are drawn from separately so every trader gets a predictable *shape* of
+ * inventory rather than a purely random one. Each entry is `[resultItem, costItem]`, so
+ * which way a trade runs is visible from which side the emerald is on:
+ * - `PurchaseTrades` pay out emeralds — the trader *buys* food and buckets from players.
+ * - `SpecialTrades` cost emeralds for bulk/valuable goods (logs, ice, an iron pickaxe).
+ * - `OrdinaryTrades` cost emeralds for cheap decoratives, seeds and saplings — much the
+ *   largest pool, so it's where most of a trader's variety comes from.
+ *
+ * `uuid?` is an optional override for which trader to modify; omitted, it operates on
+ * whatever entity selection the caller has already made (spawnTrader() does
+ * `select lastEntity` first). The trade table is built lazily into a global on first call
+ * and reused thereafter, so respawning traders don't rebuild the whole dictionary.
+ *
+ * Commented-out entries are items that don't exist as plain `item(...)` literals (custom
+ * or NBT-bearing ones like water bottles and potions) — they'd need item-library entries
+ * in items/ before they can go back in.
+ */
 function randomLvl1Trade(
   purchaseTrades: num = 2,
   specialTrades: num = 2,
@@ -127,6 +149,19 @@ function randomLvl1Trade(
   call tradesToAdd(wanderingTraderTrades["wanderingTraderOrdinaryTrades"], ordinaryTrades, maxTradeCount);
 }
 
+/**
+ * Adds `amount` trades to the currently-selected entity, drawn without replacement from
+ * `dictionary` (each value is a `[whatTheTraderGives, whatItCosts]` pair). Keys are
+ * removed from the local copy as they're picked, so one trader never offers the same
+ * trade twice; if the pool runs dry first it just stops early.
+ *
+ * `maxTradeCount` is how many times a player may use each trade before it locks out. DF's
+ * Add Villager Trade takes (result, first ingredient, second ingredient?, max uses?), and
+ * both trailing arguments are optional — passing a `num` third fills the "max uses" slot
+ * and leaves the second ingredient empty, which is why these are all single-ingredient
+ * trades while spawnTrader()'s fixed shop-opener trade (which passes a third *item*)
+ * costs two.
+ */
 function tradesToAdd(dictionary: dict[list[item]], amount: num, maxTradeCount: num) {
   if (amount > 0) {
     line keys = dictionary.getKeys();

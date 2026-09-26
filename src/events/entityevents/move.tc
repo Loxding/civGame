@@ -2,6 +2,9 @@
  * ORPHAN: this file is empty — no `entityevent move { }` is declared here or anywhere
  * else in the project. Kept as a placeholder (e.g. for a future "keep mobs inside the
  * generated map" boundary check, mirroring playerevents/move.tc's outOfMap() call), but
- * currently does nothing. If nothing is planned for it, consider deleting it rather than
- * leaving an empty file with no indication of intent. See CLAUDE-BUGS.md #9.
+ * currently does nothing.
+ *
+ * DiamondFire has no entity move event at all (checked against actiondump.json's 19
+ * entity events), so this file can never hold a working handler — it should be deleted,
+ * and a mob boundary done as a periodic sweep instead. See GitHub issue #21.
  */

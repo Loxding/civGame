@@ -33,13 +33,12 @@ process resetVarTimer(seconds: num, resetVar: str) {
  * "<resetVar>_icon" variable from COOLDOWN_ICONS (empty -> half-elapsed -> done) so the
  * doctor() menu can show live cooldown icons.
  *
- * MINOR BUG (harmless): the guard on line below meant to say "only update the icon to
- * the half-way icon (i2) once, when not already set to it" is written
- * `!global "..._icon" != i2`, and `!` binds tighter than `!=` in this language (verified:
- * `!a != b` compiles as `(!a) != b`), so it collapses to a comparison that's always true.
- * In practice this just means the icon gets redundantly reassigned every second instead
- * of once — no visible symptom, but it's not doing what it reads like it's doing.
- * See CLAUDE-BUGS.md #8.
+ * BUG: the half-way icon never actually appears. The guard below is meant to read "if the
+ * icon isn't yet the half-way one (i2) and we're past the half-way point, switch to it",
+ * but it's written `== i2`, so it only fires when the icon *already is* i2 — which it
+ * never is, since the loop initialises it to COOLDOWN_ICONS[1] and assigns it nowhere
+ * else. The icon therefore jumps straight from red to green. Fix is `!=` (which also
+ * preserves the intended "assign once, then stop" behaviour). See GitHub issue #31.
  */
 process countDownVarTimer(seconds: num, resetVar: str) {
   global "%var(resetVar)_icon" = COOLDOWN_ICONS[1];
@@ -107,8 +106,9 @@ function saturate() {
  * `@doctor` — live-updating menu (heal/feed/saturate/restore-all) that shows current
  * cooldown icons and refreshes every 5s while open (`while (player.openInventoryTitle
  * == menuName)`, the standard live-menu pattern in this project). Developers/builders
- * additionally get a second row of "(A)"-tagged admin variants (@heal/@feed/@saturate/@all,
- * which act on the last-selected player rather than the caller).
+ * additionally get a second row of "(A)"-tagged admin variants (@heal/@feed/@saturate/@all).
+ * Clicked from this menu those receive no name argument (clickMenuSlot passes just
+ * `[command]`), so they act on the caller themself — i.e. a cooldown-free self heal/feed.
  */
 function doctor() {
   line a = litem("menuItems", "blank_slot");

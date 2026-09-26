@@ -29,6 +29,15 @@ function tabUpdate() {
  * text length, not the raw template — but very long player names could still push
  * `24 - len()` negative; worth sanity-checking `.repeat()`'s behavior on a negative count
  * if names ever look misaligned in-game.
+ *
+ * `select playersByName(p)` is fed UUIDs, not names — that's intentional and correct:
+ * DF's "Select Players by Name" matches "players whose name **or UUID** matches", and
+ * UUIDs are what `game.plotPlayerUUIDs` yields. player/distributePlayers.tc relies on the
+ * same behaviour.
+ *
+ * BUG: the loop never ends with `select reset`, so the last player it selected stays
+ * selected in the *caller* — join.tc's next `player.*` calls then hit that player. See
+ * GitHub issue #41.
  */
 function tabPlayers(playersPerRow: num): str {
 

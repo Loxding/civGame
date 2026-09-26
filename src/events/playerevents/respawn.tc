@@ -20,9 +20,11 @@ playerevent respawn {
 /**
  * Increments the per-player `%uuid-died-recently` counter, shows the emergency quit
  * screen once it hits 4 within a rolling 20s window, then decrements it again after 20s
- * so old deaths age out. Note the threshold here (>= 4) doesn't match the notice text in
- * showQuitScreen() below, which says "five or more" — pick one and fix the other. See
- * CLAUDE-BUGS.md #8.
+ * so old deaths age out. The threshold here (>= 4) and the wording in showQuitScreen()
+ * below ("four or more") are deliberately kept in sync — change both together.
+ *
+ * The counter is decremented by the same thread that incremented it, 20s later, so the
+ * window is per-death rather than a single shared 20s bucket.
  */
 process diedRecently {
   global "%uuid-died-recently"++;
