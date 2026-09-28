@@ -5,8 +5,12 @@
  *
  * Only the caller is protected: other players stay in survival while the map is cleared
  * and rebuilt around them, and nobody (the caller included) is put back afterwards. See
- * GitHub issue #42. It also leaves `genCount` alone, so on a map that had already grown the
- * growth ladder can't advance again until a restart. See GitHub issue #54.
+ * GitHub issue #42. It also leaves `genCount` alone, so on a map that had already grown,
+ * the ladder won't regrow the rings this wiped until the player count reaches the *next*
+ * threshold, and then only the outermost ring is generated, leaving a flat-water moat.
+ * See GitHub issue #54.
+ *
+ * Runs on a single click from the @commands menu, with no confirmation (GitHub issue #62).
  */
 function regenmap(args: list[str]) {
   call spectator();
@@ -20,9 +24,10 @@ function teleporttoland() {
 
 /**
  * `@increasemap <count>`: runs the map-growth check as if `<count>` players were online,
- * by starting `onJoin(count)`, which forwards it to maxPlayers() as `override`. `@increasemap 0` on a
- * fresh `genCount` is a full wipe and regen. After that, a count of at least 2 / 4 / 8 runs
- * every growth step up to that size.
+ * by starting `onJoin(count)`, which forwards it to maxPlayers() as `override`. A count of 0
+ * (or none) means "use the real player count". On a fresh `genCount` (0), any count first
+ * does the full wipe and regen. After that, a count of at least 2, 4, 6 … 24 runs every
+ * growth step up to that size (one 25-block ring per two players, up to radius 325).
  *
  * Going through onJoin also resets the caller's heal/feed/saturate cooldowns and re-runs
  * getRank(); calling maxPlayers() directly would avoid that. See GitHub issue #36.
@@ -36,6 +41,9 @@ function increasemap(args: list[str]) {
  * because command dispatch calls functions by exact case-sensitive name and the command is
  * registered as all-lowercase "clearmap" in commandParcer.tc, which wouldn't otherwise
  * match `clearMap` (capital M).
+ *
+ * Clears Y 0-50 across the whole map and doesn't regenerate anything afterwards. It's one
+ * unconfirmed click away in the @commands menu (GitHub issue #62).
  */
 function clearmap() {
   call clearMap();

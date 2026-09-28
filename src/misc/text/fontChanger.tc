@@ -14,7 +14,13 @@
  * other row, or this silently produces a mismatched map.
  *
  * Default `font=3` is small-caps, matching CLAUDE.md's note that this is what the
- * `"%uuid-mini"` name variant uses.
+ * `"%uuid-mini"` name variant uses (onJoin computes that name, but nothing reads it yet).
+ *
+ * Caveat for other fonts: the replacements run one after another, so a mapping whose
+ * outputs are also inputs undoes itself. Font 2 (upside-down) maps b->q and later q->b, so
+ * a `b` comes out as `b` again (likewise d/p, n/u, M/W, 6/9). Font 3 only has harmless
+ * identity pairs (x, digits, brackets). Fonts built from characters outside the Basic
+ * Multilingual Plane (the boxed/maths alphabets) are untested with `split("")`.
  */
 function fontChanger(msg: str, font: num = 3, oldfont: num = 1): str {
 

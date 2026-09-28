@@ -1,7 +1,8 @@
 /**
- * Builds the full-height stone-brick perimeter wall around the map (skips the inner
- * 499x499 square so it only fills in the border ring), batched via writeTransaction and
- * applied once at the end. Started on every full regen
+ * Builds the stone-brick perimeter wall around the map: one column from Y=0 up to the
+ * corners' Y=49 at every outermost X/Z position (anything within 499 blocks of MAP_CENTER
+ * on both axes is skipped, which leaves just the border ring), batched via writeTransaction
+ * and applied once at the end. Started on every full regen
  * (`terrainGen()` -> `if (playerCount == 0) { ...; start genWalls(); }`), and outlives it —
  * `Generating` is already back to 0 while the walls are still being placed.
  */

@@ -7,8 +7,10 @@
  * doc comment in commandParcer.tc), so this passes `[command]` — a one-element list — as
  * `commandArguments` specifically so index [1] resolves back to the real clicked command.
  * Trade-off: any menu-triggered command that reads real arguments starting at index [2]
- * (e.g. admin commands like "@heal" expecting a target name) won't get them this way — those
- * currently rely on acting on a previously-made player selection instead of a passed name.
+ * (e.g. admin commands like "@heal" expecting a target name) won't get them this way. With
+ * no name those commands act on the clicker, which is what @doctor's "(A)" row relies on,
+ * but it also means clicking Kill/Kick in the @commands menu kills or kicks the clicker
+ * (GitHub issue #62).
  */
 playerevent clickMenuSlot {
   if (event.clickedSlotItem.hasTag("command")) {

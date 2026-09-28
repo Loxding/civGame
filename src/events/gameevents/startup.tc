@@ -1,9 +1,10 @@
 /**
  * The single project-wide entry point (per CLAUDE.md, exactly one `gameevent startup`
  * exists). Order matters: globals (which also starts the day/night cycle) -> command
- * table -> colour palette. It no longer generates terrain: since 69f8efd that happens from
- * joins, via onJoin() -> maxPlayers() in vars/onLoad.tc, and the world-readiness gate is
- * the `Generating` global that terrainGen() raises while it runs.
+ * table -> colour palette, then block drops are switched on plot-wide. It no longer
+ * generates terrain: since 69f8efd that happens from joins, via onJoin() -> maxPlayers() in
+ * vars/onLoad.tc, and the world-readiness gate is the `Generating` global that
+ * terrainGen() raises while it runs.
  */
 gameevent startup {
 

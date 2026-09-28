@@ -12,29 +12,37 @@ function varsOnLoad() {
   declare global fWait: num = 1;
   /** The world-readiness gate: 1 for the whole body of terrainGen(), 0 otherwise. join.tc and dayNightCycle() wait on it. (The walls/sky-clear processes terrainGen() starts run on after it's back to 0.) */
   declare global Generating: num = 0;
+  /** Filled by outOfMap() with a void-death player's items, meant for an "item rain" effect that was never built — nothing reads it (GitHub issue #27). */
   declare global ITEM_RAIN_ITEMS: list[item] = [];
+  /** DiamondFire's VIP store URL, read from the game value so it isn't hard-coded; used by the @sendviplink link. */
   declare global VIP_CODE: str = game.vipStoreLink;
+  /** Cooldown states shown in @doctor: [1] red = cooling down, [2] yellow = past half-way, [3] green = ready. Set per player by countDownVarTimer(). */
   declare global COOLDOWN_ICONS: list[txt] = [s"<red>☆</red>", s"<yellow>⯪</yellow>", s"<green>★</green>"];
-  /** How many blocks of radius one additional player is worth, when growing the map. */
+  /** Blocks of radius added by each growth step (maxPlayers() takes one step per two players). */
   declare global MAP_INCREASE: num = 25;
   /** Noise seed for generateColumn(). Re-rolled on every plot restart (it's a plain global), so each restart's regen produces a different island. */
   declare global currentSeed: num = n"%random(0,1000)";
   /** Unused since 69f8efd — nothing reads or writes it any more (GitHub issue #57). */
   declare global maxPlayerCount: num = 0;
-  /** How many steps of maxPlayers()'s growth ladder have run: 0 = nothing yet, 1 = full regen done, 2-4 = grown for 2+/4+/8+ players. Unsaved, so it resets on restart while the terrain doesn't (GitHub issue #54). */
+  /** How many steps of maxPlayers()'s growth ladder have run: 0 = nothing yet, 1 = the radius-25 full regen, 2-13 = grown one 25-block ring per step (thresholds 2, 4, 6 … 24 players). Unsaved, so it resets on restart even when the terrain doesn't, and @regenmap doesn't reset it (GitHub issue #54). */
   declare global genCount: num = 0;
-  /** The current playable radius from MAP_CENTER. Starts at MAP_INCREASE (25 blocks); terrainGen() sets it to MAP_INCREASE * step as the map grows (up to 100). Like genCount, it resets on restart (GitHub issue #54). */
+  /** The current playable radius from MAP_CENTER. Starts at MAP_INCREASE (25 blocks); terrainGen() sets it to MAP_INCREASE * step as the map grows (up to 325 at step 13). Like genCount, it resets on restart (GitHub issue #54). */
   declare global safeDistance: num = MAP_INCREASE;
+  /** Corners of the whole 1000x1000 Mega-plot map at Y=49.5. clearMap()/genFloor()/genWalls() walk these; spawnPlayer() flattens them to Y=0 before searching. */
   declare global MAP_CORNER_1: loc = loc(0.5, 49.5, 0.5);
   declare global MAP_CORNER_2: loc = loc(1000.5, 49.5, 1000.5);
+  /** The same corners at ground level: terrainGen()'s default bounds and safeLocation()'s default search area. */
   declare global MAP_CORNER_1_Y0: loc = loc(0.5, 0.5, 0.5);
   declare global MAP_CORNER_2_Y0: loc = loc(1000.5, 0.5, 1000.5);
+  /** Middle of the map, and the centre of the safe circle. Inherits the corners' Y=49.5, i.e. well above the terrain (GitHub issue #44). */
   declare global MAP_CENTER: loc = loc.getCenter(MAP_CORNER_1, MAP_CORNER_2);
+  /** The square around the current safe circle (getBounds() of MAP_CENTER and safeDistance), recomputed by every terrainGen() run. Mob top-ups and the trader's spawn search inside it. */
   declare global PlaySpaceCorner1: loc;
   declare global PlaySpaceCorner2: loc;
   PlaySpaceCorner1, PlaySpaceCorner2 = getBounds(MAP_CENTER.setCoordinate(0, coord="Y"), safeDistance);
   /** Re-entrancy lock for maxPlayers(): 1 while a check is in progress, so overlapping joins return early. */
   declare global checkingPlayers: num;
+  /** Parallel alphabets for fontChanger(): each row is the same characters (lowercase, uppercase, digits, brackets) in one font, row 1 plain. Rows must stay character-for-character aligned. */
   declare global fonts: list[str] = [
     "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 1234567890 ()[]{}.",
     "ɐqɔpǝɟɓɥᴉſʞꞁɯuodbɹsʇnʌʍxʎz ⱯᗺƆᗡƎℲ⅁HIſꞰꞀWNOԀῸᴚS⟘∩ɅMᚷ⅄Z ƖՇƐ߈ϛ9ㄥ860 ()[]{}˙",
@@ -62,6 +70,7 @@ function varsOnLoad() {
     "αϬᏨȡℯƒℊℎᎥℑҡℓᗰℵℴᕵᕴℜᏕᖶ∪Ꮙѡ᙭௶Ꮓ ᗩᗷᑢᗫᘿᖴᏩᕼᓰℐᏦᒪℳℕℴᕵℚᖇᏕτᑘᐺᘺ᙭ᖻℤ 1234567890 ()[]{}.",
     "卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙 ⺅⼰⼹ㄐㄎꡥ㇇⽇꡴⼝ 𛰧𛰨［］｛｝᩿"
   ];
+  /** Damage-number colour per damage cause, keyed by `event.damageCause`; indicator() falls back to gray for causes not listed. */
   declare global indicatorColors:dict[str] = {
     "block_explosion": "#FF8C1A",
     "campfire": "#FFA83C",
@@ -106,17 +115,18 @@ function varsOnLoad() {
 /**
  * Per-player initialization: declares every "%uuid_..."-scoped global this player needs
  * (cooldowns, icon states, quit-screen flag), computes their rank/colors via getRank(),
- * then runs the map-growth check, maxPlayers(). Started with no args from
- * playerevents/join.tc on every join, and with a count by `@increasemap <n>`, which
- * forwards it to maxPlayers() as `override`.
+ * then starts the map-growth check, maxPlayers(), as a no-target process. Started with no
+ * args from playerevents/join.tc on every join, and with a count by `@increasemap <n>`,
+ * which forwards it to maxPlayers() as `override` (only a positive override replaces the
+ * real player count, so a plain join's unset one is harmless).
  *
- * Unconfirmed: on a plain join `override` is unset, and whether DiamondFire hands that to
- * maxPlayers() as "absent" or as 0 decides which of maxPlayers()'s branches can ever run
- * (the compiler passes the variable reference through untouched). See GitHub issue #54.
+ * `%uuid-mini` (the name in small caps) is computed on every join but nothing reads it yet,
+ * and `%uuid-level-progress` is read by startShop() but nothing writes it yet (GitHub
+ * issue #33).
  *
  * The commented-out block at the bottom is the OLD growth trigger (it calls
  * `"terrainGen-beta"`, which no longer exists). maxPlayers() replaced it, so it's only
- * reference material now and can be deleted.
+ * reference material now and can be deleted (GitHub issue #57).
  *
  * BUG: `declare global X: t = v` compiles to a plain assignment that runs every time, so
  * every rejoin resets this player's heal/feed/saturate cooldowns to 0 (and @increasemap,
@@ -149,24 +159,25 @@ process onJoin(override?: num) {
 }
 
 /**
- * The player-count map-growth ladder. After a 1s settle (`fWait`) and waiting out any
- * generation already running, it reads the player count (or `override`) and runs whichever
- * steps are due, each step one ring of MAP_INCREASE blocks wider:
- *   any count,   genCount 0 -> terrainGen(0): full wipe + regen at radius 25
- *   2+ players,  genCount 1 -> terrainGen(2, 1): grow to 50
- *   4+ players,  genCount 2 -> terrainGen(3, 2): grow to 75
- *   8+ players,  genCount 3 -> terrainGen(4, 3): grow to 100
+ * The player-count map-growth ladder, started by onJoin() with `targetMode="With no
+ * targets"` (so there is no default player in here). After a 1s settle (`fWait`) and waiting
+ * out any generation already running, it reads the player count (or `override`, if positive)
+ * and runs whichever steps are due, each step one ring of MAP_INCREASE (25) blocks wider:
+ *   any count,      genCount 0 -> terrainGen(0): full wipe + regen at radius 25
+ *   2k+ players,    genCount k -> terrainGen(k + 1, k): grow to 25 * (k + 1)
+ *                   (k = 1 … 12: 2, 4, 6 … 24 players, radius 50 … 325)
  * genCount starts at 0 on every plot restart, so the first join after a restart always
  * regenerates the map from scratch (the "map auto regen" @disablerg/@enablerg toggle). The
  * growth checks are thresholds run in order, so one call can catch up several steps, and a
  * join skipped by the `checkingPlayers` lock is picked up by the next join's check.
  * Skipped entirely while auto-regen is disabled (`saved regenerateMapOnJoin == 1`).
  *
- * KNOWN ISSUES (GitHub issue #54): if an unset `override` reaches here as 0 rather than
- * absent, playerCount is always 0 on plain joins and the growth steps never fire; with
- * auto-regen disabled, safeDistance still resets to 25 on restart around terrain that may
- * be bigger; and @regenmap doesn't reset genCount. The first step's cleanup also only
- * re-spawns the default player (GitHub issue #42).
+ * KNOWN ISSUES: the first step's `call spawnPlayer()` re-spawns nobody, because its player
+ * defaults to `default.uuid` and this process has none, so everyone is dropped back into
+ * survival wherever they floated during the regen (GitHub issue #42). With auto-regen
+ * disabled, a restart still resets safeDistance to 25 around terrain that may be bigger,
+ * and @regenmap doesn't reset genCount (GitHub issue #54). GitHub issue #64 suggests
+ * replacing the twelve hand-written steps with a loop over two constants.
  */
 process maxPlayers(override?: num) {
 

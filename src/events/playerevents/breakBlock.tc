@@ -1,6 +1,9 @@
 /**
- * Tree felling: breaking any part of a tree collapses the rest of it, so players don't
- * leave floating leaf canopies behind.
+ * Leaf clean-up for tree felling: breaking the log that leaves a canopy with no log in
+ * reach (or a leaf touching leaves that are already orphaned) clears those orphaned leaves
+ * straight away instead of leaving them to decay, so players don't leave floating leaf
+ * canopies behind. Breaking part of a tree that still has logs nearby cascades nowhere —
+ * see treeDestroy()'s `distance` test.
  *
  * Sneaking disables the whole behaviour — that's the escape hatch for anyone who wants to
  * harvest a single block by hand. Breaking *leaves* starts the cascade immediately;
@@ -37,8 +40,14 @@ playerevent breakBlock {
  *   game recalculates this as soon as the log is gone, so leaves that have become
  *   orphaned read `"7"`. That's the whole "is this leaf part of a felled tree" test; it
  *   automatically spares leaves still attached to a neighbouring standing tree.
- * - `persistent` — `"true"` marks player-placed leaves, which never decay. Bailing out on
- *   those keeps the cascade from eating someone's build.
+ * - `persistent` — `"true"` marks player-placed leaves, which never decay. The check below
+ *   only covers `originBlock`, which is what stops a player breaking one of their own
+ *   leaves from starting a cascade.
+ *
+ * BUG: neighbours are broken on `distance == "7"` alone, and player-placed leaves track
+ * `distance` too, so leaves a player placed touching a felled canopy get broken (and
+ * possibly the rest of that build, depending on when the child thread first runs). Test
+ * `persistent` on `l` before breaking it. See GitHub issue #59.
  *
  * `log?` exists only for timing: when the break was a *log*, the neighbouring leaves
  * haven't had their `distance` recalculated yet at the moment the event fires, so the

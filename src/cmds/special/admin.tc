@@ -4,7 +4,8 @@
  * (well above any possible max health) rather than a dedicated "kill" action.
  *
  * None of the name-taking admin commands in this file check that the name matched anyone,
- * hence the hedged "Attempted to …" messages. See GitHub issue #47.
+ * hence the hedged "Attempted to …" messages. See GitHub issue #47. Clicked in the
+ * @commands menu there is never a name, so `kill`/`kick` hit the clicker (GitHub issue #62).
  */
 function kill(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
@@ -66,7 +67,7 @@ function "@all"(args: list[str]) {
   call "@saturate"(args);
 }
 
-/** `@kick [name]` — kicks the caller, or the named player if given, from the server entirely (not just the plot). */
+/** `@kick [name]` — kicks the caller, or the named player if given, off the plot. DF's Kick action sends them back to the DiamondFire lobby; it can't disconnect them from the server (despite the command table's "from the server" description). */
 function kick(args: list[str]) {
   if (args.len() > 1) {select playersByName(args[2]);}
   player.kick();

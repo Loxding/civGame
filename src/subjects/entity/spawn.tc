@@ -5,6 +5,11 @@
  * Passes `0` for withinArea()'s playerCount param on purpose — see withinArea()'s doc
  * comment in worldgen/terrainGen.tc: 0 disables the growth-ring exclusion so mobs can
  * spawn anywhere in the current safe area, not just in a newly-grown ring.
+ *
+ * A spot is only used if the block under the first air is grass or dirt, which keeps mobs
+ * off tree canopies (GitHub issue #6). Plants aren't air, though, so a column with grass or
+ * flowers on it fails that check too, and a failed roll is skipped rather than retried —
+ * each top-up spawns fewer mobs than `repeatFor`. See GitHub issue #60.
  */
 process spawnMobs(Corner1: loc, Corner2: loc) {
 
@@ -44,6 +49,9 @@ process spawnMobs(Corner1: loc, Corner2: loc) {
  * daylight; dayNightCycle() strips that helmet off again at dawn so they burn normally.
  * Skeletons additionally get a bow. Started from dayNightCycle() at dusk (time 13000) and
  * from `@hostilemobs`.
+ *
+ * A spot whose block below is leaves is skipped (not retried), so hostiles don't spawn on
+ * tree canopies (GitHub issue #6).
  *
  * Only zombies and skeletons burn in daylight, so spiders/creepers survive every dawn and
  * gradually take over the shared cap. See GitHub issue #46.

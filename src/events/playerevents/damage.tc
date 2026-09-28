@@ -1,4 +1,4 @@
-/** Fires the floating damage-number indicator (misc/healthindicators/indicators.tc) on every hit taken. */
+/** Fires the floating damage-number indicator (subjects/player/healthindicators/indicators.tc) on every hit taken. */
 playerevent takeDamage {
   start indicator();
 }

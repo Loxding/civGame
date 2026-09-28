@@ -11,6 +11,11 @@
  *
  * Holds `Generating` at 1 for the whole body (the join/day-night readiness gate). The wall
  * and sky-clear processes started at the end of a full regen outlive that.
+ *
+ * safeDistance is raised on the first lines, before the new ring exists, so during a growth
+ * step the boundary already admits bare water (GitHub issue #54). The `seed` parameter has
+ * no effect (varsOnLoad() always sets currentSeed first, so the guard below never fires),
+ * and `size`/`dividedWait`/`finalWait` don't pace anything (GitHub issue #57).
  */
 function terrainGen(
   playerCount: num,
@@ -85,6 +90,7 @@ function withinArea(playerCount: num, location: loc, oldSize?: num): num {
  * `withinArea()` says are actually new, showing progress on a boss bar. Yields manually via
  * a counted budget (`count`/`blocksInRow`) rather than transactions — each column does its
  * own individual setBlock/setRegion calls in generateColumn(), it isn't batched.
+ * (`dividedWait`/`finalWait` are computed but never used, GitHub issue #57.)
  */
 function genMap(Corner1: loc, Corner2: loc, currentPlayerCount: num, dividedWait: num, oldSize: num) {
 
@@ -196,8 +202,10 @@ function genFoliage(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
  * points. `cpc` (growth step) and `oldSize` are forwarded straight into withinArea().
  *
  * The `%random(-6, 2)` clamped to [1, 2] is a weighting: Oak 8/9 of the time, Big Oak 1/9.
- * "First air going up" can land inside an existing tree's canopy, which is how trees end
- * up growing out of trees (GitHub issue #5 has the fix).
+ * "First air going up" lands in or on top of a canopy when the column holds a trunk, so a
+ * spot is only planted if the block under it is grass or dirt (the fix for GitHub issue #5).
+ * A rejected spot is skipped, not re-rolled, so a pass can plant slightly fewer than
+ * `repeatFor` trees (GitHub issue #60 has a retry loop).
  */
 function genTrees(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
 
@@ -235,7 +243,8 @@ function genTrees(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
  * every run), but it currently does nothing, so no caves are ever generated. See
  * GitHub issue #19 for a suggested implementation approach (reuse the
  * num.getGradientNoise pattern from generateColumn(), 3D this time, and carve air below
- * some threshold).
+ * some threshold). Unlike its siblings it takes no corners/`oldSize`, which a real version
+ * needs so growth steps only carve the new ring.
  */
 function genCaves() {
   // Implementation for generating caves
@@ -244,8 +253,14 @@ function genCaves() {
 /**
  * Scatters ore blocks through the top ~35 blocks of solid stone below the surface. Each
  * random point in stone can qualify for several ore types depending on depth (`ly`), and
- * one is picked at random from whichever list it built up. `cpc` (growth step) and `oldSize` are
+ * one is picked at random from whichever list it built up, and each of the 26 surrounding
+ * stone blocks has a 1-in-22 chance of joining the vein. `cpc` (growth step) and `oldSize` are
  * forwarded straight into withinArea().
+ *
+ * Yields probabilistically rather than with genMap()'s counted budget: `%random(-100,1)` is
+ * positive only 1 time in 102. DiamondFire's docs don't say what a zero or negative wait
+ * does (skipped, or rounded up to a tick), so how often this loop actually pauses is
+ * unverified.
  */
 function genOres(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
   line location: loc;

@@ -30,15 +30,13 @@ process resetVarTimer(seconds: num, resetVar: str) {
 /**
  * Generic cooldown countdown, shared by heal()/feed()/saturate(): sets the named
  * cooldown variable to `seconds` and ticks it down to 0, updating a companion
- * "<resetVar>_icon" variable from COOLDOWN_ICONS (empty -> half-elapsed -> done) so the
- * doctor() menu can show live cooldown icons.
+ * "<resetVar>_icon" variable from COOLDOWN_ICONS (red -> yellow at half-way -> green) so
+ * the doctor() menu can show live cooldown icons.
  *
- * BUG: the half-way icon never actually appears. The guard below is meant to read "if the
- * icon isn't yet the half-way one (i2) and we're past the half-way point, switch to it",
- * but it's written `== i2`, so it only fires when the icon *already is* i2 — which it
- * never is, since the loop initialises it to COOLDOWN_ICONS[1] and assigns it nowhere
- * else. The icon therefore jumps straight from red to green. Fix is `!=` (which also
- * preserves the intended "assign once, then stop" behaviour). See GitHub issue #31.
+ * The half-way guard is `!= i2` on purpose: it swaps the icon to yellow the first second
+ * the countdown is at or below half, then stays false, so the icon is assigned once rather
+ * than every remaining second. (It was `== i2` until 650b2d4, which meant yellow never
+ * showed — closed GitHub issue #31.)
  */
 process countDownVarTimer(seconds: num, resetVar: str) {
   global "%var(resetVar)_icon" = COOLDOWN_ICONS[1];

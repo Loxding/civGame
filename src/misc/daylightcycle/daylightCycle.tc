@@ -1,12 +1,21 @@
 /**
- * Started once at server startup (vars/onLoad.tc). Advances the global `TIME` every
- * second and wraps it 0-24000, triggering mob top-ups at dawn (1000, also strips the
- * no-burn helmet off surviving hostiles so they burn in daylight again) and dusk (13000).
- * Pauses on the join-time fog boss bar (via the `Generating == 1` gate) until terrain
- * generation finishes, then hands off to `persec()` each tick for the per-player
- * status bar/fog distance.
+ * The project's only recurring clock, started once at server startup (vars/onLoad.tc).
+ * Every second it pushes the global `TIME` to the world, advances it by 20 and wraps it
+ * 0-24000, then fires the day's schedule on *exact* values:
+ *   1000   dawn: passive mob top-up, and the no-burn helmet is stripped off surviving
+ *          hostiles so they burn in daylight again
+ *   6000   the wandering trader spawns (spawnTrader)
+ *   8000, 10000   it relocates (moveTrader)
+ *   12500  it despawns
+ *   13000  dusk: hostile mob top-up
+ * Because these are exact matches, a TIME off the 20-step grid (e.g. from @time) skips all
+ * of them (GitHub issue #37).
+ *
+ * While terrainGen() runs (`Generating == 1`) the loop pauses, holding an empty boss bar in
+ * slot 4. Each second it also starts persec() for every player (the status-bar HUD).
  */
 process dayNightCycle() {
+  /** Time of day, 0-24000, pushed to every player each second. Uppercase on purpose: @time and full regens write it too, and a lowercase `time` would be a different global (closed GitHub issue #30). */
   declare global TIME: num = 900;
 
   allPlayers.setBossBar(s"", 1, 1, 4, color="White", skyEffect="None");
@@ -61,10 +70,11 @@ function spawnTrader() {
 }
 
 /**
- * Per-player-per-tick status update, started from dayNightCycle() with
+ * Per-player-per-second status update, started from dayNightCycle() with
  * `targetMode="For each in selection"` over `allPlayers`. Builds the clock/compass status
- * bar text from whichever of those items the player is holding, then drives their boss bar
- * and fog distance off distance from MAP_CENTER via bar_color().
+ * bar text from whichever of those items the player is carrying, then hands it to
+ * bossbarUpdate(), which colours the bar (and applies the edge-fog sky effect) from the
+ * player's distance to MAP_CENTER via bar_color().
  */
 process persec() {
   line STATUS_BAR: list[txt] = [];

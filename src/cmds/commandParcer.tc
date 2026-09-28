@@ -1,4 +1,4 @@
-/** The command router table. Keyed by command name; each entry is {permLvl, description, atlases, icon, args?, pos?, pointer?, pointsTo?}. Populated once by commandList(). */
+/** The command router table. Keyed by command name; each entry is {permLvl, description, atlases, icon, args?, pos?, pointer?, pointsTo?}. Populated once by commandList(). `args` is descriptive only — nothing reads it yet (GitHub issue #62). */
 declare global commands: dict[dict[any]];
 
 /**

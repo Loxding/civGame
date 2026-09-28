@@ -3,7 +3,11 @@
  * current safe circle, raised up to the first open-air block. Defaults to the full map
  * corners flattened to Y=0, which is the "spawn anywhere in the world" case used on join/
  * respawn/leave-emergency-screen; callers can pass tighter corners to constrain where a
- * specific spawn happens (e.g. after regenmap's spectator hop).
+ * specific spawn happens (no caller does yet).
+ *
+ * `Player` defaults to `default.uuid`, so in a thread with no default player (maxPlayers()
+ * is started with no targets) it selects and teleports nobody — pass the UUID explicitly
+ * there. See GitHub issue #42.
  *
  * The `Corner1 == MAP_CORNER_1` check exists because the default corners sit at Y=49.5
  * (they double as the worldgen bounds) and safeLocation() wants to search from ground

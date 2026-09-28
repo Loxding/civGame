@@ -4,6 +4,9 @@
  * them with a damage burst (instant-respawn toggled around it so it doesn't trigger a
  * normal death animation/drop delay). Called from playerevents/move.tc on every move
  * outside the safe circle.
+ *
+ * The inventory is copied into ITEM_RAIN_ITEMS for an "item rain" effect that was never
+ * built, so nothing reads it back: the items are simply lost. See GitHub issue #27.
  */
 function outOfMap() {
   if (!default.isNearLocation(MAP_CENTER, safeDistance) && default.y < 0) {

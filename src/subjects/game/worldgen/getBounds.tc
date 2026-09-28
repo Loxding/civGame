@@ -1,11 +1,17 @@
 /**
- * Grows two corner locations outward from CENTER by DISTANCE (one block per tick, yielding
- * every `waitAfter` iterations) and returns them — this is how the project turns a center
- * point + radius into the two corners every other worldgen function expects.
+ * Turns a center point + radius into the two corners of the square around it, which is
+ * what every other worldgen function expects. The corners come back at CENTER's Y, pushed
+ * out on X/Z to just past DISTANCE.
+ *
+ * The while loop isn't a real search. Each corner starts exactly DISTANCE out, and the loop
+ * stops as soon as it's more than DISTANCE + 1 out, so it always ends after one or two
+ * steps (± DISTANCE + 2 if the Square check includes its edge). Its `waitAfter` yield never
+ * fires, and the pink boss bar only flashes. Closed GitHub issue #12 has the one-line
+ * equivalent.
  */
 function getBounds(
   CENTER: loc,
-  /** Half-width of the square. Not clamped: anything past 499 would reach beyond the 1000-block map, but safeDistance currently tops out at 100. */
+  /** Half-width of the square. Not clamped: past ~497 the corners would leave the 1000-block map, but safeDistance tops out at 325 (growth step 13, see maxPlayers()). */
   DISTANCE: num
 ): loc, loc {
 

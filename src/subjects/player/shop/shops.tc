@@ -10,13 +10,16 @@ function shopMenus() {
 
 /**
  * Opens the inventory menu for shop number `shop`, titles it after the held opener item
- * (so each colour of opener names its own shop), and then fills it by dynamically calling
- * `shop1()`, `shop2()`, … — the same `call "%var(name)"()` dispatch-by-name idiom the
- * command router uses in cmds/commandParcer.tc.
+ * (so each colour of opener names its own shop) followed by the player's shop-level glyph
+ * (`shop-level_<%uuid-level-progress>`, loaded by loadShopXPIcons()), and then fills it by
+ * dynamically calling `shop1()`, `shop2()`, … — the same `call "%var(name)"()`
+ * dispatch-by-name idiom the command router uses in cmds/commandParcer.tc.
  *
  * INCOMPLETE: `shop1()` (player/shop/shop1.tc) is an empty stub, and the menu is opened
  * here with no items passed to `showInventoryMenu()`, so right-clicking the opener today
- * shows an empty menu. See GitHub issue #33.
+ * shows an empty menu. `%uuid-level-progress` is declared in onJoin() but nothing writes it
+ * yet, so the level glyph is always level 0. See GitHub issue #33 (and #56: the glyph
+ * names are off by one from level 3 up).
  */
 function startShop(shop: num) {
 

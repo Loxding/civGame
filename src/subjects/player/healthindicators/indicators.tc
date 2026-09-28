@@ -4,6 +4,10 @@
  * the cause isn't in that table), then hands it off to textDisplayFloat()/
  * textDisplayShrink() for its rise+shrink animation before removing it after 3s.
  * Started from playerevents/damage.tc on every `takeDamage` event.
+ *
+ * BUG: the `indicator` tag value is the tick number, so two indicators spawned in the same
+ * tick (an explosion hitting two players, two damage types at once) share it, and each
+ * one's float/shrink/remove threads then act on both displays. See GitHub issue #61.
  */
 process indicator() {
   line color: str = indicatorColors[event.damageCause];

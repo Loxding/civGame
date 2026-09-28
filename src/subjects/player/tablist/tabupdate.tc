@@ -1,7 +1,8 @@
 /**
  * Recomputes and pushes the tab-list header/footer to every player. The middle section
  * (player list) packs more players per row as the server fills up (1/row under 4 players,
- * 2/row under 9, 3/row above that) via tabPlayers(). Called on every join/leave.
+ * 2/row under 9, 3/row above that) via tabPlayers(). Called directly on join
+ * (playerevents/join.tc), and through the process overload below on leave.
  */
 function tabUpdate() {
 
@@ -21,6 +22,13 @@ function tabUpdate() {
   allPlayers.setTabListInfo(txt.parseExpression(TAB_FOOTER_TOP) + txt.parseExpression(tab_footer_middle) + txt.parseExpression(TAB_FOOTER_BOTTOM), field="Footer");
 }
 
+/**
+ * Leave-path refresh: waits until `name` (the leaving player) has actually gone from
+ * game.plotPlayerNames, then rebuilds the tab list, so the leaver doesn't linger in it.
+ * Shares its name with the function above — the project's free sync/async pair idiom.
+ * Started from playerevents/leave.tc with `targetMode="With no targets"`, so there is no
+ * default player while it runs (which is what empties tabPlayers()'s `%uuid` lookups, #58).
+ */
 process tabUpdate(name: str) {
   while (game.plotPlayerNames.contains(name)) {wait(5);}
   call tabUpdate();
@@ -40,8 +48,13 @@ process tabUpdate(name: str) {
  * UUIDs are what `game.plotPlayerUUIDs` yields. player/distributePlayers.tc relies on the
  * same behaviour.
  *
+ * BUG: the rank styling lookups use `%uuid`, which is this thread's *default* player, not
+ * the row's (`%selected` follows the selection; `%uuid` doesn't). On join every row gets
+ * the joiner's colours and icon; on leave (no targets) every row gets none. Reading
+ * `global "%var(p)_COLOR_1"` etc. into line vars fixes it. See GitHub issue #58.
+ *
  * BUG: the loop never ends with `select reset`, so the last player it selected stays
- * selected in the *caller* — join.tc's next `player.*` calls then hit that player. See
+ * selected in the *caller* — join.tc's next `player.*` call then hits that player. See
  * GitHub issue #41.
  */
 function tabPlayers(playersPerRow: num): str {

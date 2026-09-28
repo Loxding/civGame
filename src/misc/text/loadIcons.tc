@@ -98,7 +98,7 @@ function loadShopIcons() {
   );
 }
 
-/** A 1-13 counter glyph set. Loaded but not referenced anywhere in src/ yet. */
+/** A 1-13 counter glyph set. Loaded but not referenced anywhere in src/ yet (GitHub issue #50 suggests a HUD use). */
 function loadCount10Icons() {
   foxheadmaker_extraction(litem("icons", "count10.png"),
     "count10_icon_1", "count10_icon_2", "count10_icon_3", "count10_icon_4", "count10_icon_5",
@@ -108,10 +108,11 @@ function loadCount10Icons() {
 }
 
 /**
- * The mana bar glyphs: a left cap, fill, middle and right cap per frame, across ~24 frames
- * of a fill animation. Needs six chained passes over the same `mana-frame.png` head, each
- * resuming from the previous pass's returned index. Loaded but not referenced anywhere in
- * src/ yet — there's no mana system built on top of them.
+ * The mana bar glyphs: a left cap, fill, middle and right cap per frame, across 33 frames
+ * of a fill animation (132 glyphs, matching the head's 132 lore lines). Needs six chained
+ * passes over the same `mana-frame.png` head, each resuming from the previous pass's
+ * returned index. Loaded but not referenced anywhere in src/ yet — there's no mana system
+ * built on top of them (GitHub issue #50 sketches one).
  *
  * Frame numbering is octal-ish (…_07 is followed by …_10, not …_08), matching how the
  * glyphs are laid out in the source texture rather than a plain count.
@@ -173,12 +174,13 @@ function loadManaIcons() {
 }
 
 /**
- * Shop level glyphs, `shop-level_0` … `shop-level_23`, for the shop menus (player/shop/).
- * Not referenced anywhere yet.
+ * Shop level glyphs, one per level. startShop() (player/shop/shops.tc) shows the player's
+ * one in the shop menu's title.
  *
- * BUG: the list skips `shop-level_3`. The head has 24 glyphs, so every name from `_4` up
- * is bound to the glyph one below it, and `_3` plus the last glyph are never bound. See
- * GitHub issue #56.
+ * BUG: the list skips `shop-level_3` and runs to `_24`. The head (like textures/
+ * shop-level.png) has 24 glyphs, so `_0`-`_2` are right, `_3` is never bound, and every
+ * name from `_4` to `_24` gets the glyph one level below it. Invisible until something sets
+ * a level of 3 or more. Fix: name them `_0` … `_23`. See GitHub issue #56.
  */
 function loadShopXPIcons() {
   foxheadmaker_extraction(litem("icons", "shop-level.png"),

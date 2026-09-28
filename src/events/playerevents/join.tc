@@ -1,17 +1,21 @@
 /**
- * Full join sequence: start per-player init (onJoin, which also runs the map-growth
- * check), refresh the tab list, send the join message, force spectator mode while
+ * Full join sequence: start per-player init (onJoin, which also starts the map-growth
+ * check), refresh the tab list, broadcast the join message, force spectator mode while
  * terrainGen() is running (`Generating == 1`, so nobody spawns into a half-generated
  * world), then place them, apply base player settings, drop them into survival, restore
  * their saved inventory, and start their nametag.
  *
  * The gate is only checked once, straight away: onJoin's growth check starts a second
  * later (maxPlayers() waits `fWait` first), so a generation it kicks off doesn't hold this
- * join back. Growth steps only add an outer ring, so that's normally harmless.
+ * join back. For a growth ring that's harmless, but on the first join after a restart it's
+ * the full regen: the player is placed on the old surface, parked in spectator while the
+ * island is rebuilt under them, then dropped back into survival where they were, because
+ * maxPlayers()'s re-spawn has no player to act on (GitHub issue #42).
  *
  * Note: tabUpdate() leaves a player selection active (the last UUID in plotPlayerUUIDs), so
- * the joinLeaveMessage() and setToSpectatorMode() calls right after it act on *that*
- * player until spawnPlayer() re-selects the joiner. See GitHub issue #41.
+ * the setToSpectatorMode() call right after it acts on *that* player until spawnPlayer()
+ * re-selects the joiner (joinLeaveMessage() broadcasts, so it's unaffected). See GitHub
+ * issue #41.
  */
 playerevent join {
   start onJoin();
@@ -29,13 +33,13 @@ playerevent join {
 }
 
 /**
- * Builds the "+ Name" / "- Name" join/leave line. No args = join (green); pass any value =
- * leave (red). Called from here on join and from playerevents/leave.tc on leave.
+ * Broadcasts the "+ Name" / "- Name" join/leave line to everyone. No args = join (green);
+ * pass any value = leave (red). Called from here on join and from playerevents/leave.tc on
+ * leave. The text codes (`%default`, `%uuid`) resolve to the joining/leaving player, not
+ * to each recipient.
  *
- * BUG: it's meant for everyone but uses `player.sendMessage`, so only one player sees it —
- * on leave, the player who is disconnecting. Should be `allPlayers.sendMessage`. Also,
- * `color2` takes its hue from channels1 (copy-paste slip; invisible today because COLOR_2
- * is always white). See GitHub issue #38.
+ * BUG (latent): `color2` takes its hue from channels1, a copy-paste slip. It's invisible
+ * today because COLOR_2 is always white. See GitHub issue #38.
  */
 function joinLeaveMessage(isJoin?: num) {
   line channels1: list[num] = var.getColorChannels(global "%uuid_COLOR_1", colorSpace="HSB") as list[num];

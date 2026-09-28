@@ -1,100 +1,154 @@
 ---
 name: bug-review
-description: Full source review of this Terracotta project that files bugs/suggestions as GitHub issues and reconciles them against what's already tracked. Use whenever the user asks to (re)review the codebase for bugs, wants fresh findings filed to GitHub, or asks to redo a past bug-hunt pass now that the code has changed.
+description: Full source review of this Terracotta project. Every run does four things — files new bugs as GitHub issues, files enhancement suggestions, updates or closes the existing issues against the current code, and fixes stale code comments while adding missing ones. Use whenever the user asks to (re)review the codebase for bugs, wants fresh findings filed to GitHub, asks to redo a past bug-hunt pass now that the code has changed, or asks for the issues or the code's comments to be brought up to date.
 ---
 
-# Full-repo bug review -> GitHub issues
+# Full-repo review → GitHub issues + up-to-date comments
 
 This project tracks known bugs and suggestions as GitHub issues on `Loxding/civGame`, not
-as a markdown file in the repo. This skill is the repeatable procedure for producing a
-fresh batch of them: read the actual current source (never trust a past summary of it —
-the user edits code between runs, sometimes substantially), reconcile against what's
-already open/closed on GitHub, and file only what's new or changed.
+as a markdown file in the repo. This skill is the repeatable procedure for a review pass:
+read the actual current source (never trust a past summary of it — the user edits code
+between runs, sometimes substantially, and has committed *during* a run), reconcile it
+against what's already on GitHub, and leave both the issue tracker and the code's own
+comments describing the code as it is now.
 
 **Load `github-issue-format` alongside this one** — it has the title/label/body
 conventions every issue filed here must follow. This skill is the "go find things"
 procedure; that one is the "how to write them up" reference.
 
+## Every run delivers all four outputs
+
+None of these is optional. A run that skips one isn't finished, and the final summary
+reports on each — if one came up empty, say so and why.
+
+| # | Output | Where it goes |
+|---|---|---|
+| 1 | **Bugs** — defects in the current code | new `bug` issues |
+| 2 | **Enhancements** — suggestions that fit the existing architecture | new `enhancement` issues |
+| 3 | **Old issues updated** — every open issue checked against the current code | closes, rewritten bodies/titles, comments |
+| 4 | **Comments** — stale doc comments fixed, missing ones added, `BUG:` notes kept in step with the issues | the `.tc` files and `CLAUDE.md`, as uncommitted local edits |
+
 ## Procedure
 
-1. **Invoke the `terracotta-diamondfire` skill first.** Claude has no training data on
-   this language; don't guess at syntax/semantics.
+1. **Check git state.** `git status` and `git log --oneline -15`. Note uncommitted work
+   (don't overwrite it) and the commits since the last review pass (the newest `[Claude]`
+   issues' dates roughly mark it). Those commits' diffs are where new bugs and newly fixed
+   old ones most likely are. Re-check `git status`/HEAD right before editing any file.
 
-2. **Read every `.tc` file under `src/` fresh, in full.** Don't rely on descriptions from
-   an earlier conversation or on doc comments already in the file — those go stale the
-   moment the user edits the code without updating the comment above it, and that has
-   already happened at least once (comments claiming a file was "empty"/"broken" after the
-   user had already fixed it). Use `Glob` for `src/**/*.tc` first — **the directory
-   structure itself changes between runs** (this repo has already been reorganized once),
-   so don't assume paths from a past pass are still correct.
+2. **Invoke the `terracotta-lang` skill.** Claude has no training data on this language;
+   don't guess at syntax or semantics. Its `references/project_patterns.md` was written
+   from this repo, and its `actiondump.json`/`diamondfire_actions.md` settle what a
+   DiamondFire action or tag really does (e.g. Kick only removes a player from the *plot*;
+   Start Process's `With no targets` leaves the process with no default player).
 
-3. **Pull the current GitHub issue list before analyzing anything**, both open and closed
-   (`list_issues` with no state filter, or paged through all of it) so you know:
-   - What's already tracked (don't re-file it).
-   - What's already closed as fixed (check the *current* code still reflects the fix —
-     don't assume a closed issue stays fixed forever, but don't re-litigate it either
-     unless you actually see the bug again).
-   - What's still open (check the current code still reproduces it — if the user fixed
-     something without closing the issue, close it with `state_reason: completed` and say
-     so, don't leave a stale open issue sitting there).
+3. **Read every `.tc` file under `src/` fresh, in full.** `Glob` `src/**/*.tc` first — the
+   directory structure itself changes between runs. Don't rely on descriptions from an
+   earlier conversation or on the doc comments already in a file: they go stale the moment
+   the code changes under them, and that has happened repeatedly, including to comments
+   written by past passes of this skill.
 
-4. **Read `CLAUDE.md`** for documented intent/architecture — some things that look like
-   bugs are documented as intentional (e.g. code disabled pending a planned redesign,
-   fields deliberately left unset for a future feature). Don't file those as fresh bugs;
-   if worth recording at all, they belong as context inside a relevant existing issue.
+4. **Pull every GitHub issue, open and closed, before analyzing.** `list_issues` with no
+   state filter. Ask for `number,title,state,labels,updated_at` first, then the bodies of
+   the open ones. (A full-body listing can overflow the tool result and be saved to a file;
+   split it per issue with a script and read every one.) **Read the comments** on anything
+   updated recently or whose state looks off: later analysis, verification and the user's
+   own notes often live in comments, not the body. You need to know:
+   - what's already tracked (don't re-file it);
+   - what's closed as fixed (confirm the fix is still in the code, but don't re-litigate
+     unless you actually see the bug again);
+   - what's still open, and whether the current code still reproduces it.
 
-5. **Analyze for new findings.** Concretely useful categories, roughly in order of value:
-   - Logic bugs found by reading (mismatched variable resets, dead code after `return`/an
-     unconditional loop, inverted or short-circuited conditions, a param that's overwritten
-     before use, global state that's written but never read back by anything).
-   - Cross-function interactions that only show up when you trace a variable across
-     multiple files (the highest-value findings usually live here — e.g. one command
-     bumping a global that another command's assumptions depend on staying at its default).
-   - Stub/incomplete features (empty function bodies already wired into a pipeline, menus
-     built with zero real content, a collected-but-never-consumed data structure).
-   - Suggestions that fit the existing architecture (name what pattern already in the repo
-     the suggestion would reuse, not a new subsystem).
-   - Low-confidence oddities (an action/pattern not documented anywhere you can check,
-     used in exactly one place) — these are worth surfacing but must be **written up
-     honestly as unconfirmed**, not asserted as bugs. It's fine to fetch a docs page
-     (`WebFetch` the beta or old Terracotta docs) to raise confidence before filing; if the
-     docs don't cover it either, say so in the issue rather than guessing.
-   - Don't flag something as a bug just because a pattern looks unusual — check whether
-     it's already covered by an existing closed issue (i.e. was already fixed this way on
-     purpose) before assuming it's new.
+5. **Read `CLAUDE.md`** for documented intent. Things documented as intentional or planned
+   aren't fresh bugs; if worth recording at all, fold them into a related issue as context.
 
-6. **Do not use the standalone compiler to "verify the project"** — per CLAUDE.md, it only
-   confirms the code compiles, which it already does; that tells you nothing about logic
-   bugs. The compiler is only useful for a narrow, specific question about ambiguous
-   syntax/semantics (operator precedence, variable scoping rules, whether a bare-expression
-   statement mutates its receiver) — compile a minimal repro in the scratchpad directory and
-   decode the DiamondFire block JSON if and only if reading the code truly can't settle it.
+6. **Bug pass (output 1).** Roughly in order of value:
+   - Logic bugs found by reading: mismatched resets, dead code after `return` or an
+     unconditional loop, inverted or short-circuited conditions, a param overwritten before
+     use, state that's written but never read, or read but never written.
+   - Cross-function interactions only visible by tracing a variable or a *target* across
+     files; the best findings usually live here. Traps this project has hit: text codes like
+     `%uuid`/`%default` resolve against the thread's **default** player, never the active
+     selection; a process started `targetMode="With no targets"` has **no** default player,
+     so anything defaulting to `default.uuid` quietly acts on nobody; a helper that leaves a
+     selection active redirects the caller's next bare `player.*` call.
+   - Side effects of recent fixes. Re-read the diff of every commit since the last pass: a
+     fix for one issue is a common source of the next.
+   - Stub or incomplete features already wired into a pipeline.
+   - Low-confidence oddities: surface them, but **write them up honestly as unconfirmed**,
+     with an in-game check the user can run. Query the actiondump or fetch the Terracotta
+     docs to raise confidence first; if nothing covers it, say so.
+   - Don't flag a pattern just because it looks unusual. Check closed issues first; it may
+     have been settled on purpose.
 
-7. **File new issues** per `github-issue-format` conventions. Batch independent issues as
-   parallel tool calls. Reread each one before filing to make sure the file:line references
-   and quoted code are copy-pasted from what you actually just read, not reconstructed from
-   memory.
+7. **Enhancement pass (output 2).** Always look, and file at least one well-grounded
+   suggestion whenever anything fits. Good sources:
+   - data that's collected but never consumed (a table field nothing reads, a loaded glyph
+     set nothing renders);
+   - hand-written repetition that a loop or a named constant would make safer to tune;
+   - UX gaps the code makes visible (state admins can't see, a destructive action with no
+     confirmation, a feature with no way to find it in-game);
+   - proposals stranded in comments on issues you're about to close: carry them forward
+     into their own issue.
 
-8. **Reconcile stale issues**: update the body of any open issue whose described state no
-   longer matches the code (e.g. a folder-structure proposal filed against paths that have
-   since moved) rather than leaving it to rot, and close anything that's actually been fixed.
+   Each suggestion names the existing pattern it reuses (`notice()`, the `commands` table,
+   `var.exists` run-once flags, `dayNightCycle()`'s clock, …) rather than a new subsystem.
 
-9. **Fix stale inline doc comments and CLAUDE.md references directly** (not as GitHub
-   issues — these are yours to fix, not the user's backlog) wherever this review turns up
-   documentation that now contradicts the code it's describing. This includes doc comments
-   left by a past pass of this same skill.
+8. **Don't use the standalone compiler to "verify the project".** It only confirms the code
+   compiles, which it already does. Compile a minimal repro in the scratchpad (and decode
+   the block JSON) only for a narrow syntax/semantics question the source can't settle.
 
-10. **Report a short summary** at the end: new issues filed (with numbers/links), issues
-    closed or updated (with why), and any doc/comment fixes made along the way. Don't leave
-    the user to go re-derive what happened from the GitHub UI.
+9. **File the new issues (outputs 1 and 2)** per `github-issue-format`, as parallel tool
+   calls. Reread each before filing: file:line references and quoted code must be copied
+   from what you just read. File *before* the comment pass so the new comments can cite the
+   real issue numbers.
+
+10. **Update the old issues (output 3).** For every open issue:
+    - **Fixed:** comment with the commit (and file:line) that fixed it, then close with
+      `state_reason: completed`. If the fix caused a side effect, still close the original
+      once its reported symptom is gone, and file the side effect as a new issue that links
+      back.
+    - **Partly fixed or drifted:** rewrite the body, and the title if it no longer describes
+      what's left, against the current code. Lead with `**Updated YYYY-MM-DD for <commit>:**`
+      saying what changed, and refresh file:line references and quoted code while there.
+      Don't leave an open issue whose text no longer matches the code.
+    - **Still accurate:** leave it; don't churn issues just to bump line numbers.
+    - **A closed issue whose bug is back:** reopen it or file anew, linking the old one.
+
+11. **Comment pass (output 4).** Comments are yours to fix directly, not the user's
+    backlog, but this pass is **comment-only**: never change code in it.
+    - Fix every doc comment and `CLAUDE.md` statement the review showed to be wrong or
+      stale: paths, numbers, "not referenced yet" claims, descriptions of old behaviour.
+      That includes comments written by past passes of this skill.
+    - Remove or rewrite `BUG:` notes whose bug is fixed. Add a short
+      `BUG: … See GitHub issue #N.` note at the code of every bug filed this run. Update
+      issue numbers in notes when issues are closed, split or superseded.
+    - **Add doc comments where they're missing**: every `function`, `process`,
+      `playerevent`/`entityevent`/`gameevent`, and every global declared in `varsOnLoad()`.
+      `node .claude/skills/bug-review/scripts/find_undocumented.js` lists the gaps.
+    - Match the house style: `/** … */` directly above the declaration with ` * `
+      continuation lines, a one-line `/** … */` for params and globals, issues cited as
+      "GitHub issue #N". Describe what the code does *now*, and never let a comment claim
+      more than the code does.
+    - Then run `node .claude/skills/bug-review/scripts/check_comment_edits.js`. It confirms
+      every changed `.tc` file differs from `HEAD` only in comments and is already
+      formatter-clean (`tools/format-tc.js`). Fix anything it reports. Leave the edits
+      uncommitted unless the user asks for a commit.
+
+12. **Report a summary organised by the four outputs:** new issues (numbers and links),
+    issues closed or updated (and why), comment/`CLAUDE.md` fixes (which files, what was
+    stale), plus anything that couldn't be verified from source and the in-game check that
+    would settle it. Don't leave the user to re-derive it from the GitHub UI.
 
 ## What NOT to do
 
-- Don't recreate a `CLAUDE-BUGS.md`-style tracking file — GitHub issues are the single
-  source of truth now.
+- Don't recreate a `CLAUDE-BUGS.md`-style tracking file. GitHub issues are the single
+  source of truth.
 - Don't re-file something already tracked, open or closed, without checking first.
-- Don't apply code fixes for the bugs you find unless the user separately asks for that —
-  this skill's job is finding and filing, not fixing (the user has been fixing most of
-  these themselves and closing the issues once done).
-- Don't trust a folder path, a "this file is empty" claim, or a "this is broken" claim from
-  an old doc comment without confirming it against the file as it exists right now.
+- Don't fix the bugs you find unless the user separately asks. This skill finds, files and
+  documents; the user has been fixing issues themselves and closing them once done. Comment
+  edits are the only source changes it makes.
+- Don't commit or push unless asked.
+- Don't cite an issue number in a code comment unless you filed or read that issue this run.
+- Don't trust a folder path, a "this file is empty"/"broken"/"not referenced anywhere"
+  claim, or a number (radius, threshold, count) in an old comment without checking it
+  against the current file.

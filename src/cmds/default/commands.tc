@@ -12,6 +12,11 @@
  *
  * `rows` counts auto-placed rows, not total menu rows — auto placement starts at slot 10
  * (the second row), leaving row 1 for the pinned `pos` entries.
+ *
+ * A click runs the command with no arguments (clickMenuSlot passes just `[command]`), so
+ * Kill/Kick act on the clicker, and Clearmap/Regenmap run straight away with no
+ * confirmation. The table's `args` field, which says what a command expects, isn't read
+ * anywhere yet. See GitHub issue #62.
  */
 function commands(args: list[str]) {
   line a: item = litem("menuItems", "blank_slot");

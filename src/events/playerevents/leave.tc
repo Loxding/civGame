@@ -1,4 +1,4 @@
-/** Cleans up on disconnect: refresh tab list, delete the nametag entity, send the leave message, and save the player's inventory (restored again in join.tc). */
+/** Cleans up on disconnect: refresh the tab list once they've actually gone (tabUpdate's process overload, started with no targets), delete the nametag entity, broadcast the leave message, and save the player's inventory (restored again in join.tc). */
 playerevent leave {
   start tabUpdate("%default", targetMode="With no targets");
   call removeNameTag();
