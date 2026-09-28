@@ -245,10 +245,11 @@ function genCaves() {
 function genOres(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
   line location: loc;
   line count: num;
-  line repeatFor: num = (safeDistance * 16).ceil();
+  line repeatFor: num = (safeDistance * 8).ceil();
   Corner2 = Corner2.shiftOnAxis(35, coord="Y");
   line blocks: list[item];
   line ly: num;
+  line ores: list[loc] = [];
 
   repeat (repeatFor) {
 
@@ -263,14 +264,23 @@ function genOres(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
     ly = location.y;
     if (ly > 32) {blocks.append(item("emerald_ore"));}
     if (ly > 0) {blocks.append(item("coal_ore"));}
-    if (ly > 10) {blocks.append(item("copper_ore"));}
-    if (ly > 15) {blocks.append(item("iron_ore"));}
+    if (ly > 15) {blocks.append(item("copper_ore"));}
+    if (ly > 10) {blocks.append(item("iron_ore"));}
     if (ly < 16) {blocks.append(item("redstone_ore"));}
     if (ly < 19) {blocks.append(item("gold_ore"));}
     if (ly < 8) {blocks.append(item("diamond_ore"));}
     if (ly < 4) {blocks.append(item("obsidian"));}
 
-    game.setBlock(blocks.randomize().get(1), location);
+    line block = blocks.randomize().get(1);
+
+    game.setBlock(block, location);
+
+    for (line l of adjacent(location, pattern="Cube (26 blocks)")) {
+      if (n"%random(1,22)" == 1 && game.blockEquals(l, item("stone"))) {
+        game.setBlock(block, l);
+      }
+    }
+
     blocks = [];
   }
 }
