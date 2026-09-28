@@ -118,8 +118,9 @@ function loadCount10Icons() {
  */
 function loadManaIcons() {
   line length: num;
+  line icon: item = litem("icons", "mana-frame.png");
 
-  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+  length = foxheadmaker_extraction(icon,
     "mana_frame_left_00", "mana_frame_fill_00", "mana_frame_middle_00", "mana_frame_right_00",
     "mana_frame_left_01", "mana_frame_fill_01", "mana_frame_middle_01", "mana_frame_right_01",
     "mana_frame_left_02", "mana_frame_fill_02", "mana_frame_middle_02", "mana_frame_right_02",
@@ -128,7 +129,7 @@ function loadManaIcons() {
     "mana_frame_left_05", "mana_frame_fill_05", "mana_frame_middle_05", "mana_frame_right_05"
   );
 
-  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+  length = foxheadmaker_extraction(icon,
     "mana_frame_left_06", "mana_frame_fill_06", "mana_frame_middle_06", "mana_frame_right_06",
     "mana_frame_left_07", "mana_frame_fill_07", "mana_frame_middle_07", "mana_frame_right_07",
     "mana_frame_left_10", "mana_frame_fill_10", "mana_frame_middle_10", "mana_frame_right_10",
@@ -137,7 +138,7 @@ function loadManaIcons() {
     "mana_frame_left_13", "mana_frame_fill_13", "mana_frame_middle_13", "mana_frame_right_13", length
   );
 
-  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+  length = foxheadmaker_extraction(icon,
     "mana_frame_left_14", "mana_frame_fill_14", "mana_frame_middle_14", "mana_frame_right_14",
     "mana_frame_left_15", "mana_frame_fill_15", "mana_frame_middle_15", "mana_frame_right_15",
     "mana_frame_left_16", "mana_frame_fill_16", "mana_frame_middle_16", "mana_frame_right_16",
@@ -146,7 +147,7 @@ function loadManaIcons() {
     "mana_frame_left_21", "mana_frame_fill_21", "mana_frame_middle_21", "mana_frame_right_21", length
   );
 
-  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+  length = foxheadmaker_extraction(icon,
     "mana_frame_left_22", "mana_frame_fill_22", "mana_frame_middle_22", "mana_frame_right_22",
     "mana_frame_left_23", "mana_frame_fill_23", "mana_frame_middle_23", "mana_frame_right_23",
     "mana_frame_left_24", "mana_frame_fill_24", "mana_frame_middle_24", "mana_frame_right_24",
@@ -155,7 +156,7 @@ function loadManaIcons() {
     "mana_frame_left_27", "mana_frame_fill_27", "mana_frame_middle_27", "mana_frame_right_27", length
   );
 
-  length = foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+  length = foxheadmaker_extraction(icon,
     "mana_frame_left_30", "mana_frame_fill_30", "mana_frame_middle_30", "mana_frame_right_30",
     "mana_frame_left_31", "mana_frame_fill_31", "mana_frame_middle_31", "mana_frame_right_31",
     "mana_frame_left_32", "mana_frame_fill_32", "mana_frame_middle_32", "mana_frame_right_32",
@@ -163,7 +164,7 @@ function loadManaIcons() {
     "mana_frame_left_34", "mana_frame_fill_34", "mana_frame_middle_34", "mana_frame_right_34", length
   );
 
-  foxheadmaker_extraction(litem("icons", "mana-frame.png"),
+  foxheadmaker_extraction(icon,
     "mana_frame_left_35", "mana_frame_fill_35", "mana_frame_middle_35", "mana_frame_right_35",
     "mana_frame_left_36", "mana_frame_fill_36", "mana_frame_middle_36", "mana_frame_right_36",
     "mana_frame_left_37", "mana_frame_fill_37", "mana_frame_middle_37", "mana_frame_right_37",

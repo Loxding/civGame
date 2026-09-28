@@ -133,7 +133,9 @@ process onJoin(override?: num) {
   declare global "%uuid_Heal_icon": txt = COOLDOWN_ICONS[3];
   declare global "%uuid_Feed_icon": txt = COOLDOWN_ICONS[3];
   declare global "%uuid_Saturate_icon": txt = COOLDOWN_ICONS[3];
+
   declare global "%uuid-mini": str = fontChanger("%default");
+  declare global "%uuid-level-progress": num;
 
   call getRank();
   start maxPlayers(override, targetMode="With no targets");

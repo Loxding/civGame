@@ -19,8 +19,11 @@ function shopMenus() {
  * shows an empty menu. See GitHub issue #33.
  */
 function startShop(shop: num) {
+
+  line bar = s"%var(shop-level_%var(%uuid-level-progress))";
+
   player.showInventoryMenu();
   line name = player.mainHandItem.getName();
-  player.setInventoryMenuName(s"<shadow:gray:1><white>%var(name)</white></shadow>");
+  player.setInventoryMenuName(s"<shadow:gray:0.75><white>%var(name)<space:28>%var(bar)</white></shadow>");
   call "shop%var(shop)"();
 }
