@@ -24,12 +24,14 @@ process spawnMobs(Corner1: loc, Corner2: loc) {
     wait(1);
 
     do {
-      location = loc.random(Corner1, Corner2);
+      location = loc.random(Corner1, Corner2).align();
     } while (withinArea(0, location) == 0)
 
     while !(game.blockEquals(location, item("air"))) {
       location = location.shiftOnAxis(1, coord="Y");
     }
+
+    if (!game.blockEquals(location.shiftOnAxis(-1, coord="Y"), item("grass_block"), item("dirt"))) {continue;}
 
     game.spawnMob(mobs[n"%random(1,%var(mobsLength))"], location);
     entity.setTag("PassiveMob", 0);
@@ -66,12 +68,18 @@ process spawnHostileMobs(Corner1: loc, Corner2: loc) {
     wait(1);
 
     do {
-      location = loc.random(Corner1, Corner2);
+      location = loc.random(Corner1, Corner2).align();
     } while (withinArea(0, location) == 0)
 
     while !(game.blockEquals(location, item("air"))) {
       location = location.shiftOnAxis(1, coord="Y");
     }
+
+    if (game.blockEquals(location.shiftOnAxis(-1, coord="Y"),
+        item("oak_leaves"), item("spruce_leaves"), item("birch_leaves"),
+        item("jungle_leaves"), item("acacia_leaves"), item("dark_oak_leaves"),
+        item("mangrove_leaves"), item("cherry_leaves"), item("pale_oak_leaves")
+      )) {continue;}
 
     mob = mobs[n"%random(1,%var(mobsLength))"];
     if (mob == item("skeleton_spawn_egg")) {handSlot = item("bow");} else {handSlot = item("air");}

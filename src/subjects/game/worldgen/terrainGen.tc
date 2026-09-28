@@ -221,6 +221,11 @@ function genTrees(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
       location = location.shiftOnAxis(1, coord="Y");
     }
 
+    // Only allows trees to generate on grass or dirt, skipping the iteration if the chosen location doesn't
+    if (!game.blockEquals(location.shiftOnAxis(-1, coord="Y"), item("grass_block"), item("dirt"))) {
+      continue;
+    }
+
     game.generateTree(location, type=trees[n"%random(-6,%var(treesLength))".clamp(1, treesLength)]);
   }
 }
