@@ -136,7 +136,7 @@ process onJoin(override?: num) {
   declare global "%uuid-mini": str = fontChanger("%default");
 
   call getRank();
-  call maxPlayers(override);
+  start maxPlayers(override, targetMode="With no targets");
   /*
   wait(1);
   if (maxPlayerCount < game.playerCount || var.exists(line "override")) {
@@ -166,7 +166,7 @@ process onJoin(override?: num) {
  * be bigger; and @regenmap doesn't reset genCount. The first step's cleanup also only
  * re-spawns the default player (GitHub issue #42).
  */
-function maxPlayers(override?: num) {
+process maxPlayers(override?: num) {
 
   if (saved regenerateMapOnJoin == 1) {return;}
 
@@ -191,7 +191,16 @@ function maxPlayers(override?: num) {
 
   if (playerCount >= 2 && genCount == 1) {call terrainGen(2, 1); genCount++;}
   if (playerCount >= 4 && genCount == 2) {call terrainGen(3, 2); genCount++;}
-  if (playerCount >= 8 && genCount == 3) {call terrainGen(4, 3); genCount++;}
+  if (playerCount >= 6 && genCount == 3) {call terrainGen(4, 3); genCount++;}
+  if (playerCount >= 8 && genCount == 4) {call terrainGen(5, 4); genCount++;}
+  if (playerCount >= 10 && genCount == 5) {call terrainGen(6, 5); genCount++;}
+  if (playerCount >= 12 && genCount == 6) {call terrainGen(7, 6); genCount++;}
+  if (playerCount >= 14 && genCount == 7) {call terrainGen(8, 7); genCount++;}
+  if (playerCount >= 16 && genCount == 8) {call terrainGen(9, 8); genCount++;}
+  if (playerCount >= 18 && genCount == 9) {call terrainGen(10, 9); genCount++;}
+  if (playerCount >= 20 && genCount == 10) {call terrainGen(11, 10); genCount++;}
+  if (playerCount >= 22 && genCount == 11) {call terrainGen(12, 11); genCount++;}
+  if (playerCount >= 24 && genCount == 12) {call terrainGen(13, 12); genCount++;}
 
   global checkingPlayers = 0;
 }

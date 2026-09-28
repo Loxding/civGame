@@ -254,7 +254,7 @@ function genOres(Corner1: loc, Corner2: loc, cpc: num, oldSize: num) {
 
     allPlayers.setBossBar(s"<yellow>Generating Ores</yellow>", count, repeatFor, 1, color="Yellow");
     count++;
-    wait(n"%random(-5,0)");
+    wait(n"%random(-100,1)");
 
     do {
       location = loc.random(Corner1, Corner2);
