@@ -69,14 +69,14 @@ function loadIcons() {
 function loadClockIcons() {
   line length = foxheadmaker_extraction(litem("icons", "clock.png"),
     "clock_icon_1", "clock_icon_2", "clock_icon_3", "clock_icon_4", "clock_icon_5", "clock_icon_6", "clock_icon_7", "clock_icon_8", "clock_icon_9", "clock_icon_0",
-    "clock_icon_blank", "clock_icon_empty", "clock_icon_middle", "clock_icon_moon", "clock_icon_sun", "clock_icon_start_0", "clock_icon_time_01", "clock_icon_time_02",
-    "clock_icon_time_03", "clock_icon_time_04", "clock_icon_time_05", "clock_icon_time_06", "clock_icon_time_07", "clock_icon_time_08"
+    "clock_icon_blank", "clock_icon_empty", "clock_icon_middle", "clock_icon_moon", "clock_icon_start_0", "clock_icon_time_01", "clock_icon_time_02",
+    "clock_icon_time_03", "clock_icon_time_04", "clock_icon_time_05", "clock_icon_time_06", "clock_icon_time_07", "clock_icon_time_08", "clock_icon_time_09"
   );
 
   foxheadmaker_extraction(litem("icons", "clock.png"),
-    "clock_icon_time_09", "clock_icon_time_00", "clock_icon_start_1", "clock_icon_time_11", "clock_icon_time_12", "clock_icon_time_13", "clock_icon_time_14",
+    "clock_icon_time_00", "clock_icon_start_1", "clock_icon_time_11", "clock_icon_time_12", "clock_icon_time_13", "clock_icon_time_14",
     "clock_icon_time_15", "clock_icon_time_16", "clock_icon_time_17", "clock_icon_time_18", "clock_icon_time_19", "clock_icon_time_10", "clock_icon_start_2",
-    "clock_icon_time_21", "clock_icon_time_22", "clock_icon_time_23", "clock_icon_time_24", "clock_icon_end_00", "clock_icon_end_15", "clock_icon_end_30",
+    "clock_icon_time_21", "clock_icon_time_22", "clock_icon_time_23", "clock_icon_time_24", "clock_icon_time_20", "clock_icon_end_00", "clock_icon_end_15", "clock_icon_end_30",
     "clock_icon_end_45", length
   );
 }

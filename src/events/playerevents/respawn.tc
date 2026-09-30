@@ -5,7 +5,7 @@
  * (spawnPlayer, returnNameTags).
  */
 playerevent respawn {
-  while (global Generating == 1) {
+  while (global Generating == 1 && genCount < 1) {
     player.setToSpectatorMode();
     wait(5);
   }

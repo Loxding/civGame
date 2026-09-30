@@ -1,0 +1,6 @@
+entityevent takeDamage {
+  if (entity.hasTag("Trader", "wandering")) {
+    event.cancel();
+    moveTrader();
+  }
+}

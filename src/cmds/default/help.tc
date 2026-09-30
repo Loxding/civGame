@@ -6,10 +6,10 @@
  */
 function help(args: list[str]) {
   line a = litem("menuItems", "blank_slot");
+
   player.showInventoryMenu(
-    a, a, a, a, a, a, a, a, a,
-    a, a, a, a, a, a, a, a, a,
-    a, a, a, a, a, a, a, a, a,
+    a, a, a, a, a, a, a, a, a
   );
   player.setInventoryMenuName(s"ʜᴇʟᴘ ᴍᴇɴᴜ", align="Centered");
+  player.removeInventoryMenuRow(2);
 }

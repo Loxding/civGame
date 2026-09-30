@@ -23,7 +23,7 @@ playerevent join {
   call joinLeaveMessage();
   player.setToSpectatorMode();
 
-  while (Generating == 1) {wait(5);}
+  while (Generating == 1 && genCount < 1) {wait(5);}
 
   call spawnPlayer();
   call playerSettings();

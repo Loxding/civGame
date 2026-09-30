@@ -16,5 +16,5 @@ playerevent move {
     }
     call outOfMap();
   }
-  if (!player.isNearLocation(MAP_CENTER, safeDistance * 2, shape="Circle")) {player.teleport(MAP_CENTER);}
+  if (!player.isNearLocation(MAP_CENTER, safeDistance + MAP_INCREASE, shape="Circle")) {player.teleport(MAP_CENTER);}
 }

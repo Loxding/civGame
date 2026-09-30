@@ -11,8 +11,10 @@ function die() {
     notice(s"Please rerun the command again within the next 10 Seconds to confirm.", 5);
     start resetVarTimer(10, "%uuid_Suicide");
   } else {
+    if (player.isHoldingItem(item("totem_of_undying"), hand="Main hand")) {player.setEquipmentItem(item("air"), slot="Main hand");}
+    if (player.isHoldingItem(item("totem_of_undying"), hand="Off hand")) {player.setEquipmentItem(item("air"), slot="Off hand");}
     player.damage(100);
-    notice(s"You have successfully committed ██████.", 5);
+    notice(s"You have successfully committed suicide.", 5);
     start resetVarTimer(10, "%uuid_Suicide");
   }
 }

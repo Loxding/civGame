@@ -22,12 +22,12 @@
 
 /** `@seticon <globalName>` — replaces the held item's name with the glyph stored in that global. */
 function seticon(args: list[str]) {
-  player.setEquipmentItem(player.mainHandItem.setName(s"%var(%index(args,2))"), slot="Main hand");
+  player.setEquipmentItem(player.mainHandItem.setName(s"<white>%var(%index(args,2))</white>"), slot="Main hand");
 }
 
 /** `@setname <text>` — replaces the held item's name with the literal argument text. */
 function setname(args: list[str]) {
-  player.setEquipmentItem(player.mainHandItem.setName(s"%index(args,2)"), slot="Main hand");
+  player.setEquipmentItem(player.mainHandItem.setName(txt.parseExpression("%index(args,2)")), slot="Main hand");
 }
 
 /** `@addname <text>` — appends " <text>" to the held item's current name. */
@@ -37,5 +37,12 @@ function addname(args: list[str]) {
 
 /** `@addicon <globalName>` — appends " <glyph>" (resolved from that global) to the held item's current name. */
 function addicon(args: list[str]) {
-  player.setEquipmentItem(player.mainHandItem.setName(player.mainHandItem.getName() + s" %var(%index(args,2))"), slot="Main hand");
+  player.setEquipmentItem(player.mainHandItem.setName(player.mainHandItem.getName() + s" <white>%var(%index(args,2))</white>"), slot="Main hand");
+
+  //line name: txt = player.mainHandItem.getName();
+  //player.setEquipmentItem(player.mainHandItem
+  //  .setName(s"<white>%var(name)</white>")
+  //  .addEnchant("vanishing_curse", 1)
+  //  .setHiddenComponents("enchantments", mode="Hide")
+  //  .setGlowing(glowing="Disable"), slot="Main hand");
 }

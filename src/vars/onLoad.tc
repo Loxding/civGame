@@ -199,7 +199,9 @@ process maxPlayers(override?: num) {
     call terrainGen(0);
     genCount++;
     allPlayers.setToSurvivalMode();
-    call spawnPlayer();
+    for (line i of game.plotPlayerUUIDs) {
+      call spawnPlayer(PlaySpaceCorner1, PlaySpaceCorner2, i);
+    }
   }
 
   if (playerCount >= 2 && genCount == 1) {call terrainGen(2, 1); genCount++;}
