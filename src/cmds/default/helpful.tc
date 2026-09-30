@@ -1,6 +1,8 @@
 /**
  * `@die` — kills the player, with a one-shot "type it again within 10s to confirm" guard
  * using the per-player global `%uuid_Suicide` (0 = no pending confirmation, 1 = pending).
+ * The confirming call strips a totem of undying from either hand first, the same way
+ * `kill()` does, so a totem can't save them (GitHub issue #67 suggests one shared helper).
  * Note: whichever branch runs, a fresh resetVarTimer(10, ...) is started, so a second
  * confirming call effectively resets its own 10s window rather than reusing the first one
  * — harmless here since it self-clears to 0 either way, just slightly redundant.

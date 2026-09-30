@@ -1,8 +1,12 @@
 /**
- * On respawn: while terrainGen() is running (`Generating == 1`, the same gate join.tc
- * uses), hold the player in spectator; then put them in survival. Then track recent-death
- * frequency (diedRecently) to catch death-loop players, and place/re-attach them
- * (spawnPlayer, returnNameTags).
+ * On respawn: while the first full regen after a restart is running (`Generating == 1 &&
+ * genCount < 1`, the same gate join.tc uses), hold the player in spectator; then put them
+ * in survival. Then track recent-death frequency (diedRecently) to catch death-loop
+ * players, and place/re-attach them (spawnPlayer, returnNameTags).
+ *
+ * BUG: once `genCount` is 1 the gate never waits, so a respawn during a growth step can
+ * land in the not-yet-generated ring, and one during an @regenmap wipe lands on a
+ * half-built island. See GitHub issue #65.
  */
 playerevent respawn {
   while (global Generating == 1 && genCount < 1) {

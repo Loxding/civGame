@@ -1,16 +1,19 @@
 /**
  * Full join sequence: start per-player init (onJoin, which also starts the map-growth
- * check), refresh the tab list, broadcast the join message, force spectator mode while
- * terrainGen() is running (`Generating == 1`, so nobody spawns into a half-generated
- * world), then place them, apply base player settings, drop them into survival, restore
- * their saved inventory, and start their nametag.
+ * check), refresh the tab list, broadcast the join message, put them in spectator, wait
+ * out the first full regen after a restart if one is running (`Generating == 1 &&
+ * genCount < 1`), then place them, apply base player settings, drop them into survival,
+ * restore their saved inventory, and start their nametag.
  *
  * The gate is only checked once, straight away: onJoin's growth check starts a second
  * later (maxPlayers() waits `fWait` first), so a generation it kicks off doesn't hold this
- * join back. For a growth ring that's harmless, but on the first join after a restart it's
- * the full regen: the player is placed on the old surface, parked in spectator while the
- * island is rebuilt under them, then dropped back into survival where they were, because
- * maxPlayers()'s re-spawn has no player to act on (GitHub issue #42).
+ * join back. On the first join after a restart that's the full regen: the player is placed
+ * on the old surface, then maxPlayers() parks everyone in spectator, rebuilds the island
+ * and re-spawns every online player onto the new surface.
+ *
+ * BUG: the `genCount < 1` half means the gate never holds anyone once the first regen is
+ * done — not during a growth step, whose new ring safeLocation() can already pick while
+ * it's still bare water, and not during an @regenmap full wipe. See GitHub issue #65.
  *
  * Note: tabUpdate() leaves a player selection active (the last UUID in plotPlayerUUIDs), so
  * the setToSpectatorMode() call right after it acts on *that* player until spawnPlayer()

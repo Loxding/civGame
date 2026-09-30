@@ -8,7 +8,7 @@
  * "Font heads" are custom-texture player heads whose glyphs are stored one per lore line
  * on a single item in items/icons.tcil. This zips that lore list against the variadic
  * `...vars` names and writes one global per pair, so e.g. the clock HUD in
- * misc/daylightcycle/daylightCycle.tc can just write `%var(clock_icon_sun)`.
+ * misc/daylightcycle/daylightCycle.tc can just write `%var(clock_icon_middle)`.
  *
  * Returns the lore index the *next* call should start from, which is how a single item
  * with more glyphs than one call can name gets read in several passes: pass the previous
@@ -62,9 +62,10 @@ function loadIcons() {
  * runtime — `clock_icon_start_<h1>`, `clock_icon_time_<h1><h2>`, `clock_icon_middle`,
  * `clock_icon_end_<00|15|30|45>` — so renaming one here silently breaks that lookup.
  *
- * BUG: there is no `clock_icon_time_20` — the texture's "2" decade is drawn 1,2,3,4 rather
- * than 1,2,3,0, so `time_24` is bound (never used; TIME < 24000) and the hour glyph is blank
- * for TIME 20000-20999. See GitHub issue #39.
+ * The texture's "2" decade is drawn 1,2,3,4, so `time_24` is bound but never used (TIME
+ * stays below 24000). The "0" that decade needs was added as the head's 42nd glyph, which
+ * is why `time_20` sits out of order just before the `end_*` names (closed GitHub issue
+ * #39). The two passes name 24 + 22 = 46 glyphs, matching the head's 46 lore lines.
  */
 function loadClockIcons() {
   line length = foxheadmaker_extraction(litem("icons", "clock.png"),

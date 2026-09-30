@@ -1,6 +1,7 @@
 /**
- * `@help` — STUB / UNFINISHED. Opens a 27-slot menu but every slot is filler
- * (`blank_slot`); no help content is ever placed in it. items/helpMenu.tcil exists as an
+ * `@help` — STUB / UNFINISHED. Opens a one-row (9-slot) menu, the same show-then-remove-two-
+ * rows pattern as @doctor/@gamemode, but every slot is filler (`blank_slot`); no help
+ * content is ever placed in it. items/helpMenu.tcil exists as an
  * item library for this screen, but it contains zero items, so there's nothing to wire up
  * yet. See GitHub issue #17 for building it from the `commands` table instead.
  */

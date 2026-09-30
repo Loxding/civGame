@@ -5,15 +5,18 @@
  * The pair-wise difference is what happens to the argument text:
  * - `seticon`/`addicon` wrap it in `%var(...)`, so the argument is treated as the *name of
  *   a global* and resolves to that global's value. That's how the font-head icon glyphs
- *   loaded by misc/text/loadIcons.tc get onto an item: `@seticon clock_icon_sun` puts the
- *   sun glyph on it, not the literal text "clock_icon_sun".
- * - `setname`/`addname` use the argument as literal text.
+ *   loaded by misc/text/loadIcons.tc get onto an item: `@seticon clock_icon_moon` puts the
+ *   moon glyph on it, not the literal text "clock_icon_moon". The glyph is wrapped in
+ *   `<white>` so it isn't tinted by the item name's default colour.
+ * - `setname`/`addname` run the argument through `txt.parseExpression()`, so MiniMessage
+ *   tags in it (`<red>`, `<gradient:…>`) are applied rather than shown literally.
  *
  * And `set*` replaces the whole name while `add*` appends to the existing one after a
  * space.
  *
  * Caveat shared by all four: they read `%index(args, 2)`, i.e. only the first argument
- * word, so multi-word names get truncated at the first space.
+ * word, so multi-word names (and MiniMessage spanning a space) get truncated at the first
+ * space. GitHub issue #66 has a helper that joins the rest of the arguments.
  *
  * All four are registered in cmds/commandParcer.tc with the same copy-pasted description,
  * "renames an item with an icon", which is only accurate for two of them — worth

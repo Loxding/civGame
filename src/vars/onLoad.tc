@@ -10,7 +10,7 @@ function varsOnLoad() {
 
   /** Seconds maxPlayers() waits after a join before reading the player count. */
   declare global fWait: num = 1;
-  /** The world-readiness gate: 1 for the whole body of terrainGen(), 0 otherwise. join.tc and dayNightCycle() wait on it. (The walls/sky-clear processes terrainGen() starts run on after it's back to 0.) */
+  /** The world-readiness gate: 1 for the whole body of terrainGen(), 0 otherwise. dayNightCycle() and maxPlayers() wait on it; join.tc and respawn.tc only while genCount < 1, i.e. during the first regen after a restart (GitHub issue #65). (The walls/sky-clear processes terrainGen() starts run on after it's back to 0.) */
   declare global Generating: num = 0;
   /** Filled by outOfMap() with a void-death player's items, meant for an "item rain" effect that was never built — nothing reads it (GitHub issue #27). */
   declare global ITEM_RAIN_ITEMS: list[item] = [];
@@ -36,7 +36,7 @@ function varsOnLoad() {
   declare global MAP_CORNER_2_Y0: loc = loc(1000.5, 0.5, 1000.5);
   /** Middle of the map, and the centre of the safe circle. Inherits the corners' Y=49.5, i.e. well above the terrain (GitHub issue #44). */
   declare global MAP_CENTER: loc = loc.getCenter(MAP_CORNER_1, MAP_CORNER_2);
-  /** The square around the current safe circle (getBounds() of MAP_CENTER and safeDistance), recomputed by every terrainGen() run. Mob top-ups and the trader's spawn search inside it. */
+  /** The square around the current safe circle (getBounds() of MAP_CENTER and safeDistance), recomputed by every terrainGen() run. Mob top-ups, the trader's spawn and maxPlayers()'s post-regen re-spawn search inside it. */
   declare global PlaySpaceCorner1: loc;
   declare global PlaySpaceCorner2: loc;
   PlaySpaceCorner1, PlaySpaceCorner2 = getBounds(MAP_CENTER.setCoordinate(0, coord="Y"), safeDistance);
@@ -172,12 +172,15 @@ process onJoin(override?: num) {
  * join skipped by the `checkingPlayers` lock is picked up by the next join's check.
  * Skipped entirely while auto-regen is disabled (`saved regenerateMapOnJoin == 1`).
  *
- * KNOWN ISSUES: the first step's `call spawnPlayer()` re-spawns nobody, because its player
- * defaults to `default.uuid` and this process has none, so everyone is dropped back into
- * survival wherever they floated during the regen (GitHub issue #42). With auto-regen
- * disabled, a restart still resets safeDistance to 25 around terrain that may be bigger,
- * and @regenmap doesn't reset genCount (GitHub issue #54). GitHub issue #64 suggests
- * replacing the twelve hand-written steps with a loop over two constants.
+ * The first step parks everyone in spectator for the regen, then re-spawns every online
+ * player by UUID inside PlaySpaceCorner1/2. The UUID has to be passed explicitly because
+ * spawnPlayer() defaults to `default.uuid` and this process has no default player.
+ *
+ * KNOWN ISSUES: with auto-regen disabled, a restart still resets safeDistance to 25 around
+ * terrain that may be bigger, and @regenmap doesn't reset genCount (GitHub issue #54),
+ * which is also why join/respawn stop waiting for any later generation (GitHub issue
+ * #65). GitHub issue #64 suggests replacing the twelve hand-written steps with a loop over
+ * two constants.
  */
 process maxPlayers(override?: num) {
 

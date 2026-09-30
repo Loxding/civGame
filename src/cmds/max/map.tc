@@ -8,7 +8,9 @@
  * GitHub issue #42. It also leaves `genCount` alone, so on a map that had already grown,
  * the ladder won't regrow the rings this wiped until the player count reaches the *next*
  * threshold, and then only the outermost ring is generated, leaving a flat-water moat.
- * See GitHub issue #54.
+ * See GitHub issue #54. Because `genCount` is already at least 1, join.tc and respawn.tc
+ * don't wait for this regen either, so anyone joining or respawning during it is spawned
+ * onto the half-built island (GitHub issue #65).
  *
  * Runs on a single click from the @commands menu, with no confirmation (GitHub issue #62).
  */

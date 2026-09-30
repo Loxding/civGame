@@ -9,11 +9,13 @@
  * step is incremental: `withinCount` is the previous step, and `withinArea()` skips
  * everything inside that step's radius (`oldSize`), so only the new outer ring is filled.
  *
- * Holds `Generating` at 1 for the whole body (the join/day-night readiness gate). The wall
- * and sky-clear processes started at the end of a full regen outlive that.
+ * Holds `Generating` at 1 for the whole body (the readiness gate dayNightCycle() and
+ * maxPlayers() wait on; join/respawn only honour it during the first regen, GitHub issue
+ * #65). The wall and sky-clear processes started at the end of a full regen outlive that.
  *
  * safeDistance is raised on the first lines, before the new ring exists, so during a growth
- * step the boundary already admits bare water (GitHub issue #54). The `seed` parameter has
+ * step the boundary already admits bare water, and spawns can land there (GitHub issues
+ * #54 and #65). The `seed` parameter has
  * no effect (varsOnLoad() always sets currentSeed first, so the guard below never fires),
  * and `size`/`dividedWait`/`finalWait` don't pace anything (GitHub issue #57).
  */
