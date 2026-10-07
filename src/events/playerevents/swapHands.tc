@@ -1,0 +1,3 @@
+playerevent swapHands {
+  ITEM_TRIGGER("swapHands", player.mainHandItem);
+}

@@ -1,0 +1,13 @@
+function ITEM_TRIGGER(interactionType: str, iitem: item) {
+
+  if (iitem.hasTag("nodrop") && interactionType == "Drop") {event.cancel();}
+
+  if !(player.itemIsNotOnCooldown(iitem)) {return;}
+  local interactionType: str = line interactionType;
+  local eitem: item = iitem;
+
+  // ADD ITEM FUNCTIONS BELOW THIS
+
+  if (eitem.hasTag("housebuilder")) {ITEMhouseBuilder();}
+  if (eitem.hasTag("movementgem")) {ITEMmovementGem();}
+}

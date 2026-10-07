@@ -5,4 +5,5 @@
  */
 playerevent rightClick {
   call shopMenus();
+  ITEM_TRIGGER("RC", player.mainHandItem);
 }

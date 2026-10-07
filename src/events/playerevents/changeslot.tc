@@ -1,0 +1,3 @@
+playerevent changeSlot {
+  ITEM_TRIGGER("Slot", player.hotbarItems.get(event.hotbarSlot));
+}

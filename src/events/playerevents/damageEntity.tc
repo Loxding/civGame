@@ -7,7 +7,7 @@
  */
 playerevent damageEntity {
   if (victimEntity.hasTag("Trader", "wandering")) {
-    default.playSound(snd("Vault Break"));
+    default.playSound(snd("block.vault.break"));
   }
 }
 

@@ -10,6 +10,7 @@
  *   drop is usually fatal at 16 HP. GitHub issue #44 has the fix (use safeLocation()).
  */
 playerevent move {
+  if (var.exists(global DEBUG_CAMERA)) {endthread;}
   if (!player.isNearLocation(MAP_CENTER, safeDistance, shape="Circle")) {
     if (player.isSwimming()) {
       player.launchUp(-0.5);

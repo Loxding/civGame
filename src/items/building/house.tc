@@ -1,0 +1,14 @@
+function ITEMhouseBuilder() {
+
+  line interactionType: str = local interactionType as str;
+  line eitem: item = local eitem as item;
+  line multi: num = eitem.getTag("housebuilder") as num;
+
+  line emptyList = [];
+  do {
+    if !(game.getBlockCollisionShape(player.targetBlockLocation) == emptyList) {
+      player.displayParticleCuboid(par("dust", color="#555555", size=0.5), player.targetBlockLocation.shiftAllAxes(-0.5, 0.5, -0.5), player.targetBlockLocation.shiftAllAxes(6, 8, 6), 0.25);
+    }
+    wait(3);
+  } while (player.mainHandItem == eitem)
+}

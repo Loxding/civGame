@@ -30,7 +30,7 @@ process dayNightCycle() {
     allPlayers.setTime(TIME);
     wait(1, unit="Seconds");
     TIME += 20;
-    TIME = TIME.wrap(0, 24000);
+    TIME = TIME.wrap(0, 24020);
     if (TIME == 1000) {
       start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
       select entitiesByCondition(entity.hasTag("HostileMob"));

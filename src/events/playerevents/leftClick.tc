@@ -1,0 +1,3 @@
+playerevent leftClick {
+  ITEM_TRIGGER("LC", player.mainHandItem);
+}

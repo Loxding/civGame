@@ -1,6 +1,7 @@
 /** Shrinks the nametag into a small head-icon badge while sneaking (a common "don't block your own view" nametag trick). */
 playerevent sneak {
   nameTagSneak();
+  ITEM_TRIGGER("Crouch", player.mainHandItem);
 }
 
 /** Restores the nametag to its normal full-size styling when sneak is released. */

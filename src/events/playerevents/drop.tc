@@ -5,4 +5,5 @@
  */
 playerevent dropItem {
   if (illegalBlocks() == 1) {event.cancel(); endthread;}
+  ITEM_TRIGGER("Drop", event.item);
 }

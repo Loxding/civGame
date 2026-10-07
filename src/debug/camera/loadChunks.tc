@@ -6,6 +6,7 @@
  * one-off dev utility, not something run casually.
  */
 function loadchunkswplayer() {
+  global DEBUG_CAMERA = 1;
   line spacing: num = 15;
   line XCoord1: num = MAP_CORNER_1.getCoordinate(coord="X");
   line XCoord2: num = MAP_CORNER_2.getCoordinate(coord="X");
@@ -21,8 +22,15 @@ function loadchunkswplayer() {
 
     for (line p2 of path(p1, path2, spacing)) {
       player.teleport(p2);
-      player.setBossBar(s"<rainbow>------- Row Progress -------</rainbow>", p2.x, progressBarMax, 2, color="Blue");
+      player.setRotation(0, 0);
       wait(2);
+      player.setRotation(0, 90);
+      wait(2);
+      player.setRotation(0, 180);
+      wait(2);
+      player.setRotation(0, 270);
+      wait(2);
+      player.setBossBar(s"<rainbow>------- Row Progress -------</rainbow>", p2.x, progressBarMax, 2, color="Blue");
     }
     player.setBossBar(s"<rainbow>------- Loading Chunks -------</rainbow>", p1.z, progressBarMax, 1, color="Pink");
     wait(5);

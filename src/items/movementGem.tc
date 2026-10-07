@@ -1,0 +1,79 @@
+function ITEMmovementGem() {
+
+  if !(var.exists(global ITEM_MOVEMENTGEM)) {
+    declare global ITEM_MOVEMENTGEM: dict[num] = {
+      forwardThrust: 3,
+      teleportDistance: 3,
+      upwardThrust: 3,
+      backwardThrust: -3.2,
+      downwardThrust: 6
+    };
+  }
+
+  line interactionType: str = local interactionType as str;
+  line eitem: item = local eitem as item;
+  line color: str = eitem.getTag("color") as str;
+  line multi: num = eitem.getTag("movementgem") as num;
+
+  if (interactionType == "LC") {
+    player.displayParticleEffect(par("dust", color=color, spreadHoriz=0.5, spreadVert=0.5, amount=25), player.location);
+    player.playSound(snd("item.armor.equip_elytra", 1, 1, "equip_leather4"));
+
+    player.launchForward(ITEM_MOVEMENTGEM["forwardThrust"] * multi);
+    player.setItemCooldown(eitem, 80);
+    return;
+  }
+
+  if (interactionType == "RC") {
+    line goto: loc = game.raycast(player.eyeLocation.shiftInDirection(0.5, direction="Forward"), ITEM_MOVEMENTGEM["teleportDistance"] * multi).shiftOnAxis(0.5, coord="Y").align();
+
+    player.displayParticleLine(par("dust", color=color, spreadHoriz=0.3, spreadVert=0.3, amount=15), player.eyeLocation, goto);
+
+    player.teleport(goto, keepRot="True");
+    player.playSound(snd("entity.player.teleport", 1, 1, "portal"));
+    player.setItemCooldown(eitem, 120);
+    return;
+  }
+
+  if (interactionType == "Crouch") {
+
+    line thrust: num = ITEM_MOVEMENTGEM["upwardThrust"];
+
+    player.displayAnimatedParticleSpiral(par("dust", color=color, spreadHoriz=0.01, spreadVert=0.01, amount=25), player.location.shiftOnAxis(-0.5, coord="Y").faceLocation(player.eyeLocation),  ((thrust * multi) * 0.25), 2, 25, 2, 10);
+    player.playSound(snd("entity.wind_charge.wind_burst", 1, 1, "wind_burst1"));
+
+    player.launchUp(thrust * multi);
+    player.setItemCooldown(eitem, 60);
+    return;
+  }
+
+  if (interactionType == "Drop") {
+
+    line channels = var.getColorChannels(color, colorSpace="RGB");
+    line newcolor = var.setToRGBColor(num.wrap(n"%math(255-%index(channels,1))", 0, 256), num.wrap(n"%math(255-%index(channels,2))", 0, 256), num.wrap(n"%math(255-%index(channels,3))", 0, 256));
+
+    event.cancel();
+
+    player.displayParticleEffect(par("dust", color=newcolor, spreadHoriz=0.5, spreadVert=0.5, amount=25), player.location);
+    player.playSound(snd("item.armor.equip_elytra", 1, 1, "equip_leather4"));
+
+    player.launchForward(ITEM_MOVEMENTGEM["backwardThrust"] * multi);
+    player.setItemCooldown(eitem, 70);
+    return;
+  }
+
+  if (interactionType == "swapHands") {
+    event.cancel();
+
+    line goto: loc = game.raycast(player.location.faceLocation(player.location.shiftOnAxis(-0.001, coord="Y")), ITEM_MOVEMENTGEM["downwardThrust"] * multi, entityCollision="False", blockCollision="Non-fluid blocks").faceLocation(player.eyeLocation).shiftRotation(90).shiftOnAxis(0.05, coord="Y");
+
+    player.displayParticleCircle(par("dust", color=color, amount=2), goto, 3);
+    player.displayParticleCircle(par("dust_pillar", amount=5, spreadHoriz=1, material=game.getBlockMaterial(goto.shiftOnAxis(-0.1, coord="Y"))), goto);
+    player.playSound(snd("item.mace.smash_ground", 1, 1));
+
+    player.setFallDistance(0);
+    player.teleport(goto, keepRot="True");
+    player.setItemCooldown(eitem, 25);
+    return;
+  }
+}
