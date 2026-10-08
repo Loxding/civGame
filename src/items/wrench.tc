@@ -1,0 +1,43 @@
+function ITEMwrench() {
+  line emptyList = [];
+  if (local interactionType == "RC" && !(game.getBlockCollisionShape(player.targetBlockLocation) == emptyList)) {
+    if (game.blockEquals(player.targetBlockLocation,
+        item("oak_planks"),
+        item("spruce_planks"),
+        item("birch_planks"),
+        item("jungle_planks"),
+        item("acacia_planks"),
+        item("dark_oak_planks"),
+        item("mangrove_planks"),
+        item("cherry_planks"),
+        item("pale_oak_planks"),
+        item("bamboo_planks"),
+        item("crimson_planks"),
+        item("warped_planks")
+      )) {
+
+      if (player.isSneaking()) {
+        line direction: str = "top";
+        if (default.pitch >= -10) {direction = "bottom";}
+
+        line block = game.getBlockMaterial(player.targetBlockLocation, returnValue="Block ID (oak_log)").replace("planks", "slab");
+        game.setBlock(item("stone").setMaterial(block), player.targetBlockLocation, "type=" + direction);
+        return;
+      } else {
+
+        line direction: str;
+        if (default.yaw <= -157.5 || default.yaw >= 157.5) {direction = "north";}
+        if (default.yaw > -112.5  && default.yaw <= -67.5) {direction = "east";}
+        if (default.yaw > -22.5   && default.yaw <= 22.5)  {direction = "south";}
+        if (default.yaw > 67.5    && default.yaw <= 112.5) {direction = "west";}
+
+        line half: str = "top";
+        if (default.pitch >= -10) {half = "bottom";}
+
+        line block = game.getBlockMaterial(player.targetBlockLocation, returnValue="Block ID (oak_log)").replace("planks", "stairs");
+        game.setBlock(item("stone").setMaterial(block), player.targetBlockLocation, "facing=%var(direction),half=%var(half)");
+        return;
+      }
+    }
+  }
+}

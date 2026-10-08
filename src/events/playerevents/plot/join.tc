@@ -60,7 +60,7 @@ function joinLeaveMessage(isJoin?: num) {
 
 /** Baseline per-join player setup: allow block edits, set health/hunger to the project's 8-heart cap, and enable death drops. */
 function playerSettings() {
-  player.setReducedDebugInfoEnabled();
+  //player.setReducedDebugInfoEnabled();
   player.enableBlockModification();
   player.setCurrentHealth(16);
   player.setMaxHealth(16);

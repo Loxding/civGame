@@ -9,5 +9,6 @@ function ITEM_TRIGGER(interactionType: str, iitem: item) {
   // ADD ITEM FUNCTIONS BELOW THIS
 
   if (eitem.hasTag("housebuilder")) {ITEMhouseBuilder();}
+  if (eitem.hasTag("wrench")) {ITEMwrench();}
   if (eitem.hasTag("movementgem")) {ITEMmovementGem();}
 }
