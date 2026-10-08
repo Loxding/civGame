@@ -1,0 +1,43 @@
+process screenUI(content: txt, ID: str, uuid: str = player.uuid, X: num = 0, Y: num = 0, Z: num = 0, anchorAboveEye: num = 0.18) {
+
+  select playersByName(uuid);
+
+  if (var.exists(global "Screen_%var(uuid)_%var(ID)")) {
+    var.purgeMatching("Screen_%var(uuid)_%var(ID)");
+    select entitiesByCondition(entity.hasTag("Screen_%var(ID)", uuid));
+    selectedEntity.remove();
+    select reset;
+    return;
+  }
+  else {global "Screen_%var(uuid)_%var(ID)" = 1;}
+
+  game.spawnTextDisplay(player.eyeLocation, s"Screen_%var(uuid)_%var(ID)");
+
+  select lastEntity();
+
+  // select entitiesByCondition(entity.textDisplayText == s"Screen_%var(uuid)_%var(ID)");
+
+  selectedEntity.ride("%default");
+
+  selectedEntity.setTextDisplayText(content);
+  selectedEntity.setTag("Screen_%var(ID)", uuid);
+  selectedEntity.setDisplayScale(0.04, 0.04, 0.04);
+
+  call "CSS%var(ID)"();
+
+  line pitch;
+  while (global "Screen_%var(uuid)_%var(ID)" == 1) {
+    if (player.pitch == pitch) {wait(1); continue;}
+
+    selectedEntity.setDisplayInterpolation(1);
+    line pitchSin = num.sin(player.pitch);
+    line pitchCos = num.cos(player.pitch);
+    line up = Y + anchorAboveEye - (anchorAboveEye * pitchCos);
+    selectedEntity.setDisplayTranslation(X, up, Z - (anchorAboveEye * pitchSin));
+    pitch = player.pitch;
+    wait(1);
+  }
+
+  if (selectedEntity.exists()) {selectedEntity.remove();}
+  select reset;
+}

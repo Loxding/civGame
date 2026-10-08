@@ -1,0 +1,63 @@
+function ITEMskillViewer() {
+  if (global "%uuid_isViewingSkills" == 1) {
+    var.purgeMatching("%uuid_isViewingSkills");
+    select entitiesByCondition(entity.hasTag("skillViewer", "%uuid"));
+    selectedEntity.remove();
+    select reset;
+    return;
+  }
+
+  if !(var.exists(global "%uuid_skills")) {
+    declare global "%uuid_skills": dict[num] = {
+      farming: 10,
+      mining: 8,
+      forging: 6,
+      fishing: 4,
+      combat: 2
+    };
+  }
+
+  if (local interactionType == "RC") {
+
+    for (line k, line v of global "%uuid_skills") {
+      line replacer: str = "skill-s_e skill-s_e skill-s_e skill-s_e skill-m_e skill-s_e skill-s_e skill-s_e skill-s_e skill-l_e";
+      repeat (v) {replacer = replacer.replace("e", "f", replacementType="First occurrence");}
+      line finalStr: txt = s"";
+      for (line i of replacer.split()) {finalStr += s"%var(%var(i)) ";}
+      line "skill-bar_%var(k)" = finalStr;
+    }
+
+    line emptyList = [];
+    line puuid = "%uuid";
+    global "%uuid_isViewingSkills": num = 1;
+
+    line farming: txt = s"ꜰᴀʀᴍɪɴɢ <shadow:#222222:0.65><sprite:items:item/wheat> %var(skill-bar_farming)";
+    line mining: txt =  s"ᴍɪɴɪɴɢ <shadow:#222222:0.65><sprite:items:item/iron_pickaxe> %var(skill-bar_mining)";
+    line forging: txt = s"ꜰᴏʀɢɪɴɢ <shadow:#222222:0.65><sprite:blocks:block/dandelion> %var(skill-bar_forging)";
+    line fishing: txt = s"ꜰɪꜱʜɪɴɢ <shadow:#222222:0.65><sprite:items:item/cod> %var(skill-bar_fishing)";
+    line combat: txt =  s"ᴄᴏᴍʙᴀᴛ <shadow:#222222:0.65><sprite:items:item/diamond_sword> %var(skill-bar_combat)";
+
+    line allbars: txt = s"\n %var(farming) \n %var(mining) \n %var(forging) \n %var(fishing) \n %var(combat) \n";
+
+    start screenUI(allbars, "skills", puuid, 0.21, -0.075, -0.25);
+    while (player.mainHandItem == local eitem && global "%var(puuid)_isViewingSkills" == 1) {
+
+      //   if (player.pitch == pitch) {wait(1); continue;}
+      //   // The billboarded display applies its translation in camera space, so the pitch-0 offset
+      //   // (0.21 right, -0.075 up, 0.25 forward) is already correct at any pitch. The only thing
+      //   // that changes is the ride anchor, which sits `anchorAboveEye` above the eyes while the
+      //   // camera pivots around the eyes, so that gap is rotated into view space and cancelled out.
+      //   selectedEntity.setDisplayInterpolation(1);
+      //   line anchorAboveEye = 0.18;
+      //   line pitchSin = num.sin(player.pitch);
+      //   line pitchCos = num.cos(player.pitch);
+      //   line up = -0.075 + anchorAboveEye - (anchorAboveEye * pitchCos);
+      //   line forward = 0.25 + (anchorAboveEye * pitchSin);
+      //   selectedEntity.setDisplayTranslation(0.21, up, -forward);
+      //   pitch = player.pitch;
+      wait(1);
+    }
+
+    return;
+  }
+}

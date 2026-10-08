@@ -11,4 +11,5 @@ function ITEM_TRIGGER(interactionType: str, iitem: item) {
   if (eitem.hasTag("housebuilder")) {ITEMhouseBuilder();}
   if (eitem.hasTag("wrench")) {ITEMwrench();}
   if (eitem.hasTag("movementgem")) {ITEMmovementGem();}
+  if (eitem.hasTag("skillviewer")) {ITEMskillViewer();}
 }
