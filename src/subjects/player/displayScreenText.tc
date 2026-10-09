@@ -1,4 +1,4 @@
-process screenUI(content: txt, ID: str, uuid: str = player.uuid, X: num = 0, Y: num = 0, Z: num = 0, anchorAboveEye: num = 0.18) {
+process screenUI(ID: str, uuid: str = player.uuid, content?: txt, scale: num = 0.04, X: num = 0, Y: num = -0.21, Z: num = -0.25, anchorAboveEye: num = 0.18) {
 
   select playersByName(uuid);
 
@@ -21,7 +21,10 @@ process screenUI(content: txt, ID: str, uuid: str = player.uuid, X: num = 0, Y: 
 
   selectedEntity.setTextDisplayText(content);
   selectedEntity.setTag("Screen_%var(ID)", uuid);
-  selectedEntity.setDisplayScale(0.04, 0.04, 0.04);
+  selectedEntity.setDisplayScale(scale, scale, scale);
+
+  allPlayers.setEntityHidden("%uuid", hidden="Enable");
+  player.setEntityHidden("%uuid", hidden="Disable");
 
   call "CSS%var(ID)"();
 

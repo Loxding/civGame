@@ -147,7 +147,22 @@ process onJoin(override?: num) {
   declare global "%uuid-mini": str = fontChanger("%default");
   declare global "%uuid-level-progress": num;
 
+  declare global "%uuid_skills": dict[num] = {
+    farming: 0,
+    mining: 0,
+    forging: 0,
+    fishing: 0,
+    combat: 0,
+
+    farming_XP: 0,
+    mining_XP: 0,
+    forging_XP: 0,
+    fishing_XP: 0,
+    combat_XP: 0
+  };
+
   call getRank();
+  start XPCheck();
   start maxPlayers(override, targetMode="With no targets");
   /*
   wait(1);
@@ -221,4 +236,15 @@ process maxPlayers(override?: num) {
   if (playerCount >= 24 && genCount == 12) {call terrainGen(13, 12); genCount++;}
 
   global checkingPlayers = 0;
+}
+
+process XPCheck() {
+  while (game.plotPlayerUUIDs.contains("%uuid")) {
+    wait(10, unit="Seconds");
+    if (n"%entry(%uuid_skills,farming_XP)" >= n"%math(1 + %entry(%uuid_skills,farming))") {global "%uuid_skills"["farming_XP"] -= n"%math(1 + %entry(%uuid_skills,farming))"; global "%uuid_skills"["farming"]++;}
+    if (n"%entry(%uuid_skills,mining_XP)"  >= n"%math(1 + %entry(%uuid_skills,mining))")  {global "%uuid_skills"["mining_XP"] -= n"%math(1 + %entry(%uuid_skills,mining))"; global "%uuid_skills"["mining"]++;}
+    if (n"%entry(%uuid_skills,forging_XP)" >= n"%math(1 + %entry(%uuid_skills,forging))") {global "%uuid_skills"["forging_XP"] -= n"%math(1 + %entry(%uuid_skills,forging))"; global "%uuid_skills"["forging"]++;}
+    if (n"%entry(%uuid_skills,fishing_XP)" >= n"%math(1 + %entry(%uuid_skills,fishing))") {global "%uuid_skills"["fishing_XP"] -= n"%math(1 + %entry(%uuid_skills,fishing))"; global "%uuid_skills"["fishing"]++;}
+    if (n"%entry(%uuid_skills,combat_XP)"  >= n"%math(1 + %entry(%uuid_skills,combat))")  {global "%uuid_skills"["combat_XP"] -= n"%math(1 + %entry(%uuid_skills,combat))"; global "%uuid_skills"["combat"]++;}
+  }
 }

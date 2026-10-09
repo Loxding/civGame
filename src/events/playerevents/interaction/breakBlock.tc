@@ -28,6 +28,9 @@ playerevent breakBlock {
         item("mangrove_log"), item("cherry_log"), item("pale_oak_log")
       )) {if !(player.isHoldingItem(item("shears"))) {start treeDestroy(event.blockLocation, 1);}}
   }
+
+  forgingSkills(1);
+  farmingSkills(1);
 }
 
 /**
@@ -66,6 +69,7 @@ process treeDestroy(originBlock: loc, log?: num) {
     if (game.getBlockData(l, "distance") == "7") {
       start treeDestroy(l);
       game.breakBlock(l);
+      global "%uuid_skills"["forging_XP"] += 0.001;
     }
   }
 }

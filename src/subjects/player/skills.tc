@@ -1,0 +1,67 @@
+function farmingSkills(i) {
+  if (i == 1) {
+    // Crops that grow through staged `age` block states
+    if (event.blockEquals(
+        item("wheat_seeds"), item("carrot"), item("potato"),
+        item("beetroot_seeds"), item("nether_wart"), item("cocoa_beans"),
+        item("sweet_berries"), item("torchflower_seeds"), item("pitcher_plant")
+      ) && game.getBlockGrowth(event.blockLocation) == 100)
+    {global "%uuid_skills"["farming_XP"] += 0.02;}
+
+    // Crops with no growth stages (fruit blocks and stacking plants)
+    if (event.blockEquals(
+        item("melon"), item("pumpkin"), item("cactus"),
+        item("bamboo"), item("kelp")
+      )) {global "%uuid_skills"["farming_XP"] += 0.08;}
+  }
+  if (i == 2) {
+    // Crops that grow through staged `age` block states
+    if (event.blockEquals(
+        item("wheat_seeds"), item("carrot"), item("potato"),
+        item("beetroot_seeds"), item("nether_wart"), item("cocoa_beans"),
+        item("sweet_berries"), item("torchflower_seeds"), item("pitcher_plant")
+      ) && game.getBlockGrowth(event.blockLocation) == 100)
+    {global "%uuid_skills"["farming_XP"] -= 0.01;}
+
+    // Crops with no growth stages (fruit blocks and stacking plants)
+    if (event.blockEquals(
+        item("melon"), item("pumpkin"), item("cactus"),
+        item("bamboo"), item("kelp")
+      )) {global "%uuid_skills"["farming_XP"] -= 0.06;}
+  }
+}
+
+function forgingSkills(i) {
+  if (i == 1) {
+    if (event.blockEquals(
+        item("short_grass"), item("tall_grass"), item("dandelion"),
+        item("cornflower"), item("azure_bluet"), item("oxeye_daisy"),
+        item("spruce_leaves"), item("birch_leaves"), item("poppy"),
+        item("jungle_leaves"), item("acacia_leaves"), item("dark_oak_leaves"),
+        item("mangrove_leaves"), item("cherry_leaves"), item("pale_oak_leaves")
+      )) {global "%uuid_skills"["forging_XP"] += 0.001;}
+
+    if (event.blockEquals(
+        item("oak_log"), item("spruce_log"), item("birch_log"),
+        item("jungle_log"), item("acacia_log"), item("dark_oak_log"),
+        item("mangrove_log"), item("cherry_log"), item("pale_oak_log"),
+        item("oak_leaves")
+      )) {global "%uuid_skills"["forging_XP"] += 0.03;}
+  }
+  if (i == 2) {
+    if (event.blockEquals(
+        item("short_grass"), item("tall_grass"), item("dandelion"),
+        item("cornflower"), item("azure_bluet"), item("oxeye_daisy"),
+        item("spruce_leaves"), item("birch_leaves"), item("poppy"),
+        item("jungle_leaves"), item("acacia_leaves"), item("dark_oak_leaves"),
+        item("mangrove_leaves"), item("cherry_leaves"), item("pale_oak_leaves")
+      )) {global "%uuid_skills"["forging_XP"] -= 0.001;}
+
+    if (event.blockEquals(
+        item("oak_log"), item("spruce_log"), item("birch_log"),
+        item("jungle_log"), item("acacia_log"), item("dark_oak_log"),
+        item("mangrove_log"), item("cherry_log"), item("pale_oak_log"),
+        item("oak_leaves")
+      )) {global "%uuid_skills"["forging_XP"] -= 0.015;}
+  }
+}

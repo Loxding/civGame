@@ -5,6 +5,9 @@ playerevent placeBlock {
   if !(event.blockLocation.isNear(MAP_CENTER, safeDistance, shape="Circle")) {
     start breakPlacedBlock(event.blockLocation);
   }
+
+  forgingSkills(2);
+  farmingSkills(2);
 }
 
 /** Plays a block-fracture animation on an out-of-bounds placed block over ~10 stages, then knocks it loose as a falling block if the player didn't mine it back themselves in time. */

@@ -7,16 +7,6 @@ function ITEMskillViewer() {
     return;
   }
 
-  if !(var.exists(global "%uuid_skills")) {
-    declare global "%uuid_skills": dict[num] = {
-      farming: 10,
-      mining: 8,
-      forging: 6,
-      fishing: 4,
-      combat: 2
-    };
-  }
-
   if (local interactionType == "RC") {
 
     for (line k, line v of global "%uuid_skills") {
@@ -31,33 +21,19 @@ function ITEMskillViewer() {
     line puuid = "%uuid";
     global "%uuid_isViewingSkills": num = 1;
 
-    line farming: txt = s"ꜰᴀʀᴍɪɴɢ <shadow:#222222:0.65><sprite:items:item/wheat> %var(skill-bar_farming)";
-    line mining: txt =  s"ᴍɪɴɪɴɢ <shadow:#222222:0.65><sprite:items:item/iron_pickaxe> %var(skill-bar_mining)";
-    line forging: txt = s"ꜰᴏʀɢɪɴɢ <shadow:#222222:0.65><sprite:blocks:block/dandelion> %var(skill-bar_forging)";
-    line fishing: txt = s"ꜰɪꜱʜɪɴɢ <shadow:#222222:0.65><sprite:items:item/cod> %var(skill-bar_fishing)";
-    line combat: txt =  s"ᴄᴏᴍʙᴀᴛ <shadow:#222222:0.65><sprite:items:item/diamond_sword> %var(skill-bar_combat)";
+    line farming: txt = s"<space:25>ꜰᴀʀᴍɪɴɢ <shadow:#222222:0.65><sprite:items:item/wheat> %var(skill-bar_farming)<space:25>";
+    line mining: txt =  s"<space:25>ᴍɪɴɪɴɢ <shadow:#222222:0.65><sprite:items:item/iron_pickaxe> %var(skill-bar_mining)<space:25>";
+    line forging: txt = s"<space:25>ꜰᴏʀɢɪɴɢ <shadow:#222222:0.65><sprite:blocks:block/dandelion> %var(skill-bar_forging)<space:25>";
+    line fishing: txt = s"<space:25>ꜰɪꜱʜɪɴɢ <shadow:#222222:0.65><sprite:items:item/cod> %var(skill-bar_fishing)<space:25>";
+    line combat: txt =  s"<space:25>ᴄᴏᴍʙᴀᴛ <shadow:#222222:0.65><sprite:items:item/diamond_sword> %var(skill-bar_combat)<space:25>";
 
-    line allbars: txt = s"\n %var(farming) \n %var(mining) \n %var(forging) \n %var(fishing) \n %var(combat) \n";
+    line allbars: txt = s"\n\n\n\n\n\n\n %var(farming) \n %var(mining) \n %var(forging) \n %var(fishing) \n %var(combat) \n\n\n\n\n\n\n";
 
-    start screenUI(allbars, "skills", puuid, 0.21, -0.075, -0.25);
-    while (player.mainHandItem == local eitem && global "%var(puuid)_isViewingSkills" == 1) {
+    // start screenUI("skills", puuid, allbars, 0.205, -0.075, -0.25);
+    start screenUI("skills", puuid, allbars, 0.1, 0, -0.4);
 
-      //   if (player.pitch == pitch) {wait(1); continue;}
-      //   // The billboarded display applies its translation in camera space, so the pitch-0 offset
-      //   // (0.21 right, -0.075 up, 0.25 forward) is already correct at any pitch. The only thing
-      //   // that changes is the ride anchor, which sits `anchorAboveEye` above the eyes while the
-      //   // camera pivots around the eyes, so that gap is rotated into view space and cancelled out.
-      //   selectedEntity.setDisplayInterpolation(1);
-      //   line anchorAboveEye = 0.18;
-      //   line pitchSin = num.sin(player.pitch);
-      //   line pitchCos = num.cos(player.pitch);
-      //   line up = -0.075 + anchorAboveEye - (anchorAboveEye * pitchCos);
-      //   line forward = 0.25 + (anchorAboveEye * pitchSin);
-      //   selectedEntity.setDisplayTranslation(0.21, up, -forward);
-      //   pitch = player.pitch;
-      wait(1);
-    }
-
+    while (player.mainHandItem == local eitem && global "%var(puuid)_isViewingSkills" == 1) {wait(1);}
+    start screenUI("skills", puuid);
     return;
   }
 }

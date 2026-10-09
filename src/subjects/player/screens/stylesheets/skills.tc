@@ -1,6 +1,6 @@
 function CSSskills() {
-  selectedEntity.setTextDisplayBackground(0);
+  selectedEntity.setTextDisplayBackground("#ffc476", 98);
   selectedEntity.setTextDisplayTextShadow();
   selectedEntity.setTextDisplayTextAlignment(align="Right");
-  selectedEntity.setTextDisplayLineWidth(220);
+  selectedEntity.setTextDisplayLineWidth(500);
 }

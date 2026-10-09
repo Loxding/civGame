@@ -9,11 +9,25 @@
 
 function settings() {
 
+  if !(var.exists(global SettingsList)) {
+    declare global SettingsList = {
+      "FOV": {"default": 60, "type": "num", "desc": "", "icon": item("spyglass"), "name": "Field Of View"},
+      "FOV_EFFECTS": {},
+      "VIEW_BOBBING": {}
+    };
+  }
+
   line a = litem("menuItems", "blank_slot");
 
   player.showInventoryMenu(
     a, a, a, a, a, a, a, a, a
   );
   player.removeInventoryMenuRow(2);
-  player.setInventoryMenuName(s"No Settings coded yet");
+  player.setInventoryMenuName(s"Settings");
+
+  line count: num;
+  for (line k, line v of global SettingsList) {
+    count++;
+    player.setInventoryMenuItem(count, item("stone").setName(k as txt));
+  }
 }
