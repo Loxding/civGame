@@ -147,6 +147,9 @@ process onJoin(override?: num) {
   declare global "%uuid-mini": str = fontChanger("%default");
   declare global "%uuid-level-progress": num;
 
+  declare global "%uuid-combat-DEALT": num;
+  declare global "%uuid-combat-RECIEVED": num;
+
   declare global "%uuid_skills": dict[num] = {
     farming: 0,
     mining: 0,

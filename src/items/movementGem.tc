@@ -16,7 +16,7 @@ function ITEMmovementGem() {
   line multi: num = eitem.getTag("movementgem") as num;
 
   if (interactionType == "LC") {
-    player.displayParticleEffect(par("dust", color=color, spreadHoriz=0.5, spreadVert=0.5, amount=25), player.location);
+    allPlayers.displayParticleEffect(par("dust", color=color, spreadHoriz=0.5, spreadVert=0.5, amount=25), player.location);
     player.playSound(snd("item.armor.equip_elytra", 1, 1, "equip_leather4"));
 
     player.launchForward(ITEM_MOVEMENTGEM["forwardThrust"] * multi);
@@ -27,7 +27,7 @@ function ITEMmovementGem() {
   if (interactionType == "RC") {
     line goto: loc = game.raycast(player.eyeLocation.shiftInDirection(0.5, direction="Forward"), ITEM_MOVEMENTGEM["teleportDistance"] * multi).shiftOnAxis(0.5, coord="Y").align();
 
-    player.displayParticleLine(par("dust", color=color, spreadHoriz=0.3, spreadVert=0.3, amount=15), player.eyeLocation, goto);
+    allPlayers.displayParticleLine(par("dust", color=color, spreadHoriz=0.3, spreadVert=0.3, amount=15), player.eyeLocation, goto);
 
     player.teleport(goto, keepRot="True");
     player.playSound(snd("entity.player.teleport", 1, 1, "portal"));
@@ -39,7 +39,7 @@ function ITEMmovementGem() {
 
     line thrust: num = ITEM_MOVEMENTGEM["upwardThrust"];
 
-    player.displayAnimatedParticleSpiral(par("dust", color=color, spreadHoriz=0.01, spreadVert=0.01, amount=25), player.location.shiftOnAxis(-0.5, coord="Y").faceLocation(player.eyeLocation),  ((thrust * multi) * 0.25), 2, 25, 2, 10);
+    allPlayers.displayAnimatedParticleSpiral(par("dust", color=color, spreadHoriz=0.01, spreadVert=0.01, amount=25), player.location.shiftOnAxis(-0.5, coord="Y").faceLocation(player.eyeLocation),  ((thrust * multi) * 0.25), 2, 25, 2, 10);
     player.playSound(snd("entity.wind_charge.wind_burst", 1, 1, "wind_burst1"));
 
     player.launchUp(thrust * multi);
@@ -54,7 +54,7 @@ function ITEMmovementGem() {
 
     event.cancel();
 
-    player.displayParticleEffect(par("dust", color=newcolor, spreadHoriz=0.5, spreadVert=0.5, amount=25), player.location);
+    allPlayers.displayParticleEffect(par("dust", color=newcolor, spreadHoriz=0.5, spreadVert=0.5, amount=25), player.location);
     player.playSound(snd("item.armor.equip_elytra", 1, 1, "equip_leather4"));
 
     player.launchForward(ITEM_MOVEMENTGEM["backwardThrust"] * multi);
@@ -67,8 +67,8 @@ function ITEMmovementGem() {
 
     line goto: loc = game.raycast(player.location.faceLocation(player.location.shiftOnAxis(-0.001, coord="Y")), ITEM_MOVEMENTGEM["downwardThrust"] * multi, entityCollision="False", blockCollision="Non-fluid blocks").faceLocation(player.eyeLocation).shiftRotation(90).shiftOnAxis(0.05, coord="Y");
 
-    player.displayParticleCircle(par("dust", color=color, amount=2), goto, 3);
-    player.displayParticleCircle(par("dust_pillar", amount=5, spreadHoriz=1, material=game.getBlockMaterial(goto.shiftOnAxis(-0.1, coord="Y"))), goto);
+    allPlayers.displayParticleCircle(par("dust", color=color, amount=2), goto, 3);
+    allPlayers.displayParticleCircle(par("dust_pillar", amount=5, spreadHoriz=1, material=game.getBlockMaterial(goto.shiftOnAxis(-0.1, coord="Y"))), goto);
     player.playSound(snd("item.mace.smash_ground", 1, 1));
 
     player.setFallDistance(0);

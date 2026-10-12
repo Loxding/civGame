@@ -82,6 +82,8 @@ process persec() {
 
   if (default.hasItem(item("compass"))) {STATUS_BAR.append(compass());}
 
+  if (default.hasItem(litem("debug", "debug_show_raw_skill_data"))) {STATUS_BAR.append(debugSkills());}
+
   line inStatusBar = STATUS_BAR.len();
   line statusBar: txt = s"";
   line count: num;
@@ -186,4 +188,8 @@ function compass(): txt {
 function bar_color(DIST: num): str, str, num {
   if (DIST < safeDistance * 0.9) {return "white", "None", 0;}
   else {return "red", "Create fog", 2;}
+}
+
+function debugSkills(): txt {
+  return s"<green>%entry(%uuid_skills,farming)-%entry(%uuid_skills,farming_XP)</green> <gray>%entry(%uuid_skills,mining)-%entry(%uuid_skills,mining_XP)</gray> <gold>%entry(%uuid_skills,forging)-%entry(%uuid_skills,forging_XP)</gold> <aqua>%entry(%uuid_skills,fishing)-%entry(%uuid_skills,fishing_XP)</aqua> <red>%entry(%uuid_skills,combat)-%entry(%uuid_skills,combat_XP)</red>";
 }

@@ -1,0 +1,3 @@
+playerevent damagePlayer {
+  call combatSkills(1);
+}

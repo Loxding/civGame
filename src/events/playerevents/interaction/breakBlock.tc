@@ -31,6 +31,7 @@ playerevent breakBlock {
 
   forgingSkills(1);
   farmingSkills(1);
+  miningSkills(1);
 }
 
 /**

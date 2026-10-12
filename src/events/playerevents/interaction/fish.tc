@@ -1,0 +1,5 @@
+playerevent fish {
+  if (event.fishCause == "bite") {
+    fishingSkills(0);
+  }
+}

@@ -65,3 +65,102 @@ function forgingSkills(i) {
       )) {global "%uuid_skills"["forging_XP"] -= 0.015;}
   }
 }
+
+function combatSkills(i) {
+
+  if (i == 1) {
+
+    // Select the attacker (damager)
+    select eventTarget(target="Damager");
+
+    line damagerSubtract = event.rawDamage.clamp(0, global "%uuid-combat-RECIEVED");
+    if (global "%uuid-combat-RECIEVED" > 0) {
+      global "%uuid-combat-RECIEVED" -= damagerSubtract;
+    }
+
+    global "%uuid-combat-DEALT" += event.rawDamage;
+    global "%uuid_skills"["combat_XP"] += damagerSubtract * 0.002;
+
+    // Select the Victim
+    select eventTarget(target="Victim");
+
+    line victimSubtract = event.rawDamage.clamp(0, global "%uuid-combat-DEALT");
+    if (global "%uuid-combat-DEALT" > 0) {
+      global "%uuid-combat-DEALT" -= damagerSubtract;
+    }
+
+    global "%uuid-combat-RECIEVED" += event.rawDamage;
+    global "%uuid_skills"["combat_XP"] += victimSubtract * 0.002;
+
+  } else {
+    global "%uuid_skills"["combat_XP"] += num.min(event.damage, victimEntity.maxHealth) * 0.003;
+  }
+
+}
+
+function miningSkills(i) {
+  if (i == 1) {
+    // Bulk stone
+    if (event.blockEquals(
+        item("stone"), item("deepslate"), item("cobblestone"),
+        item("andesite"), item("diorite"), item("granite"),
+        item("tuff"), item("netherrack"), item("basalt"), item("blackstone")
+      )) {global "%uuid_skills"["mining_XP"] += 0.001;}
+
+    // Common ores
+    if (event.blockEquals(
+        item("coal_ore"), item("deepslate_coal_ore"),
+        item("copper_ore"), item("deepslate_copper_ore")
+      )) {global "%uuid_skills"["mining_XP"] += 0.03;}
+
+    // Mid-tier ores
+    if (event.blockEquals(
+        item("iron_ore"), item("deepslate_iron_ore"),
+        item("redstone_ore"), item("deepslate_redstone_ore"),
+        item("lapis_ore"), item("deepslate_lapis_ore"),
+        item("nether_quartz_ore"), item("nether_gold_ore")
+      )) {global "%uuid_skills"["mining_XP"] += 0.05;}
+
+    // Rare ores
+    if (event.blockEquals(
+        item("gold_ore"), item("deepslate_gold_ore"),
+        item("diamond_ore"), item("deepslate_diamond_ore"),
+        item("emerald_ore"), item("deepslate_emerald_ore"),
+        item("ancient_debris"), item("obsidian")
+      )) {global "%uuid_skills"["mining_XP"] += 0.1;}
+  }
+  if (i == 2) {
+    // Bulk stone
+    if (event.blockEquals(
+        item("stone"), item("deepslate"), item("cobblestone"),
+        item("andesite"), item("diorite"), item("granite"),
+        item("tuff"), item("netherrack"), item("basalt"), item("blackstone")
+      )) {global "%uuid_skills"["mining_XP"] -= 0.001;}
+
+    // Common ores
+    if (event.blockEquals(
+        item("coal_ore"), item("deepslate_coal_ore"),
+        item("copper_ore"), item("deepslate_copper_ore")
+      )) {global "%uuid_skills"["mining_XP"] -= 0.03;}
+
+    // Mid-tier ores
+    if (event.blockEquals(
+        item("iron_ore"), item("deepslate_iron_ore"),
+        item("redstone_ore"), item("deepslate_redstone_ore"),
+        item("lapis_ore"), item("deepslate_lapis_ore"),
+        item("nether_quartz_ore"), item("nether_gold_ore")
+      )) {global "%uuid_skills"["mining_XP"] -= 0.05;}
+
+    // Rare ores
+    if (event.blockEquals(
+        item("gold_ore"), item("deepslate_gold_ore"),
+        item("diamond_ore"), item("deepslate_diamond_ore"),
+        item("emerald_ore"), item("deepslate_emerald_ore"),
+        item("ancient_debris"), item("obsidian")
+      )) {global "%uuid_skills"["mining_XP"] -= 0.1;}
+  }
+}
+
+function fishingSkills(i) {
+  global "%uuid_skills"["fishing_XP"] += 0.1;
+}

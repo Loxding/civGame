@@ -1,0 +1,12 @@
+{
+  "compilationMode": "item",
+  "id": "debug",
+  "items": {
+    "debug_show_raw_skill_data": {
+      "data": "{components:{\"minecraft:custom_name\":{extra:[{color:\"gray\",extra:[\"[\",{color:\"#FF8800\",text:\"DEBUG\"},\"]\"],text:\"\"},\" Show Raw Skill Data\"],italic:0b,text:\"\"}},count:1,id:\"minecraft:copper_nugget\"}",
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAgklEQVR4XmNgGAWjYBSMglFAIZjjqvkfGaPL0xwMmANgFj6vCUPBdHPIgDkAl8V/ZjaB8fB1AMxgmEW/D28DYxif5lEwYA5AD/KDUWZgPMfPEAXDxHNNFMEY3RyywYA7AGYgLoth8lS3GAYG3AEwgG4RzS1EB+gW090Bo2AUjIJhCwAxGivkHNoM6QAAAABJRU5ErkJggg==",
+      "version": 4440
+    }
+  },
+  "lastEditedWithExtensionVersion": "0.0.6"
+}
