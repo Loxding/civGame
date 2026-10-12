@@ -114,9 +114,10 @@ function varsOnLoad() {
 
 /**
  * Per-player initialization: declares every "%uuid_..."-scoped global this player needs
- * (cooldowns, icon states, quit-screen flag), computes their rank/colors via getRank(),
- * then starts the map-growth check, maxPlayers(), as a no-target process. Started with no
- * args from playerevents/join.tc on every join, and with a count by `@increasemap <n>`,
+ * (cooldowns, icon states, quit-screen flag, combat counters, skills), computes their
+ * rank/colors via getRank(), starts their XPCheck() level-up loop, then starts the map-growth
+ * check, maxPlayers(), as a no-target process. Started with no
+ * args from playerevents/plot/join.tc on every join, and with a count by `@increasemap <n>`,
  * which forwards it to maxPlayers() as `override` (only a positive override replaces the
  * real player count, so a plain join's unset one is harmless).
  *
@@ -131,6 +132,10 @@ function varsOnLoad() {
  * BUG: `declare global X: t = v` compiles to a plain assignment that runs every time, so
  * every rejoin resets this player's heal/feed/saturate cooldowns to 0 (and @increasemap,
  * which starts onJoin(n) just to reach maxPlayers(), resets the caller's). See GitHub issue #36.
+ *
+ * BUG: the same goes for `"%uuid_skills"`: every rejoin (and every @increasemap) wipes the
+ * player's skill levels and XP, and as an unsaved global it's lost on restart anyway. Each
+ * onJoin also starts another XPCheck() loop. See GitHub issue #68.
  */
 process onJoin(override?: num) {
   declare global "%uuid-died-recently": num = 0;
@@ -147,9 +152,11 @@ process onJoin(override?: num) {
   declare global "%uuid-mini": str = fontChanger("%default");
   declare global "%uuid-level-progress": num;
 
+  /** PvP damage this player has dealt / received that hasn't yet been "traded" for combat XP (see combatSkills()). */
   declare global "%uuid-combat-DEALT": num;
   declare global "%uuid-combat-RECIEVED": num;
 
+  /** Skill levels (`farming`, `mining`, …) and the XP toward each one's next level (`<skill>_XP`). Written by subjects/player/skills.tc, levelled by XPCheck(). Reset on every join (GitHub issue #68). */
   declare global "%uuid_skills": dict[num] = {
     farming: 0,
     mining: 0,
@@ -241,6 +248,12 @@ process maxPlayers(override?: num) {
   global checkingPlayers = 0;
 }
 
+/**
+ * Per-player level-up loop, started by onJoin(); runs while the player is on the plot. Every
+ * 10 seconds, for each skill whose XP has reached `1 + level`, it subtracts that cost and
+ * raises the level by one (so at most one level per skill per check). Silent: nothing tells
+ * the player (GitHub issue #77).
+ */
 process XPCheck() {
   while (game.plotPlayerUUIDs.contains("%uuid")) {
     wait(10, unit="Seconds");

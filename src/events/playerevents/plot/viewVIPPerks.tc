@@ -8,7 +8,7 @@
  * declarations are function-scoped, so `b = ...` would say the same thing more plainly.
  *
  * The store-link item carries its own `hypercube:command: sendviplink` tag, so clicking it
- * routes through playerevents/clickMenuSlot.tc into sendviplink() like any other menu item.
+ * routes through playerevents/inventory/clickMenuSlot.tc into sendviplink() like any other menu item.
  */
 function ViewVIPPerks() {
 

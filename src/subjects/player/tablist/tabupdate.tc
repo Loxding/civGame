@@ -2,7 +2,7 @@
  * Recomputes and pushes the tab-list header/footer to every player. The middle section
  * (player list) packs more players per row as the server fills up (1/row under 4 players,
  * 2/row under 9, 3/row above that) via tabPlayers(). Called directly on join
- * (playerevents/join.tc), and through the process overload below on leave.
+ * (playerevents/plot/join.tc), and through the process overload below on leave.
  */
 function tabUpdate() {
 
@@ -26,7 +26,7 @@ function tabUpdate() {
  * Leave-path refresh: waits until `name` (the leaving player) has actually gone from
  * game.plotPlayerNames, then rebuilds the tab list, so the leaver doesn't linger in it.
  * Shares its name with the function above — the project's free sync/async pair idiom.
- * Started from playerevents/leave.tc with `targetMode="With no targets"`, so there is no
+ * Started from playerevents/plot/leave.tc with `targetMode="With no targets"`, so there is no
  * default player while it runs (which is what empties tabPlayers()'s `%uuid` lookups, #58).
  */
 process tabUpdate(name: str) {

@@ -37,7 +37,7 @@ playerevent join {
 
 /**
  * Broadcasts the "+ Name" / "- Name" join/leave line to everyone. No args = join (green);
- * pass any value = leave (red). Called from here on join and from playerevents/leave.tc on
+ * pass any value = leave (red). Called from here on join and from playerevents/plot/leave.tc on
  * leave. The text codes (`%default`, `%uuid`) resolve to the joining/leaving player, not
  * to each recipient.
  *

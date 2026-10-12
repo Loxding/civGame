@@ -1,3 +1,13 @@
+/**
+ * Shared dispatcher for the tagged tool items. Every interaction event passes in what kind
+ * of interaction it was and which item was involved: "LC" (leftClick), "RC" (rightClick),
+ * "Crouch" (sneak), "Slot" (changeSlot), "swapHands" and "Drop" (dropItem).
+ *
+ * Items tagged `nodrop` can't be dropped. Otherwise, if the item isn't on cooldown, the
+ * interaction type and item are copied into `local` variables (thread-scoped, so the
+ * handlers can read them without parameters) and every handler whose tag the item carries
+ * is called. Add a new tool by giving its item a tag and adding one line below.
+ */
 function ITEM_TRIGGER(interactionType: str, iitem: item) {
 
   if (iitem.hasTag("nodrop") && interactionType == "Drop") {event.cancel();}

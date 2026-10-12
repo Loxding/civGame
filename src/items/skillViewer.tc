@@ -1,3 +1,14 @@
+/**
+ * Skill viewer (items tagged `skillviewer`). Right click opens a screenUI() panel with one
+ * 10-segment bar per skill, filled up to the skill's level (the `skill-*` glyphs from
+ * loadSkillIcons()), and keeps it open while the item stays in the main hand. Any interaction
+ * while it's open, or switching items, closes it.
+ *
+ * The toggle-off branch's `entitiesByCondition(entity.hasTag("skillViewer", …))` matches
+ * nothing (screenUI() tags its display `Screen_skills`). Closing still works because purging
+ * `%uuid_isViewingSkills` ends the wait loop below, which then calls screenUI() again to
+ * close the panel. See GitHub issue #72.
+ */
 function ITEMskillViewer() {
   if (global "%uuid_isViewingSkills" == 1) {
     var.purgeMatching("%uuid_isViewingSkills");

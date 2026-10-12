@@ -1,5 +1,5 @@
 /**
- * State machine for the emergency quit screen (see playerevents/respawn.tc's
+ * State machine for the emergency quit screen (see playerevents/damage/respawn.tc's
  * showQuitScreen()): closing that specific menu (tracked via the per-player
  * `%uuid-emergencyQuitScreen` flag, since this event fires for every menu close, not just
  * this one) puts the player back in survival and respawns them, i.e. treats "closed the

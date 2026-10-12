@@ -40,7 +40,7 @@ process diedRecently {
 
 /**
  * Puts a death-looping player in spectator and shows a minimal menu with a single
- * "Leave" item — closing the menu instead (handled by playerevents/closemenu.tc) is
+ * "Leave" item — closing the menu instead (handled by playerevents/inventory/closemenu.tc) is
  * treated as "rejoin normally". The `%uuid-emergencyQuitScreen` flag set here is what lets
  * closeInventory tell "this specific menu was closed" apart from any other menu closing.
  */

@@ -2,7 +2,7 @@
  * Boundary enforcement: if the player has wandered outside the safe circle AND fallen
  * below Y=0 (i.e. actually off the edge into the void, not just near the wall), kills
  * them with a damage burst (instant-respawn toggled around it so it doesn't trigger a
- * normal death animation/drop delay). Called from playerevents/move.tc on every move
+ * normal death animation/drop delay). Called from playerevents/movement/move.tc on every move
  * outside the safe circle.
  *
  * The inventory is copied into ITEM_RAIN_ITEMS for an "item rain" effect that was never

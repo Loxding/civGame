@@ -1,7 +1,7 @@
 /**
  * Keeps the wandering trader alive: any damage it takes (a player's hit, a mob, fire, a
  * fall) is cancelled and it's teleported somewhere else in the play area by moveTrader()
- * (playerevents/damageEntity.tc), which also puts out any fire on it. A player's hit
+ * (playerevents/damage/damageEntity.tc), which also puts out any fire on it. A player's hit
  * additionally plays a sound to them from `playerevent damageEntity`. Every other entity
  * takes damage normally.
  */

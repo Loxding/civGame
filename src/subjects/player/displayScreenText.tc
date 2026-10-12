@@ -1,3 +1,15 @@
+/**
+ * Toggles a text-display "screen" pinned in front of a player's eyes. The first call with
+ * a given `ID` spawns a display riding the player, shows `content` at `scale`, applies the
+ * matching `CSS<ID>()` style function (dynamic dispatch, like the command router), and
+ * re-positions it every tick the player's pitch changes. Calling it again with the same
+ * `ID` and no content closes it. State is the global `Screen_<uuid>_<ID>`.
+ *
+ * BUG: the hide/show lines pass `%uuid`, the player's own UUID, to setEntityHidden, so the
+ * viewing player is hidden from everyone (and never un-hidden) while the screen itself
+ * stays visible to all. The pitch loop may also be reading the display's pitch rather than
+ * the player's, since an entity selection is active (unverified). See GitHub issue #72.
+ */
 process screenUI(ID: str, uuid: str = player.uuid, content?: txt, scale: num = 0.04, X: num = 0, Y: num = -0.21, Z: num = -0.25, anchorAboveEye: num = 0.18) {
 
   select playersByName(uuid);

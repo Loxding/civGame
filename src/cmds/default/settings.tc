@@ -1,10 +1,14 @@
 /**
- * `@settings` — currently a stub: just opens a blank "No Settings coded yet" menu with no
- * real content. commandParcer.tc's `commands` table registers "settings" with
- * `args: {"settingName": "string, ?value"}`, but this function takes no parameters — that's
- * fine for now (dispatch still works; DF appears to silently ignore the extra
- * `commandArguments` argument passed by commandRunner, the same way heal()/feed()/die() etc.
- * do), but will need an `args: list[str]` parameter once real settings are implemented here.
+ * `@settings` — work in progress. Builds the global `SettingsList` table on first use
+ * (FOV, FOV_EFFECTS, VIEW_BOBBING; only FOV has fields so far) and shows one plain stone per
+ * entry, named after its key. The items carry no `command` tag, so clicking them does
+ * nothing yet, and the entries' `icon`/`name` fields aren't used. Those three are client
+ * video settings DiamondFire has no action for; GitHub issue #49 has server-side candidates.
+ *
+ * commandParcer.tc registers "settings" with `args: {"settingName": "string, ?value"}`, but
+ * this function takes no parameters. Dispatch still works (the extra `commandArguments`
+ * argument commandRunner passes is ignored, as for heal()/feed()/die()), but it will need
+ * an `args: list[str]` parameter once `@settings <name> <value>` is implemented.
  */
 
 function settings() {

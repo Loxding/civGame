@@ -1,4 +1,4 @@
-/** Hides (doesn't remove) the player's floating nametag entity while they're dead; playerevents/respawn.tc's returnNameTags() un-hides it again. */
+/** Hides (doesn't remove) the player's floating nametag entity while they're dead; playerevents/damage/respawn.tc's returnNameTags() un-hides it again. */
 playerevent death {
   select entitiesByCondition(entity.hasTag("ownerPlayer", player.uuid));
   allPlayers.setEntityHidden(game.selectionTargetUUIDs, hidden="Enable");

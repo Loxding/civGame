@@ -1,3 +1,4 @@
+/** Routes left clicks to the held-item handlers (items/itemTriggers.tc) as interaction "LC". */
 playerevent leftClick {
   ITEM_TRIGGER("LC", player.mainHandItem);
 }

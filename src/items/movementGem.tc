@@ -1,3 +1,11 @@
+/**
+ * Movement gem (items tagged `movementgem`, whose value scales every distance): left click
+ * dashes forward, right click teleports a short raycast ahead, sneak launches upward, drop
+ * dashes backward (the drop itself is cancelled) and swap-hands slams down to the ground
+ * below. Each move sets its own item cooldown, and the dust colour comes from the item's
+ * `color` tag (inverted for the backward dash). The tuning constants are built once into the
+ * global ITEM_MOVEMENTGEM.
+ */
 function ITEMmovementGem() {
 
   if !(var.exists(global ITEM_MOVEMENTGEM)) {

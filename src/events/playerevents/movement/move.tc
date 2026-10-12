@@ -8,6 +8,13 @@
  * - Anyone who gets MAP_INCREASE (25) blocks past safeDistance anyway (boat, pearl, elytra,
  *   creative/spectator) is teleported back to MAP_CENTER — which sits at Y=49.5, well above the terrain, so the
  *   drop is usually fatal at 16 HP. GitHub issue #44 has the fix (use safeLocation()).
+ *
+ * All of it is skipped while the global `DEBUG_CAMERA` exists (set by @loadchunkswplayer so
+ * its camera tour can cross the ocean).
+ *
+ * BUG: nothing ever deletes `DEBUG_CAMERA`, and it's one global for everyone, so after a
+ * single @loadchunkswplayer the boundary is off for every player until the plot restarts.
+ * See GitHub issue #73.
  */
 playerevent move {
   if (var.exists(global DEBUG_CAMERA)) {endthread;}

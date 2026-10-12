@@ -1,4 +1,15 @@
-/** Boundary enforcement for placement: blocks placement below Y=1 outright, and lets anything placed outside the safe circle land but immediately schedules it to be cracked away (breakPlacedBlock). */
+/**
+ * Boundary enforcement for placement: blocks placement below Y=1 outright, cancels placing
+ * a shop opener (illegalBlocks()), and lets anything placed outside the safe circle land but
+ * immediately schedules it to be cracked away (breakPlacedBlock).
+ *
+ * Every placement that isn't cancelled then *subtracts* skill XP through the `2` branch of
+ * forgingSkills()/farmingSkills()/miningSkills(), so that placing a block and breaking it
+ * again earns nothing.
+ *
+ * BUG: for logs, oak leaves and the melon/pumpkin/cactus/bamboo/kelp group the place penalty
+ * is smaller than the break reward, so place-and-break is a net XP gain. See GitHub issue #71.
+ */
 playerevent placeBlock {
   if (event.blockLocation.y < 1) {event.cancel(); endthread;}
   if (illegalBlocks() == 1) {event.cancel(); endthread;}
@@ -26,8 +37,8 @@ process breakPlacedBlock(blockLoc: loc, waitbetween: num = 5) {
 /**
  * Shared "is the event item one of the shop-opener items?" test — returns 1 if so, 0
  * otherwise. Used by three events to keep the openers inside a player's inventory:
- * placeBlock (above), dropItem (playerevents/drop.tc) and pickUpItem
- * (playerevents/pickup.tc). It lives here rather than with the shop code because
+ * placeBlock (above), dropItem (playerevents/inventory/drop.tc) and pickUpItem
+ * (playerevents/inventory/pickup.tc). It lives here rather than with the shop code because
  * placeBlock was the first caller.
  *
  * The list has to be spelled out item by item — these are complex-NBT items from

@@ -1,7 +1,8 @@
 /**
- * Single entry point for every right-click interaction. Currently only the shop openers
- * respond — shopMenus() (player/shop/shops.tc) does the "what am I holding?" dispatch, so
- * new right-click items get added there rather than here.
+ * Single entry point for every right-click interaction. Two dispatchers run on every click:
+ * shopMenus() (player/shop/shops.tc) for the shop openers, then ITEM_TRIGGER("RC", …)
+ * (items/itemTriggers.tc) for the tagged tool items (wrench, movement gem, skill viewer,
+ * house builder). New right-click items get added to one of those, not here.
  */
 playerevent rightClick {
   call shopMenus();

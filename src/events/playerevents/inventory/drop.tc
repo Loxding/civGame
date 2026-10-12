@@ -1,7 +1,10 @@
 /**
  * Stops players throwing away the shop-opener items. `illegalBlocks()` (defined in
- * playerevents/placeBlock.tc) is the shared "is this one of the menuOpenerItems shop
+ * playerevents/interaction/placeBlock.tc) is the shared "is this one of the menuOpenerItems shop
  * items" test, reused here, in placeBlock, and in pickup.
+ *
+ * Any other drop is passed to the held-item handlers (items/itemTriggers.tc) as interaction
+ * "Drop"; ITEM_TRIGGER() itself cancels the drop for items tagged `nodrop`.
  */
 playerevent dropItem {
   if (illegalBlocks() == 1) {event.cancel(); endthread;}

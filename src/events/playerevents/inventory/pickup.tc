@@ -11,7 +11,7 @@
  *
  * Together with drop.tc (can't drop it) and placeBlock.tc (can't place it), this is the
  * set of rules that keeps the opener from escaping a player's inventory into the world.
- * `illegalBlocks()` is defined in playerevents/placeBlock.tc.
+ * `illegalBlocks()` is defined in playerevents/interaction/placeBlock.tc.
  */
 playerevent pickUpItem {
   if (illegalBlocks() == 1) {

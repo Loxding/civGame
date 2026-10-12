@@ -1,6 +1,6 @@
 /**
  * Right-click dispatch for the shop openers (items/menuOpenerItems.tcil). Called from
- * playerevents/rightClick.tc on every right-click; only acts if the player is holding a
+ * playerevents/interaction/rightClick.tc on every right-click; only acts if the player is holding a
  * recognised opener in their main hand. Add a branch here per opener colour as more shops
  * are built — each one maps to a `shopN()` function via startShop's dynamic call.
  */

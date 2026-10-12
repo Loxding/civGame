@@ -1,3 +1,4 @@
+/** Routes hotbar slot changes to the held-item handlers (items/itemTriggers.tc) as interaction "Slot", passing the item in the slot being switched to. */
 playerevent changeSlot {
   ITEM_TRIGGER("Slot", player.hotbarItems.get(event.hotbarSlot));
 }

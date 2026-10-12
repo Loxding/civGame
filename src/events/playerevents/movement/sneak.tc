@@ -1,4 +1,4 @@
-/** Shrinks the nametag into a small head-icon badge while sneaking (a common "don't block your own view" nametag trick). */
+/** Shrinks the nametag into a small head-icon badge while sneaking (a common "don't block your own view" nametag trick), then passes the sneak to the held-item handlers (items/itemTriggers.tc) as interaction "Crouch". */
 playerevent sneak {
   nameTagSneak();
   ITEM_TRIGGER("Crouch", player.mainHandItem);

@@ -1,1 +1,7 @@
+/**
+ * Empty placeholder for DiamondFire's Entity Damage Entity event (a mob hitting another
+ * mob). Nothing is wired to it yet; it only reserves the event. Despite the file name, the
+ * player-vs-player handler is `playerevent damagePlayer` in
+ * playerevents/damage/damagePlayer.tc.
+ */
 entityevent damageEntity {}

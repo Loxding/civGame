@@ -1,3 +1,12 @@
+/**
+ * House builder (items tagged `housebuilder`): while the item is in the main hand, outlines a
+ * 6x8x6 box at the targeted block with dust particles every 3 ticks. It only previews so
+ * far; nothing is built, and `interactionType`/`multi` are read but unused.
+ *
+ * BUG: the loop runs inside the calling event's thread with no "already previewing" check,
+ * so every click, sneak or slot change while holding it starts another overlapping loop.
+ * See GitHub issue #75.
+ */
 function ITEMhouseBuilder() {
 
   line interactionType: str = local interactionType as str;

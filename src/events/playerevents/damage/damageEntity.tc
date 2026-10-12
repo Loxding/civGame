@@ -4,6 +4,10 @@
  * away, lives in entityevents/takedamage.tc, which fires for any damage the trader takes.
  * The trader is identified purely by its `Trader` = `"wandering"` entity tag, set when it
  * spawns in misc/daylightcycle/daylightCycle.tc's spawnTrader().
+ *
+ * Any other hit earns combat XP via combatSkills(0) (subjects/player/skills.tc). Whether
+ * this event also fires for PvP hits, on top of `playerevent damagePlayer`, is unverified
+ * (GitHub issue #69).
  */
 playerevent damageEntity {
   if (victimEntity.hasTag("Trader", "wandering")) {

@@ -1,3 +1,17 @@
+/**
+ * Skill XP from block events. Every function here takes `i`: 1 = called from
+ * `playerevent breakBlock` (add XP), 2 = from `playerevent placeBlock` (subtract it, so
+ * place-and-break earns nothing). XP lands in the per-player `"%uuid_skills"` dict declared
+ * in onJoin(); XPCheck() (vars/onLoad.tc) turns it into levels.
+ *
+ * BUG: `game.getBlockGrowth()` defaults to the growth *stage* (0-7 for wheat), so `== 100`
+ * never matches and staged crops never award XP. The crop list also uses item IDs
+ * (`wheat_seeds`, `carrot`, …) rather than crop block IDs, which may not match either
+ * (unverified). See GitHub issue #70.
+ *
+ * BUG: the melon/pumpkin/cactus/bamboo/kelp place penalty (0.06) is smaller than the break
+ * reward (0.08). See GitHub issue #71.
+ */
 function farmingSkills(i) {
   if (i == 1) {
     // Crops that grow through staged `age` block states
@@ -31,6 +45,14 @@ function farmingSkills(i) {
   }
 }
 
+/**
+ * "Forging" XP (really foraging: logs, leaves, grass and flowers). Same break/place
+ * convention as farmingSkills().
+ *
+ * BUG: `oak_leaves` sits in the log list (0.03, 30x every other leaf), and the log list's
+ * place penalty (0.015) is half its break reward, so placing and breaking a log or oak leaf
+ * is a net gain. See GitHub issue #71.
+ */
 function forgingSkills(i) {
   if (i == 1) {
     if (event.blockEquals(
@@ -66,6 +88,18 @@ function forgingSkills(i) {
   }
 }
 
+/**
+ * Combat XP. `i == 1` is a PvP hit (`playerevent damagePlayer`): the damager earns XP for
+ * damage up to what they've received, the victim for damage up to what they've dealt,
+ * tracked in the `%uuid-combat-DEALT`/`RECIEVED` counters. Anything else is a hit on a
+ * non-player entity (`playerevent damageEntity`), worth 0.003 per point of damage capped at
+ * the entity's max health.
+ *
+ * BUG: `select eventTarget(...)` doesn't change what `%uuid` means, so both halves of the
+ * PvP branch read and write the damager's globals and the victim never earns anything. The
+ * victim half also subtracts `damagerSubtract` where it means `victimSubtract`. See GitHub
+ * issue #69.
+ */
 function combatSkills(i) {
 
   if (i == 1) {
@@ -98,6 +132,7 @@ function combatSkills(i) {
 
 }
 
+/** Mining XP for stone and ores, in four tiers. Same break/place convention as farmingSkills(); the place penalties match the break rewards here. */
 function miningSkills(i) {
   if (i == 1) {
     // Bulk stone
@@ -161,6 +196,7 @@ function miningSkills(i) {
   }
 }
 
+/** Fishing XP: a flat 0.1 per call. `i` is unused; `playerevent fish` passes 0. */
 function fishingSkills(i) {
   global "%uuid_skills"["fishing_XP"] += 0.1;
 }

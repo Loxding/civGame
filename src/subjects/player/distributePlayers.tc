@@ -15,7 +15,7 @@
  * level; explicitly-passed corners are left at whatever Y the caller chose.
  *
  * NOTE: this leaves its player selection active — there's no `select reset`. Callers
- * currently rely on that (playerevents/join.tc does `selected.setToSurvivalMode()` on the
+ * currently rely on that (playerevents/plot/join.tc does `selected.setToSurvivalMode()` on the
  * next line), so resetting it here would break them.
  *
  * Unconfirmed: teleporting a player may drop their riding nametag. Only the respawn path
@@ -43,7 +43,7 @@ function spawnPlayer(
  * relocation (misc/daylightcycle/daylightCycle.tc).
  *
  * The `safeDistance - 1` margin keeps spawns a block clear of the boundary, so a player
- * doesn't land exactly on the edge and immediately trip playerevents/move.tc's
+ * doesn't land exactly on the edge and immediately trip playerevents/movement/move.tc's
  * out-of-bounds handling. The `y > 255` guard is the bail-out for a column that's solid
  * all the way up, so the loop can't run forever.
  *

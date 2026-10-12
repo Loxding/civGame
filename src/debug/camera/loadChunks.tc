@@ -1,9 +1,15 @@
 /**
- * `@loadchunkswplayer` — force-loads every chunk under the map by physically teleporting
- * the caller through a grid of points (spectator-adjacent trick to make the server
- * actually load/generate chunks, since DF has no direct "load chunk" action). Leaves the
- * caller wherever the last teleport landed rather than returning them — expected to be a
- * one-off dev utility, not something run casually.
+ * `@loadchunkswplayer` — force-loads every chunk under the map by putting the caller in
+ * spectator and teleporting them through a 15-block grid, turning them through all four
+ * directions at each point, since DF has no direct "load chunk" action. Leaves the caller
+ * wherever the last teleport landed rather than returning them — a one-off dev utility, not
+ * something run casually.
+ *
+ * Sets the global `DEBUG_CAMERA` so playerevents/movement/move.tc stops enforcing the
+ * boundary during the tour.
+ *
+ * BUG: `DEBUG_CAMERA` is never deleted, and move.tc checks it for every player, so after one
+ * run the boundary is off for everyone until the plot restarts. See GitHub issue #73.
  */
 function loadchunkswplayer() {
   global DEBUG_CAMERA = 1;

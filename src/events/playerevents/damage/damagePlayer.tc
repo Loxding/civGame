@@ -1,3 +1,10 @@
+/**
+ * PvP hit: awards combat XP through combatSkills(1) (subjects/player/skills.tc).
+ *
+ * BUG: combatSkills(1) means to credit the damager and the victim separately, but every
+ * global it touches is named with `%uuid` (the default player, i.e. the damager), so the
+ * victim never earns anything. See GitHub issue #69.
+ */
 playerevent damagePlayer {
   call combatSkills(1);
 }

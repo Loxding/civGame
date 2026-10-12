@@ -1,3 +1,4 @@
+/** Routes the swap-hands key (F) to the held-item handlers (items/itemTriggers.tc) as interaction "swapHands". */
 playerevent swapHands {
   ITEM_TRIGGER("swapHands", player.mainHandItem);
 }

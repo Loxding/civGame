@@ -1,5 +1,5 @@
 /**
- * Started once per join (playerevents/join.tc). Sets the player's prefix/suffix name
+ * Started once per join (playerevents/plot/join.tc). Sets the player's prefix/suffix name
  * affixes and chat tag from getRank()'s icon globals, waits for their chunk to actually
  * load (so the tag entity doesn't spawn into voidspace), hides the vanilla name tag
  * (`setNameTagVisible()` with no tag uses DF's default, "Disable"), then spawns the

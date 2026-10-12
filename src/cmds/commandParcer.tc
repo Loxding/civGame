@@ -112,7 +112,7 @@ function commandList() {
 
 /**
  * Central dispatcher for every command in the project, whether typed in chat
- * (playerevents/command.tc) or clicked in any inventory menu (playerevents/clickMenuSlot.tc).
+ * (playerevents/plot/command.tc) or clicked in any inventory menu (playerevents/inventory/clickMenuSlot.tc).
  * Resolves aliases via the `pointer`/`pointsTo` fields commandList() generates, checks
  * permissions, then dynamically calls the target function by name: `call "%var(command)"(...)`.
  *

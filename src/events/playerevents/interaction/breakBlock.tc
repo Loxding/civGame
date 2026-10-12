@@ -14,6 +14,10 @@
  * The leaf lists cover every wood type in the game so the check works on generated trees
  * (genTrees() only places oak, but players can plant the saplings the wandering trader
  * sells — see entity/trades.tc).
+ *
+ * Every break, sneaking or not, then awards skill XP through forgingSkills(1),
+ * farmingSkills(1) and miningSkills(1) (subjects/player/skills.tc). There's no game-mode
+ * check, so creative breaks count too (GitHub issue #71).
  */
 playerevent breakBlock {
   if !(player.isSneaking()) {
@@ -59,6 +63,9 @@ playerevent breakBlock {
  *
  * The `wait(1)` inside the loop is the mandatory manual yield — an unthrottled recursive
  * flood fill would be killed by DiamondFire's LagSlayer.
+ *
+ * Each leaf broken here also adds 0.001 forging XP to the player who started the cascade
+ * (the process inherits their default target, so `%uuid` is theirs).
  */
 process treeDestroy(originBlock: loc, log?: num) {
   if (var.exists(log)) {wait(1, unit="Ticks");}

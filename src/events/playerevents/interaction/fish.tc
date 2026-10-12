@@ -1,3 +1,10 @@
+/**
+ * Fishing XP: awards fishingSkills() when the event's cause is "bite".
+ *
+ * BUG: "bite" is the moment a fish takes the hook, before the player reels in, so XP is
+ * given whether or not they catch anything; the catch itself ("catch") gives nothing. See
+ * GitHub issue #70.
+ */
 playerevent fish {
   if (event.fishCause == "bite") {
     fishingSkills(0);

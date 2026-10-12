@@ -1,7 +1,8 @@
 /**
  * The project's only recurring clock, started once at server startup (vars/onLoad.tc).
  * Every second it pushes the global `TIME` to the world, advances it by 20 and wraps it
- * 0-24000, then fires the day's schedule on *exact* values:
+ * with `wrap(0, 24020)` (upper bound exclusive, so it reads 24000 for one step and then
+ * goes to 0), then fires the day's schedule on *exact* values:
  *   1000   dawn: passive mob top-up, and the no-burn helmet is stripped off surviving
  *          hostiles so they burn in daylight again
  *   6000   the wandering trader spawns (spawnTrader)
@@ -72,7 +73,9 @@ function spawnTrader() {
 /**
  * Per-player-per-second status update, started from dayNightCycle() with
  * `targetMode="For each in selection"` over `allPlayers`. Builds the clock/compass status
- * bar text from whichever of those items the player is carrying, then hands it to
+ * bar text from whichever of those items the player is carrying (plus the raw skill numbers
+ * from debugSkills() while they carry the `debug_show_raw_skill_data` item from
+ * items/debug.tcil), then hands it to
  * bossbarUpdate(), which colours the bar (and applies the edge-fog sky effect) from the
  * player's distance to MAP_CENTER via bar_color().
  */
@@ -190,6 +193,7 @@ function bar_color(DIST: num): str, str, num {
   else {return "red", "Create fog", 2;}
 }
 
+/** Developer readout for persec()'s status bar: each skill as `level-XP` from the player's `"%uuid_skills"` dict, one colour per skill. */
 function debugSkills(): txt {
   return s"<green>%entry(%uuid_skills,farming)-%entry(%uuid_skills,farming_XP)</green> <gray>%entry(%uuid_skills,mining)-%entry(%uuid_skills,mining_XP)</gray> <gold>%entry(%uuid_skills,forging)-%entry(%uuid_skills,forging_XP)</gold> <aqua>%entry(%uuid_skills,fishing)-%entry(%uuid_skills,fishing_XP)</aqua> <red>%entry(%uuid_skills,combat)-%entry(%uuid_skills,combat_XP)</red>";
 }

@@ -1,3 +1,11 @@
+/**
+ * Wrench (items tagged `wrench`): right-clicking a plank block turns it into the matching
+ * stairs, facing the way the player looks, or into a slab when sneaking. Looking up gives
+ * the top half/upside-down variant.
+ *
+ * BUG: the four yaw windows only cover half the circle, so looking diagonally leaves
+ * `direction` empty and the block data reads `facing=,half=…`. See GitHub issue #74.
+ */
 function ITEMwrench() {
   line emptyList = [];
   if (local interactionType == "RC" && !(game.getBlockCollisionShape(player.targetBlockLocation) == emptyList)) {

@@ -1,3 +1,4 @@
+/** Style for the skill viewer's screenUI() panel (ID "skills"): applied to the selected text display by screenUI()'s `call "CSS%var(ID)"()`. */
 function CSSskills() {
   selectedEntity.setTextDisplayBackground("#ffc476", 98);
   selectedEntity.setTextDisplayTextShadow();

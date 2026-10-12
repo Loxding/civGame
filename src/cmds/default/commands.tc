@@ -2,7 +2,7 @@
  * `@commands` — builds and shows the "all commands" menu from the global `commands`
  * table: one icon per non-alias entry the caller has permission to see, at its fixed
  * `pos` if it has one, otherwise appended in reading order (adding new rows as needed).
- * Clicking an icon round-trips through playerevents/clickMenuSlot.tc -> commandRunner().
+ * Clicking an icon round-trips through playerevents/inventory/clickMenuSlot.tc -> commandRunner().
  *
  * Two conventions in the `commands` table drive the layout:
  * - `pos` present and >= 1 pins the command to that exact slot.

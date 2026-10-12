@@ -1,12 +1,12 @@
 /**
  * STUB — the contents of shop #1, reached by right-clicking the `shop_base` opener
- * (playerevents/rightClick.tc -> shopMenus() -> startShop(1) -> here, via dynamic
+ * (playerevents/interaction/rightClick.tc -> shopMenus() -> startShop(1) -> here, via dynamic
  * dispatch on the name "shop1"). The body is empty, so the menu startShop() opened stays
  * blank. See GitHub issue #33.
  *
  * When filling this in, follow the menu pattern used everywhere else in the project:
  * build items, `.setTag(...)` the payload onto each one, and place them with
- * `player.setInventoryMenuItem(...)`. Note playerevents/clickMenuSlot.tc currently only
+ * `player.setInventoryMenuItem(...)`. Note playerevents/inventory/clickMenuSlot.tc currently only
  * understands a `"command"` tag, so shop clicks need handling added there.
  */
 function shop1() {
