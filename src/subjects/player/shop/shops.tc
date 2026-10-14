@@ -27,6 +27,6 @@ function startShop(shop: num) {
 
   player.showInventoryMenu();
   line name = player.mainHandItem.getName();
-  player.setInventoryMenuName(s"<shadow:gray:0.75><white>%var(name)<space:28>%var(bar)</white></shadow>");
+  player.setInventoryMenuName(s"<shadow:gray:0.75><white>%var(name)<space:20>%var(bar)</white></shadow>");
   call "shop%var(shop)"();
 }

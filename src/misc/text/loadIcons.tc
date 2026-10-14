@@ -177,20 +177,32 @@ function loadManaIcons() {
 }
 
 /**
- * Shop level glyphs, one per level. startShop() (player/shop/shops.tc) shows the player's
- * one in the shop menu's title.
- *
- * BUG: the list skips `shop-level_3` and runs to `_24`. The head (like textures/
- * shop-level.png) has 24 glyphs, so `_0`-`_2` are right, `_3` is never bound, and every
- * name from `_4` to `_24` gets the glyph one level below it. Invisible until something sets
- * a level of 3 or more. Fix: name them `_0` … `_23`. See GitHub issue #56.
+ * Shop level glyphs, one per level (51 in total, `shop-level_0` … `shop-level_50`). startShop()
+ * (player/shop/shops.tc) shows the player's one in the shop menu's title. Extracted in passes of
+ * 24, chained through the returned index.
  */
 function loadShopXPIcons() {
-  foxheadmaker_extraction(litem("icons", "shop-level.png"),
-    "shop-level_0", "shop-level_1", "shop-level_2", "shop-level_4", "shop-level_5", "shop-level_6",
-    "shop-level_7", "shop-level_8", "shop-level_9", "shop-level_10", "shop-level_11", "shop-level_12",
-    "shop-level_13", "shop-level_14", "shop-level_15", "shop-level_16", "shop-level_17", "shop-level_18",
-    "shop-level_19", "shop-level_20", "shop-level_21", "shop-level_22", "shop-level_23", "shop-level_24"
+  line length: num;
+  line icon: item = litem("icons", "shop-level.png");
+
+  length = foxheadmaker_extraction(icon,
+    "shop-level_0", "shop-level_1", "shop-level_2", "shop-level_3", "shop-level_4", "shop-level_5",
+    "shop-level_6", "shop-level_7", "shop-level_8", "shop-level_9", "shop-level_10", "shop-level_11",
+    "shop-level_12", "shop-level_13", "shop-level_14", "shop-level_15", "shop-level_16", "shop-level_17",
+    "shop-level_18", "shop-level_19", "shop-level_20", "shop-level_21", "shop-level_22", "shop-level_23"
+  );
+
+  length = foxheadmaker_extraction(icon,
+    "shop-level_24", "shop-level_25", "shop-level_26", "shop-level_27", "shop-level_28", "shop-level_29",
+    "shop-level_30", "shop-level_31", "shop-level_32", "shop-level_33", "shop-level_34", "shop-level_35",
+    "shop-level_36", "shop-level_37", "shop-level_38", "shop-level_39", "shop-level_40", "shop-level_41",
+    "shop-level_42", "shop-level_43", "shop-level_44", "shop-level_45", "shop-level_46", "shop-level_47",
+    length
+  );
+
+  foxheadmaker_extraction(icon,
+    "shop-level_48", "shop-level_49", "shop-level_50",
+    length
   );
 }
 

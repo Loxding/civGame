@@ -19,7 +19,7 @@ function farmingSkills(i) {
         item("wheat_seeds"), item("carrot"), item("potato"),
         item("beetroot_seeds"), item("nether_wart"), item("cocoa_beans"),
         item("sweet_berries"), item("torchflower_seeds"), item("pitcher_plant")
-      ) && game.getBlockGrowth(event.blockLocation) == 100)
+      ) && game.getBlockGrowth(event.blockLocation, unit="Growth percentage") == 100)
     {global "%uuid_skills"["farming_XP"] += 0.02;}
 
     // Crops with no growth stages (fruit blocks and stacking plants)
@@ -140,13 +140,13 @@ function miningSkills(i) {
         item("stone"), item("deepslate"), item("cobblestone"),
         item("andesite"), item("diorite"), item("granite"),
         item("tuff"), item("netherrack"), item("basalt"), item("blackstone")
-      )) {global "%uuid_skills"["mining_XP"] += 0.001;}
+      )) {global "%uuid_skills"["mining_XP"] += 0.01;}
 
     // Common ores
     if (event.blockEquals(
         item("coal_ore"), item("deepslate_coal_ore"),
         item("copper_ore"), item("deepslate_copper_ore")
-      )) {global "%uuid_skills"["mining_XP"] += 0.03;}
+      )) {global "%uuid_skills"["mining_XP"] += 0.2;}
 
     // Mid-tier ores
     if (event.blockEquals(
@@ -154,7 +154,7 @@ function miningSkills(i) {
         item("redstone_ore"), item("deepslate_redstone_ore"),
         item("lapis_ore"), item("deepslate_lapis_ore"),
         item("nether_quartz_ore"), item("nether_gold_ore")
-      )) {global "%uuid_skills"["mining_XP"] += 0.05;}
+      )) {global "%uuid_skills"["mining_XP"] += 0.4;}
 
     // Rare ores
     if (event.blockEquals(
@@ -162,7 +162,7 @@ function miningSkills(i) {
         item("diamond_ore"), item("deepslate_diamond_ore"),
         item("emerald_ore"), item("deepslate_emerald_ore"),
         item("ancient_debris"), item("obsidian")
-      )) {global "%uuid_skills"["mining_XP"] += 0.1;}
+      )) {global "%uuid_skills"["mining_XP"] += 0.6;}
   }
   if (i == 2) {
     // Bulk stone
@@ -198,5 +198,5 @@ function miningSkills(i) {
 
 /** Fishing XP: a flat 0.1 per call. `i` is unused; `playerevent fish` passes 0. */
 function fishingSkills(i) {
-  global "%uuid_skills"["fishing_XP"] += 0.1;
+  global "%uuid_skills"["fishing_XP"] += 0.25; // this is fine
 }

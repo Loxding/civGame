@@ -255,12 +255,14 @@ process maxPlayers(override?: num) {
  * the player (GitHub issue #77).
  */
 process XPCheck() {
+  line m: num;
   while (game.plotPlayerUUIDs.contains("%uuid")) {
     wait(10, unit="Seconds");
-    if (n"%entry(%uuid_skills,farming_XP)" >= n"%math(1 + %entry(%uuid_skills,farming))") {global "%uuid_skills"["farming_XP"] -= n"%math(1 + %entry(%uuid_skills,farming))"; global "%uuid_skills"["farming"]++;}
-    if (n"%entry(%uuid_skills,mining_XP)"  >= n"%math(1 + %entry(%uuid_skills,mining))")  {global "%uuid_skills"["mining_XP"] -= n"%math(1 + %entry(%uuid_skills,mining))"; global "%uuid_skills"["mining"]++;}
-    if (n"%entry(%uuid_skills,forging_XP)" >= n"%math(1 + %entry(%uuid_skills,forging))") {global "%uuid_skills"["forging_XP"] -= n"%math(1 + %entry(%uuid_skills,forging))"; global "%uuid_skills"["forging"]++;}
-    if (n"%entry(%uuid_skills,fishing_XP)" >= n"%math(1 + %entry(%uuid_skills,fishing))") {global "%uuid_skills"["fishing_XP"] -= n"%math(1 + %entry(%uuid_skills,fishing))"; global "%uuid_skills"["fishing"]++;}
-    if (n"%entry(%uuid_skills,combat_XP)"  >= n"%math(1 + %entry(%uuid_skills,combat))")  {global "%uuid_skills"["combat_XP"] -= n"%math(1 + %entry(%uuid_skills,combat))"; global "%uuid_skills"["combat"]++;}
+    if (n"%entry(%uuid_skills,farming)" < 10 && n"%entry(%uuid_skills,farming_XP)" >= n"%math(1 + %entry(%uuid_skills,farming))") {global "%uuid_skills"["farming_XP"] -= n"%math(1 + %entry(%uuid_skills,farming))"; global "%uuid_skills"["farming"]++; m = 1;}
+    if (n"%entry(%uuid_skills,mining)"  < 10 && n"%entry(%uuid_skills,mining_XP)"  >= n"%math(1 + %entry(%uuid_skills,mining))")  {global "%uuid_skills"["mining_XP"] -= n"%math(1 + %entry(%uuid_skills,mining))"; global "%uuid_skills"["mining"]++; m = 1;}
+    if (n"%entry(%uuid_skills,forging)" < 10 && n"%entry(%uuid_skills,forging_XP)" >= n"%math(1 + %entry(%uuid_skills,forging))") {global "%uuid_skills"["forging_XP"] -= n"%math(1 + %entry(%uuid_skills,forging))"; global "%uuid_skills"["forging"]++; m = 1;}
+    if (n"%entry(%uuid_skills,fishing)" < 10 && n"%entry(%uuid_skills,fishing_XP)" >= n"%math(1 + %entry(%uuid_skills,fishing))") {global "%uuid_skills"["fishing_XP"] -= n"%math(1 + %entry(%uuid_skills,fishing))"; global "%uuid_skills"["fishing"]++; m = 1;}
+    if (n"%entry(%uuid_skills,combat)"  < 10 && n"%entry(%uuid_skills,combat_XP)"  >= n"%math(1 + %entry(%uuid_skills,combat))")  {global "%uuid_skills"["combat_XP"] -= n"%math(1 + %entry(%uuid_skills,combat))"; global "%uuid_skills"["combat"]++; m = 1;}
+    if (m == 1) {global "%uuid-level-progress" = num.add(n"%entry(%uuid_skills,farming)", n"%entry(%uuid_skills,mining)", n"%entry(%uuid_skills,forging)", n"%entry(%uuid_skills,fishing)", n"%entry(%uuid_skills,combat)"); m = 0;}
   }
 }
