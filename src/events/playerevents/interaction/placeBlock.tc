@@ -5,10 +5,9 @@
  *
  * Every placement that isn't cancelled then *subtracts* skill XP through the `2` branch of
  * forgingSkills()/farmingSkills()/miningSkills(), so that placing a block and breaking it
- * again earns nothing.
- *
- * BUG: for logs, oak leaves and the melon/pumpkin/cactus/bamboo/kelp group the place penalty
- * is smaller than the break reward, so place-and-break is a net XP gain. See GitHub issue #71.
+ * again earns next to nothing: the penalty is 80% of the break reward (some players build
+ * with these blocks), except for ores, which subtract all of it. The balance notes at the
+ * top of subjects/player/skills.tc have the details.
  */
 playerevent placeBlock {
   if (event.blockLocation.y < 1) {event.cancel(); endthread;}

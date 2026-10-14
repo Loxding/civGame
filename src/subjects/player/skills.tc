@@ -1,16 +1,19 @@
 /**
  * Skill XP from block events. Every function here takes `i`: 1 = called from
  * `playerevent breakBlock` (add XP), 2 = from `playerevent placeBlock` (subtract it, so
- * place-and-break earns nothing). XP lands in the per-player `"%uuid_skills"` dict declared
- * in onJoin(); XPCheck() (vars/onLoad.tc) turns it into levels.
+ * place-and-break earns next to nothing). XP lands in the per-player `"%uuid_skills"` dict
+ * declared in onJoin(); XPCheck() (vars/onLoad.tc) turns it into levels.
  *
- * BUG: `game.getBlockGrowth()` defaults to the growth *stage* (0-7 for wheat), so `== 100`
- * never matches and staged crops never award XP. The crop list also uses item IDs
- * (`wheat_seeds`, `carrot`, …) rather than crop block IDs, which may not match either
- * (unverified). See GitHub issue #70.
+ * Balance: XPCheck() charges `1 + level` XP per level, so a skill takes 55 XP to reach level
+ * 10. Break rewards are sized so that level 1 (1 XP) is a few units of the skill's main
+ * activity: about 50 stone, 10 logs, 10 crops, 5 fruit blocks, 4 fish or 2 hostile mobs.
+ * Placing a block subtracts 80% of its break reward, because some players build with these
+ * blocks, so a place-and-break loop still nets 20% of one reward per cycle. Ores are the
+ * exception: placing one subtracts the whole reward. Change a break reward and its place
+ * penalty together.
  *
- * BUG: the melon/pumpkin/cactus/bamboo/kelp place penalty (0.06) is smaller than the break
- * reward (0.08). See GitHub issue #71.
+ * BUG: the crop list uses item IDs (`wheat_seeds`, `carrot`, …) rather than crop block IDs,
+ * which may not match (unverified). See GitHub issue #70.
  */
 function farmingSkills(i) {
   if (i == 1) {
@@ -20,13 +23,13 @@ function farmingSkills(i) {
         item("beetroot_seeds"), item("nether_wart"), item("cocoa_beans"),
         item("sweet_berries"), item("torchflower_seeds"), item("pitcher_plant")
       ) && game.getBlockGrowth(event.blockLocation, unit="Growth percentage") == 100)
-    {global "%uuid_skills"["farming_XP"] += 0.02;}
+    {global "%uuid_skills"["farming_XP"] += 0.1;}
 
     // Crops with no growth stages (fruit blocks and stacking plants)
     if (event.blockEquals(
         item("melon"), item("pumpkin"), item("cactus"),
         item("bamboo"), item("kelp")
-      )) {global "%uuid_skills"["farming_XP"] += 0.08;}
+      )) {global "%uuid_skills"["farming_XP"] += 0.2;}
   }
   if (i == 2) {
     // Crops that grow through staged `age` block states
@@ -34,24 +37,22 @@ function farmingSkills(i) {
         item("wheat_seeds"), item("carrot"), item("potato"),
         item("beetroot_seeds"), item("nether_wart"), item("cocoa_beans"),
         item("sweet_berries"), item("torchflower_seeds"), item("pitcher_plant")
-      ) && game.getBlockGrowth(event.blockLocation) == 100)
-    {global "%uuid_skills"["farming_XP"] -= 0.01;}
+      ) && game.getBlockGrowth(event.blockLocation, unit="Growth percentage") == 100)
+    {global "%uuid_skills"["farming_XP"] -= 0.08;}
 
     // Crops with no growth stages (fruit blocks and stacking plants)
     if (event.blockEquals(
         item("melon"), item("pumpkin"), item("cactus"),
         item("bamboo"), item("kelp")
-      )) {global "%uuid_skills"["farming_XP"] -= 0.06;}
+      )) {global "%uuid_skills"["farming_XP"] -= 0.16;}
   }
 }
 
 /**
  * "Forging" XP (really foraging: logs, leaves, grass and flowers). Same break/place
- * convention as farmingSkills().
- *
- * BUG: `oak_leaves` sits in the log list (0.03, 30x every other leaf), and the log list's
- * place penalty (0.015) is half its break reward, so placing and breaking a log or oak leaf
- * is a net gain. See GitHub issue #71.
+ * convention as farmingSkills(). A log is worth 40 leaves or flowers, and treeDestroy()
+ * (events/playerevents/interaction/breakBlock.tc) pays the leaf rate for every leaf its
+ * cascade breaks, so change the two together.
  */
 function forgingSkills(i) {
   if (i == 1) {
@@ -60,15 +61,15 @@ function forgingSkills(i) {
         item("cornflower"), item("azure_bluet"), item("oxeye_daisy"),
         item("spruce_leaves"), item("birch_leaves"), item("poppy"),
         item("jungle_leaves"), item("acacia_leaves"), item("dark_oak_leaves"),
-        item("mangrove_leaves"), item("cherry_leaves"), item("pale_oak_leaves")
-      )) {global "%uuid_skills"["forging_XP"] += 0.001;}
+        item("mangrove_leaves"), item("cherry_leaves"), item("pale_oak_leaves"),
+        item("oak_leaves")
+      )) {global "%uuid_skills"["forging_XP"] += 0.0025;}
 
     if (event.blockEquals(
         item("oak_log"), item("spruce_log"), item("birch_log"),
         item("jungle_log"), item("acacia_log"), item("dark_oak_log"),
-        item("mangrove_log"), item("cherry_log"), item("pale_oak_log"),
-        item("oak_leaves")
-      )) {global "%uuid_skills"["forging_XP"] += 0.03;}
+        item("mangrove_log"), item("cherry_log"), item("pale_oak_log")
+      )) {global "%uuid_skills"["forging_XP"] += 0.1;}
   }
   if (i == 2) {
     if (event.blockEquals(
@@ -76,24 +77,24 @@ function forgingSkills(i) {
         item("cornflower"), item("azure_bluet"), item("oxeye_daisy"),
         item("spruce_leaves"), item("birch_leaves"), item("poppy"),
         item("jungle_leaves"), item("acacia_leaves"), item("dark_oak_leaves"),
-        item("mangrove_leaves"), item("cherry_leaves"), item("pale_oak_leaves")
-      )) {global "%uuid_skills"["forging_XP"] -= 0.001;}
+        item("mangrove_leaves"), item("cherry_leaves"), item("pale_oak_leaves"),
+        item("oak_leaves")
+      )) {global "%uuid_skills"["forging_XP"] -= 0.002;}
 
     if (event.blockEquals(
         item("oak_log"), item("spruce_log"), item("birch_log"),
         item("jungle_log"), item("acacia_log"), item("dark_oak_log"),
-        item("mangrove_log"), item("cherry_log"), item("pale_oak_log"),
-        item("oak_leaves")
-      )) {global "%uuid_skills"["forging_XP"] -= 0.015;}
+        item("mangrove_log"), item("cherry_log"), item("pale_oak_log")
+      )) {global "%uuid_skills"["forging_XP"] -= 0.08;}
   }
 }
 
 /**
  * Combat XP. `i == 1` is a PvP hit (`playerevent damagePlayer`): the damager earns XP for
  * damage up to what they've received, the victim for damage up to what they've dealt,
- * tracked in the `%uuid-combat-DEALT`/`RECIEVED` counters. Anything else is a hit on a
- * non-player entity (`playerevent damageEntity`), worth 0.003 per point of damage capped at
- * the entity's max health.
+ * tracked in the `%uuid-combat-DEALT`/`RECIEVED` counters, at 0.02 XP per point. Anything
+ * else is a hit on a non-player entity (`playerevent damageEntity`), worth 0.03 per point of
+ * damage capped at the entity's max health (so a 20 HP zombie is worth 0.6 XP).
  *
  * BUG: `select eventTarget(...)` doesn't change what `%uuid` means, so both halves of the
  * PvP branch read and write the damager's globals and the victim never earns anything. The
@@ -113,7 +114,7 @@ function combatSkills(i) {
     }
 
     global "%uuid-combat-DEALT" += event.rawDamage;
-    global "%uuid_skills"["combat_XP"] += damagerSubtract * 0.002;
+    global "%uuid_skills"["combat_XP"] += damagerSubtract * 0.02;
 
     // Select the Victim
     select eventTarget(target="Victim");
@@ -124,15 +125,15 @@ function combatSkills(i) {
     }
 
     global "%uuid-combat-RECIEVED" += event.rawDamage;
-    global "%uuid_skills"["combat_XP"] += victimSubtract * 0.002;
+    global "%uuid_skills"["combat_XP"] += victimSubtract * 0.02;
 
   } else {
-    global "%uuid_skills"["combat_XP"] += num.min(event.damage, victimEntity.maxHealth) * 0.003;
+    global "%uuid_skills"["combat_XP"] += num.min(event.damage, victimEntity.maxHealth) * 0.03;
   }
 
 }
 
-/** Mining XP for stone and ores, in four tiers. Same break/place convention as farmingSkills(); the place penalties match the break rewards here. */
+/** Mining XP for stone and ores, in four tiers. Same break/place convention as farmingSkills(), except that ores subtract their whole reward when placed (stone subtracts 80%). */
 function miningSkills(i) {
   if (i == 1) {
     // Bulk stone
@@ -140,13 +141,13 @@ function miningSkills(i) {
         item("stone"), item("deepslate"), item("cobblestone"),
         item("andesite"), item("diorite"), item("granite"),
         item("tuff"), item("netherrack"), item("basalt"), item("blackstone")
-      )) {global "%uuid_skills"["mining_XP"] += 0.01;}
+      )) {global "%uuid_skills"["mining_XP"] += 0.02;}
 
     // Common ores
     if (event.blockEquals(
         item("coal_ore"), item("deepslate_coal_ore"),
         item("copper_ore"), item("deepslate_copper_ore")
-      )) {global "%uuid_skills"["mining_XP"] += 0.2;}
+      )) {global "%uuid_skills"["mining_XP"] += 0.4;}
 
     // Mid-tier ores
     if (event.blockEquals(
@@ -154,7 +155,7 @@ function miningSkills(i) {
         item("redstone_ore"), item("deepslate_redstone_ore"),
         item("lapis_ore"), item("deepslate_lapis_ore"),
         item("nether_quartz_ore"), item("nether_gold_ore")
-      )) {global "%uuid_skills"["mining_XP"] += 0.4;}
+      )) {global "%uuid_skills"["mining_XP"] += 0.8;}
 
     // Rare ores
     if (event.blockEquals(
@@ -162,7 +163,7 @@ function miningSkills(i) {
         item("diamond_ore"), item("deepslate_diamond_ore"),
         item("emerald_ore"), item("deepslate_emerald_ore"),
         item("ancient_debris"), item("obsidian")
-      )) {global "%uuid_skills"["mining_XP"] += 0.6;}
+      )) {global "%uuid_skills"["mining_XP"] += 1.2;}
   }
   if (i == 2) {
     // Bulk stone
@@ -170,13 +171,13 @@ function miningSkills(i) {
         item("stone"), item("deepslate"), item("cobblestone"),
         item("andesite"), item("diorite"), item("granite"),
         item("tuff"), item("netherrack"), item("basalt"), item("blackstone")
-      )) {global "%uuid_skills"["mining_XP"] -= 0.001;}
+      )) {global "%uuid_skills"["mining_XP"] -= 0.016;}
 
     // Common ores
     if (event.blockEquals(
         item("coal_ore"), item("deepslate_coal_ore"),
         item("copper_ore"), item("deepslate_copper_ore")
-      )) {global "%uuid_skills"["mining_XP"] -= 0.03;}
+      )) {global "%uuid_skills"["mining_XP"] -= 0.4;}
 
     // Mid-tier ores
     if (event.blockEquals(
@@ -184,7 +185,7 @@ function miningSkills(i) {
         item("redstone_ore"), item("deepslate_redstone_ore"),
         item("lapis_ore"), item("deepslate_lapis_ore"),
         item("nether_quartz_ore"), item("nether_gold_ore")
-      )) {global "%uuid_skills"["mining_XP"] -= 0.05;}
+      )) {global "%uuid_skills"["mining_XP"] -= 0.8;}
 
     // Rare ores
     if (event.blockEquals(
@@ -192,11 +193,11 @@ function miningSkills(i) {
         item("diamond_ore"), item("deepslate_diamond_ore"),
         item("emerald_ore"), item("deepslate_emerald_ore"),
         item("ancient_debris"), item("obsidian")
-      )) {global "%uuid_skills"["mining_XP"] -= 0.1;}
+      )) {global "%uuid_skills"["mining_XP"] -= 1.2;}
   }
 }
 
-/** Fishing XP: a flat 0.1 per call. `i` is unused; `playerevent fish` passes 0. */
+/** Fishing XP: a flat 0.25 per call. `i` is unused; `playerevent fish` passes 0. */
 function fishingSkills(i) {
   global "%uuid_skills"["fishing_XP"] += 0.25; // this is fine
 }

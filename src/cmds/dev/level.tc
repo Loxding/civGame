@@ -1,0 +1,26 @@
+/**
+ * `@level <skill> <level>` — sets your level in one skill. Skills are numbered 1 farming,
+ * 2 mining, 3 forging, 4 fishing, 5 combat; the level is clamped to 0-10 (XPCheck()'s cap).
+ * The skill's stored XP is left alone, and `"%uuid-level-progress"` (the sum of the five
+ * levels) is recomputed the same way XPCheck() does.
+ */
+function level(args: list[str]) {
+  if (args.len() < 3) {
+    notice(s"Usage: @level <skill 1-5> <level 0-10>  (1 farming, 2 mining, 3 forging, 4 fishing, 5 combat)", 3);
+    return;
+  }
+
+  line skillNames: list[str] = ["farming", "mining", "forging", "fishing", "combat"];
+  line skillIndex: num = num.round(n"%index(args, 2)");
+  line newLevel: num = num.min(10, num.max(0, num.round(n"%index(args, 3)")));
+
+  if (skillIndex < 1 || skillIndex > 5) {
+    notice(s"Skill must be 1-5 (1 farming, 2 mining, 3 forging, 4 fishing, 5 combat)", 3);
+    return;
+  }
+
+  line skillName: str = skillNames[skillIndex];
+  global "%uuid_skills"[skillName] = newLevel;
+  global "%uuid-level-progress" = num.add(n"%entry(%uuid_skills,farming)", n"%entry(%uuid_skills,mining)", n"%entry(%uuid_skills,forging)", n"%entry(%uuid_skills,fishing)", n"%entry(%uuid_skills,combat)");
+  notice(s"Set %var(skillName) to level %var(newLevel)", 5);
+}

@@ -10,5 +10,10 @@
  * understands a `"command"` tag, so shop clicks need handling added there.
  */
 function shop1() {
-
+  if !(var.exists(global shop1Items)) {
+    declare global shop1Items: dict[dict] = {
+      "0": {display: litem("shopDisplayItems", "movement_gem"), real: litem("buyableItems", "movement_gem"), cost: [item("oak_log", 64), item("cobblestone", 64)]},
+    };
+  }
+  call shopItems(shop1Items, "shop1");
 }

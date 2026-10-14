@@ -64,8 +64,9 @@ playerevent breakBlock {
  * The `wait(1)` inside the loop is the mandatory manual yield — an unthrottled recursive
  * flood fill would be killed by DiamondFire's LagSlayer.
  *
- * Each leaf broken here also adds 0.001 forging XP to the player who started the cascade
- * (the process inherits their default target, so `%uuid` is theirs).
+ * Each leaf broken here also adds forging XP at the leaf rate (0.0025, the same as breaking
+ * a leaf by hand in forgingSkills()) to the player who started the cascade (the process
+ * inherits their default target, so `%uuid` is theirs).
  */
 process treeDestroy(originBlock: loc, log?: num) {
   if (var.exists(log)) {wait(1, unit="Ticks");}
@@ -77,7 +78,7 @@ process treeDestroy(originBlock: loc, log?: num) {
     if (game.getBlockData(l, "distance") == "7") {
       start treeDestroy(l);
       game.breakBlock(l);
-      global "%uuid_skills"["forging_XP"] += 0.001;
+      global "%uuid_skills"["forging_XP"] += 0.0025;
     }
   }
 }
