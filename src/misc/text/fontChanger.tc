@@ -6,8 +6,9 @@
  * @returns The message with the new font applied.
  *
  * Builds a one-shot character map between two parallel entries of the global `fonts`
- * table (vars/onLoad.tc): each entry is one big string with every character set for that
- * font, space-separated (lowercase / uppercase / digits / punctuation groups). Spaces are
+ * table, declared below on the first call: each entry is one big string with every
+ * character set for that font, space-separated (lowercase / uppercase / digits /
+ * punctuation groups). Spaces are
  * stripped from both sides before zipping them into a dict, which relies on `fromStr` and
  * `intoStr` having identical space positions (true here since the tables are hand-aligned)
  * — don't add/remove a character from one row of `fonts` without mirroring it in every
@@ -65,6 +66,14 @@ function fontChanger(msg: str, font: num = 3, oldfont: num = 1): str {
   return msg;
 }
 
+/**
+ * The digits-and-brackets-only version of fontChanger(), so letters (and MiniMessage tag
+ * names) pass through untouched. The global `numFonts` table, declared on the first call,
+ * lines up with `fonts` row for row: its row N is the digit/bracket part of fonts' row N.
+ * shopItems() (player/shop/shops.tc) uses font 22
+ * (superscript) for its "have/need" counts. The same chained-replace caveat as fontChanger()
+ * applies.
+ */
 function numFontChanger(msg: str, font: num = 3, oldfont: num = 1): str {
 
   if !(var.exists(numFonts)) {

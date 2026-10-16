@@ -42,7 +42,6 @@ function varsOnLoad() {
   PlaySpaceCorner1, PlaySpaceCorner2 = getBounds(MAP_CENTER.setCoordinate(0, coord="Y"), safeDistance);
   /** Re-entrancy lock for maxPlayers(): 1 while a check is in progress, so overlapping joins return early. */
   declare global checkingPlayers: num;
-  /** Parallel alphabets for fontChanger(): each row is the same characters (lowercase, uppercase, digits, brackets) in one font, row 1 plain. Rows must stay character-for-character aligned. */
   /** Damage-number colour per damage cause, keyed by `event.damageCause`; indicator() falls back to gray for causes not listed. */
   declare global indicatorColors:dict[str] = {
     "block_explosion": "#FF8C1A",
@@ -94,9 +93,7 @@ function varsOnLoad() {
  * which forwards it to maxPlayers() as `override` (only a positive override replaces the
  * real player count, so a plain join's unset one is harmless).
  *
- * `%uuid-mini` (the name in small caps) is computed on every join but nothing reads it yet,
- * and `%uuid-level-progress` is read by startShop() but nothing writes it yet (GitHub
- * issue #33).
+ * `%uuid-mini` (the name in small caps) is computed on every join but nothing reads it yet.
  *
  * The commented-out block at the bottom is the OLD growth trigger (it calls
  * `"terrainGen-beta"`, which no longer exists). maxPlayers() replaced it, so it's only
@@ -123,7 +120,9 @@ process onJoin(override?: num) {
   declare global "%uuid_Saturate_icon": txt = COOLDOWN_ICONS[3];
 
   declare global "%uuid-mini": str = fontChanger("%default");
+  /** Total skill level (the sum of the five levels), which the shop's level locks compare against. Declared with no value, so it isn't reset here: XPCheck() recomputes it after a level-up and `@level` after a change, and until then a new player's is unset (GitHub issues #33 and #68). */
   declare global "%uuid-level-progress": num;
+  /** Multiplier on XPCheck()'s level-up threshold. Always 1: nothing else writes it yet (GitHub issue #80). */
   declare global "%uuid-level": num = 1;
 
   /** PvP damage this player has dealt / received that hasn't yet been "traded" for combat XP (see combatSkills()). */
@@ -224,9 +223,14 @@ process maxPlayers(override?: num) {
 
 /**
  * Per-player level-up loop, started by onJoin(); runs while the player is on the plot. Every
- * 10 seconds, for each skill whose XP has reached `1 + level`, it subtracts that cost and
- * raises the level by one (so at most one level per skill per check). Silent: nothing tells
- * the player (GitHub issue #77).
+ * 10 seconds, for each skill below level 10 whose XP has reached `(1 + level) * %uuid-level`,
+ * it subtracts `1 + level` and raises the level by one (so at most one level per skill per
+ * check). If anything levelled, it recomputes `%uuid-level-progress`, the total the shop
+ * unlocks against. Silent: nothing tells the player (GitHub issue #77).
+ *
+ * BUG (latent): the threshold is multiplied by `%uuid-level` but the subtraction isn't. It's
+ * harmless while `%uuid-level` is always 1. GitHub issue #80 suggests one loop over the skill
+ * names in place of the five copied lines, which fixes both at once.
  */
 process XPCheck() {
   line m: num;

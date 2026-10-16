@@ -1,13 +1,14 @@
 /**
- * STUB — the contents of shop #1, reached by right-clicking the `shop_base` opener
+ * The contents of shop #1, reached by right-clicking the `shop_base` opener
  * (playerevents/interaction/rightClick.tc -> shopMenus() -> startShop(1) -> here, via dynamic
- * dispatch on the name "shop1"). The body is empty, so the menu startShop() opened stays
- * blank. See GitHub issue #33.
+ * dispatch on the name "shop1"). Builds the global `shop1Items` table once and hands it to
+ * shopItems() (player/shop/shops.tc). Each entry is keyed by the total skill level that
+ * unlocks it: `display` is what the menu shows (items/shopDisplayItems.tcil), `real` is what
+ * a purchase should give (items/buyableItems.tcil) and `cost` is what it takes. One entry so
+ * far: a movement gem for 64 oak logs + 64 cobblestone, open from level 0.
  *
- * When filling this in, follow the menu pattern used everywhere else in the project:
- * build items, `.setTag(...)` the payload onto each one, and place them with
- * `player.setInventoryMenuItem(...)`. Note playerevents/inventory/clickMenuSlot.tc currently only
- * understands a `"command"` tag, so shop clicks need handling added there.
+ * Clicking an entry does nothing yet: playerevents/inventory/clickMenuSlot.tc only
+ * understands a `"command"` tag. See GitHub issue #33.
  */
 function shop1() {
   if !(var.exists(global shop1Items)) {

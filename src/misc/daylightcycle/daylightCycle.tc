@@ -193,7 +193,7 @@ function bar_color(DIST: num): str, str, num {
   else {return "red", "Create fog", 2;}
 }
 
-/** Developer readout for persec()'s status bar: each skill as `level-XP` from the player's `"%uuid_skills"` dict, one colour per skill. */
+/** Developer readout for persec()'s status bar: each skill as `level-XP` from the player's `"%uuid_skills"` dict, one colour per skill, then the total level (`%uuid-level-progress`). */
 function debugSkills(): txt {
   return s"<green>%entry(%uuid_skills,farming)-%entry(%uuid_skills,farming_XP)</green> <gray>%entry(%uuid_skills,mining)-%entry(%uuid_skills,mining_XP)</gray> <gold>%entry(%uuid_skills,forging)-%entry(%uuid_skills,forging_XP)</gold> <aqua>%entry(%uuid_skills,fishing)-%entry(%uuid_skills,fishing_XP)</aqua> <red>%entry(%uuid_skills,combat)-%entry(%uuid_skills,combat_XP)</red> Total: %var(%uuid-level-progress)";
 }
