@@ -18,4 +18,7 @@ playerevent clickMenuSlot {
     player.closeInventory();
     commandRunner(command, player.uuid, [command], getPermissions());
   }
+  if (event.clickedSlotItem.hasTag("realitemtobuy")) {
+    call index(event.clickedSlotItem.getTag("realitemtobuy") as str);
+  }
 }

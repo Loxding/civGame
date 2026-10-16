@@ -21,8 +21,8 @@ function shopMenus() {
 function startShop(shop: num) {
 
   line bar = s"%var(shop-level_%var(%uuid-level-progress))";
-
-  player.showInventoryMenu();
+  line a = litem("menuItems", "blank_slot");
+  player.showInventoryMenu(a, a, a, a, a, a, a, a, a);
   line name = player.mainHandItem.getName();
   player.setInventoryMenuName(s"<shadow:gray:0.75><white>%var(name)<space:22>%var(bar)</white></shadow>");
   player.removeInventoryMenuRow(2);
@@ -49,58 +49,42 @@ function startShop(shop: num) {
  * slot), so a cost split across stacks is undercounted. See GitHub issue #79.
  */
 function shopItems(items: dict[dict], funName: str) {
+  line count: num;
+  line inventoryItems = player.fullInventoryItems;
+  line inventoryItemsC1: list[item] = []; // Count = 1
+  line inventoryItemsMC: list[item] = []; // Max Count
+  for (line s of inventoryItems) {inventoryItemsC1.append(s.setStackSize(1));}
 
-  if (
-    var.exists(global "%var(funName)-%uuid-menuItems")
-    && var.exists(global "%var(funName)-%uuid-menuLevel")
-    && global "%uuid-level-progress" == global "%var(funName)-%uuid-menuLevel"
-  ) {
-    print("Using Loaded");
-    line count: num;
-    for (line i of global "%var(funName)-%uuid-menuItems" as list[item]) {
-      count++;
-      player.setInventoryMenuItem(count, i);
-    }
-  } else {
-    print("Menu Not Previously Loaded");
-    line count: num;
-    line inventoryItems = player.fullInventoryItems;
-    line inventoryItemsC1: list[item] = [];
-    for (line s of inventoryItems) {inventoryItemsC1.append(s.setStackSize(1));}
+  for (line k, line v of items) {
+    wait(2);
+    count++;
+    if (n"%var(k)" <= n"%var(%uuid-level-progress)") {
+      line iset: item = v["display"] as item;
+      iset = iset.addLore(s"<green>Requires</green> <strikethrough><gradient:white:gray:white><space:8><space:20></strikethrough>");
+      for (line i of v["cost"] as list[item]) {
+        line name = i.getMaterial(returnValue="Item Name (Golden Apple)");
+        line icon = i.getMaterial(returnValue="Item ID (golden_apple)");
+        line size = i.getStackSize();
+        line hasItem = "";
+        line singleItem: item = item.setStackSize(i, 1);
+        if (player.hasItem(singleItem)) {
+          line needed = num.max(0, size - (size - inventoryItems.get(inventoryItemsC1.find(singleItem)).getStackSize()));
+          if (needed >= size) {hasItem = "<green>%var(size)</green>/%var(size)";} else {hasItem = "<transition:gray:yellow:$amount>%var(needed)</transition>/%var(size)";}
+        } else {hasItem = "<red>0</red>/%var(size)";}
 
-    for (line k, line v of items) {
-      count++;
-      if (n"%var(k)" <= n"%var(%uuid-level-progress)") {
-        line iset: item = v["display"] as item;
-        iset = iset.addLore(s"<green>Requires</green> <strikethrough><gradient:white:gray:white><space:8><space:20></strikethrough>");
-        for (line i of v["cost"] as list[item]) {
-          line name = i.getMaterial(returnValue="Item Name (Golden Apple)");
-          line icon = i.getMaterial(returnValue="Item ID (golden_apple)");
-          line size = i.getStackSize();
-          line hasItem = "";
-          line singleItem: item = item.setStackSize(i, 1);
-          if (player.hasItem(singleItem)) {
-            line needed = num.max(0, size - (size - inventoryItems.get(inventoryItemsC1.find(singleItem)).getStackSize()));
-            if (needed >= size) {hasItem = "<green>%var(size)</green>/%var(size)";} else {hasItem = "<transition:gray:yellow:$amount>%var(needed)</transition>/%var(size)";}
-          } else {hasItem = "<red>0</red>/%var(size)";}
+        line mathy = n"%math(%math(1 / %var(size)) * %var(needed))";
+        line item_count = numFontChanger("%var(hasItem)", 22).replace("$amount", "%var(mathy)");
 
-          line mathy = n"%math(%math(1 / %var(size)) * %var(needed))";
-          line item_count = numFontChanger("%var(hasItem)", 22).replace("$amount", "%var(mathy)");
-
-          if (i.isBlock()) {
-            iset = iset.addLore(txt.parseExpression("<sprite:blocks:block/%var(icon)> %var(name)<gray> ⁼ %var(item_count)</gray>", allowed="Full"));
-          } else {
-            iset = iset.addLore(txt.parseExpression("<sprite:items:item/%var(icon)> %var(name)<gray> ⁼ %var(item_count)</gray>", allowed="Full"));
-          }
+        if (i.isBlock()) {
+          iset = iset.addLore(txt.parseExpression("<sprite:blocks:block/%var(icon)> %var(name)<gray> ⁼ %var(item_count)</gray>", allowed="Full"));
+        } else {
+          iset = iset.addLore(txt.parseExpression("<sprite:items:item/%var(icon)> %var(name)<gray> ⁼ %var(item_count)</gray>", allowed="Full"));
         }
-        iset = iset.addLore(s"<strikethrough><gradient:white:gray:white><space:20><space:20></strikethrough>");
-        player.setInventoryMenuItem(count, iset);
-      } else {
-        player.setInventoryMenuItem(count, item("red_stained_glass_pane").setName(s"<red>You must be level <dark_red>%var(k)</dark_red> to unlock this</red>"));
       }
+      iset = iset.addLore(s"<strikethrough><gradient:white:gray:white><space:20><space:20></strikethrough>").setTag("realitemtobuy", v["real"] as str);
+      player.setInventoryMenuItem(count, iset);
+    } else {
+      player.setInventoryMenuItem(count, item("red_stained_glass_pane").setName(s"<red>You must be level <dark_red>%var(k)</dark_red> to unlock this</red>"));
     }
-
-    global "%var(funName)-%uuid-menuItems" = player.inventoryMenuItems;
-    global "%var(funName)-%uuid-menuLevel" = global "%uuid-level-progress";
   }
 }

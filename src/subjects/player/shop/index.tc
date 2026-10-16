@@ -1,0 +1,33 @@
+function index(tag: str) {
+  if !(player.hasRoomForItem()) {notice(s"You don't have enough inventory space to trade.", 3); return;}
+
+  if !(var.exists(indexedItems)) {
+    declare global indexedItems: dict[list[item]] = {
+      "movement_gem": [litem("buyableItems", "movement_gem"), item("oak_log", 64), item("cobblestone", 64)]
+    };
+  }
+
+  line items: list[item] = indexedItems.get(tag) as list[item];
+
+  line boughtItem: item = items.pop(1);
+  line size: num = items.len();
+
+  line hasItems: num = 0;
+
+  for (line i of items) {
+    if (player.hasItem(i)) {
+      hasItems++;
+    } else {
+      notice(s"You don't have the right items to trade.", 3);
+      return;
+    }
+  }
+
+  if (size == hasItems) {
+    for (line i of items) {
+      player.removeItems(i);
+    }
+    player.giveItems(boughtItem);
+    notice(s"Successfully bought " + boughtItem.getName(), 5);
+  }
+}
