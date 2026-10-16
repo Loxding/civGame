@@ -32,19 +32,21 @@ function startShop(shop: num) {
   call "shop%var(shop)"();
 }
 
-function shopItems(items: dict[dict], name: str) {
+function shopItems(items: dict[dict], funName: str) {
 
   if (
-    var.exists(global "%var(name)-%uuid-menuItems")
-    && var.exists(global "%var(name)-%uuid-menuLevel")
-    && global "%uuid-level-progress" == global "%var(name)-%uuid-menuLevel"
+    var.exists(global "%var(funName)-%uuid-menuItems")
+    && var.exists(global "%var(funName)-%uuid-menuLevel")
+    && global "%uuid-level-progress" == global "%var(funName)-%uuid-menuLevel"
   ) {
+    print("Using Loaded");
     line count: num;
-    for (line i of global "%var(name)-%uuid-menuItems" as list[item]) {
+    for (line i of global "%var(funName)-%uuid-menuItems" as list[item]) {
       count++;
       player.setInventoryMenuItem(count, i);
     }
   } else {
+    print("Menu Not Previously Loaded");
     line count: num;
     line inventoryItems = player.fullInventoryItems;
     line inventoryItemsC1: list[item] = [];
@@ -54,7 +56,7 @@ function shopItems(items: dict[dict], name: str) {
       count++;
       if (n"%var(k)" <= n"%var(%uuid-level-progress)") {
         line iset: item = v["display"] as item;
-        iset = iset.addLore(s"<strikethrough><gradient:white:gray:white><space:20><space:20></strikethrough>").addLore(s"<green>Requires</green><gray>:</gray>");
+        iset = iset.addLore(s"<green>Requires</green> <strikethrough><gradient:white:gray:white><space:8><space:20></strikethrough>");
         for (line i of v["cost"] as list[item]) {
           line name = i.getMaterial(returnValue="Item Name (Golden Apple)");
           line icon = i.getMaterial(returnValue="Item ID (golden_apple)");
@@ -82,7 +84,7 @@ function shopItems(items: dict[dict], name: str) {
       }
     }
 
-    global "%var(name)-%uuid-menuItems" = player.inventoryMenuItems;
-    global "%var(name)-%uuid-menuLevel" = global "%uuid-level-progress";
+    global "%var(funName)-%uuid-menuItems" = player.inventoryMenuItems;
+    global "%var(funName)-%uuid-menuLevel" = global "%uuid-level-progress";
   }
 }
