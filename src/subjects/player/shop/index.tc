@@ -28,6 +28,12 @@ function index(tag: str) {
       player.removeItems(i);
     }
     player.giveItems(boughtItem);
-    notice(s"Successfully bought " + boughtItem.getName(), 5);
+
+    line itemName = boughtItem.getName();
+    line tmp = boughtItem.getLore();
+    tmp.insert(1, itemName);
+    line desc = tmp.joinStyled(s"\n");
+
+    notice(s"Successfully bought <hover:show_text:'%var(desc)'>" + itemName, 5);
   }
 }

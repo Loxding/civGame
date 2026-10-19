@@ -1,0 +1,42 @@
+function ITEMhotPocket(iitem: item) {
+  line contents: list[item] = iitem.getBundleContents();
+
+  if (contents == [] || global sec5 == 0) {return;}
+
+  line firstItem = contents.get(1);
+  line firstItem1 = firstItem.setStackSize(1);
+
+  if (firstItem1.equals(
+      item("potato"),
+      item("beef"),
+      item("chicken"),
+      item("mutton"),
+      item("porkchop"),
+      item("rabbit"),
+      item("cod"),
+      item("salmon"),
+      item("kelp")
+    )) {
+    line cooked: item;
+    if (firstItem1.equals(item("potato")))   {cooked = item("baked_potato");}
+    if (firstItem1.equals(item("beef")))     {cooked = item("cooked_beef");}
+    if (firstItem1.equals(item("chicken")))  {cooked = item("cooked_chicken");}
+    if (firstItem1.equals(item("mutton")))   {cooked = item("cooked_mutton");}
+    if (firstItem1.equals(item("porkchop"))) {cooked = item("cooked_porkchop");}
+    if (firstItem1.equals(item("rabbit")))   {cooked = item("cooked_rabbit");}
+    if (firstItem1.equals(item("cod")))      {cooked = item("cooked_cod");}
+    if (firstItem1.equals(item("salmon"))) {cooked = item("cooked_salmon");}
+    if (firstItem1.equals(item("kelp")))     {cooked = item("dried_kelp");}
+
+    line length = contents.len();
+    line lastItem = contents.get(length);
+    if (lastItem.setStackSize(1) == cooked) {contents.set(length, lastItem.setStackSize(lastItem.getStackSize() + 1));}
+    else {contents.append(cooked);}
+
+    line length = firstItem.getStackSize();
+    if (length == 1) {contents.remove(1);}
+    else {contents.set(1, firstItem.setStackSize(length - 1));}
+
+    player.setItemInSlot(iitem.setBundleContents(contents), player.fullInventoryItems.find(iitem));
+  }
+}

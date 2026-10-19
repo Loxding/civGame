@@ -20,4 +20,6 @@ function ITEMhouseBuilder() {
     }
     wait(3);
   } while (player.mainHandItem == eitem)
+
+  endthread;
 }

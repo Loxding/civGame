@@ -10,6 +10,6 @@ function createTabList() {
 
   declare global TAB_HEADER_TOP: str = "<gold>Society Simulator</gold> <gray>-</gray> <red><bold>Development Build</bold></red>\n%var(hr)";
   declare global TAB_HEADER_BOTTOM: str = "%var(hr)\n<gray>Whitelist:</gray> <green>Enabled</green>";
-  declare global TAB_FOOTER_TOP: str = "";
-  declare global TAB_FOOTER_BOTTOM: str = "";
+  declare global TAB_FOOTER_TOP: str = "Developed By <gradient:light_purple:white:aqua>LoadingYT</gradient>\n";
+  declare global TAB_FOOTER_BOTTOM: str = "Tested By:\n <gradient:yellow:gold>Yellowsam</gradient>, <gradient:light_purple:dark_purple>MythicalG0d</gradient>, <gradient:dark_aqua:aqua>MrSpiccce</gradient>, & <gradient:#F9801D:#FFAA00>andezhuoser</gradient>";
 }

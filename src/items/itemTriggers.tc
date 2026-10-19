@@ -23,3 +23,12 @@ function ITEM_TRIGGER(interactionType: str, iitem: item) {
   if (eitem.hasTag("movementgem")) {ITEMmovementGem();}
   if (eitem.hasTag("skillviewer")) {ITEMskillViewer();}
 }
+
+process TIMED_ITEMS() {
+
+  // ADD TIMED ITEMS BELOW THIS
+
+  for (line i of player.fullInventoryItems) {
+    if (i.hasTag("hotpocket")) {ITEMhotPocket(i);}
+  }
+}

@@ -1,0 +1,3 @@
+playerevent clickInventorySlot {
+  ITEM_TRIGGER("Inventory", event.clickedSlotItem);
+}
