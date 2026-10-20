@@ -21,9 +21,9 @@ process dayNightCycle() {
   /** Time of day, 0-24000, pushed to every player each second. Uppercase on purpose: @time and full regens write it too, and a lowercase `time` would be a different global (closed GitHub issue #30). */
   declare global TIME: num = 900;
 
-  /** 1 on the loops where TIMERS(2) fires, else 0. Written every loop; nothing reads it yet. */
+  /** 1 on the loops where TIMERS(2) fires, else 0: the tick the dynamic hot pocket (tag 4) cooks on, every 2 loops. */
   declare global sec2: num;
-  /** 1 on the loops where TIMERS(5) fires, else 0: the tick ITEMhotPocket() cooks on, every 5 loops. */
+  /** 1 on the loops where TIMERS(5) fires, else 0: the tick hot pockets with tags 1-3 cook on, every 5 loops. */
   declare global sec5: num;
 
   allPlayers.setBossBar(s"", 1, 1, 4, color="White", skyEffect="None");
