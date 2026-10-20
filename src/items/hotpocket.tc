@@ -1,4 +1,9 @@
 /**
+
+NOTE: Dear future Loading, change this, it sucks ass,
+there are too many if checks, and it hurts my head to look at,
+screw you–you lazy bum.
+
  * Hot pockets: bundles tagged `hotpocket` (items/buyableItems.tcil) that cook what's inside
  * them. TIMED_ITEMS() (items/itemTriggers.tc) calls this every second for each one in the
  * player's 36 hotbar/main-inventory slots, and it acts only on a tick from TIMERS() in
@@ -8,8 +13,8 @@
  * into the slot `find()` locates. Nothing tells the player it happened (GitHub issue #86
  * suggests a sound).
  *
- * The tag value picks what it takes: 1 (warm) food, 3 (really hot) ores, raw metals and
- * logs, 2 (semi-hot) and 4 (dynamic) both. Tag 4 takes the same items as tag 2, just
+ * The tag value picks what it takes: 1 (warm) food, 2 (really hot) ores, raw metals and
+ * logs, 3 (semi-hot) and 4 (dynamic) both. Tag 4 takes the same items as tag 3, just
  * faster. Each branch carries its own copy of the item lists and the take-one/add-one tail;
  * GitHub issue #83 suggests one raw->cooked table instead.
  *
@@ -20,7 +25,7 @@
 function ITEMhotPocket(iitem: item) {
   line contents: list[item] = iitem.getBundleContents();
 
-  if (contents == [] || global sec5 == 0 && global sec2 == 0) {return;}
+  if (contents == [] || (global sec5 == 0 && global sec2 == 0)) {return;}
 
   line firstItem = contents.get(1);
   line firstItem1 = firstItem.setStackSize(1);
@@ -58,42 +63,43 @@ function ITEMhotPocket(iitem: item) {
       else {contents.set(1, firstItem.setStackSize(length - 1));}
 
       player.setItemInSlot(iitem.setBundleContents(contents), player.fullInventoryItems.find(iitem));
+      return;
     }
 
-    if (iitem.hasTag("hotpocket", 3) && firstItem1.equals(
-        item("coal_ore"),
-        item("deepslate_coal_ore"),
-        item("raw_copper"),
-        item("copper_ore"),
-        item("deepslate_copper_ore"),
-        item("raw_iron"),
-        item("iron_ore"),
-        item("deepslate_iron_ore"),
-        item("raw_gold"),
-        item("gold_ore"),
-        item("deepslate_gold_ore"),
-        item("nether_gold_ore"),
-        item("ancient_debris"),
-        item("lapis_ore"),
-        item("deepslate_lapis_ore"),
-        item("redstone_ore"),
-        item("deepslate_redstone_ore"),
-        item("diamond_ore"),
-        item("deepslate_diamond_ore"),
-        item("emerald_ore"),
-        item("deepslate_emerald_ore"),
-        item("nether_quartz_ore")
-      ) || firstItem1.equals(
-        item("oak_log"),
-        item("spruce_log"),
-        item("birch_log"),
-        item("jungle_log"),
-        item("acacia_log"),
-        item("dark_oak_log"),
-        item("mangrove_log"),
-        item("cherry_log"),
-        item("pale_oak_log")
-      )) {
+    if (iitem.hasTag("hotpocket", 2) && (firstItem1.equals(
+          item("coal_ore"),
+          item("deepslate_coal_ore"),
+          item("raw_copper"),
+          item("copper_ore"),
+          item("deepslate_copper_ore"),
+          item("raw_iron"),
+          item("iron_ore"),
+          item("deepslate_iron_ore"),
+          item("raw_gold"),
+          item("gold_ore"),
+          item("deepslate_gold_ore"),
+          item("nether_gold_ore"),
+          item("ancient_debris"),
+          item("lapis_ore"),
+          item("deepslate_lapis_ore"),
+          item("redstone_ore"),
+          item("deepslate_redstone_ore"),
+          item("diamond_ore"),
+          item("deepslate_diamond_ore"),
+          item("emerald_ore"),
+          item("deepslate_emerald_ore"),
+          item("nether_quartz_ore")
+        ) || firstItem1.equals(
+          item("oak_log"),
+          item("spruce_log"),
+          item("birch_log"),
+          item("jungle_log"),
+          item("acacia_log"),
+          item("dark_oak_log"),
+          item("mangrove_log"),
+          item("cherry_log"),
+          item("pale_oak_log")
+        ))) {
       line cooked: item;
       if (firstItem1.equals(item("coal_ore"), item("deepslate_coal_ore")))                                            {cooked = item("coal");}
       if (firstItem1.equals(item("ancient_debris")))                                                                  {cooked = item("netherite_scrap");}
@@ -118,51 +124,52 @@ function ITEMhotPocket(iitem: item) {
       else {contents.set(1, firstItem.setStackSize(length - 1));}
 
       player.setItemInSlot(iitem.setBundleContents(contents), player.fullInventoryItems.find(iitem));
+      return;
     }
 
-    if (iitem.hasTag("hotpocket", 2) && firstItem1.equals(
-        item("coal_ore"),
-        item("deepslate_coal_ore"),
-        item("raw_copper"),
-        item("copper_ore"),
-        item("deepslate_copper_ore"),
-        item("raw_iron"),
-        item("iron_ore"),
-        item("deepslate_iron_ore"),
-        item("raw_gold"),
-        item("gold_ore"),
-        item("deepslate_gold_ore"),
-        item("nether_gold_ore"),
-        item("ancient_debris"),
-        item("lapis_ore"),
-        item("deepslate_lapis_ore"),
-        item("redstone_ore"),
-        item("deepslate_redstone_ore"),
-        item("diamond_ore"),
-        item("deepslate_diamond_ore"),
-        item("emerald_ore"),
-        item("deepslate_emerald_ore"),
-        item("nether_quartz_ore")
-      ) || firstItem1.equals(
-        item("oak_log"),
-        item("spruce_log"),
-        item("birch_log"),
-        item("jungle_log"),
-        item("acacia_log"),
-        item("dark_oak_log"),
-        item("mangrove_log"),
-        item("cherry_log"),
-        item("pale_oak_log"),
-        item("potato"),
-        item("beef"),
-        item("chicken"),
-        item("mutton"),
-        item("porkchop"),
-        item("rabbit"),
-        item("cod"),
-        item("salmon"),
-        item("kelp")
-      )) {
+    if (iitem.hasTag("hotpocket", 3) && (firstItem1.equals(
+          item("coal_ore"),
+          item("deepslate_coal_ore"),
+          item("raw_copper"),
+          item("copper_ore"),
+          item("deepslate_copper_ore"),
+          item("raw_iron"),
+          item("iron_ore"),
+          item("deepslate_iron_ore"),
+          item("raw_gold"),
+          item("gold_ore"),
+          item("deepslate_gold_ore"),
+          item("nether_gold_ore"),
+          item("ancient_debris"),
+          item("lapis_ore"),
+          item("deepslate_lapis_ore"),
+          item("redstone_ore"),
+          item("deepslate_redstone_ore"),
+          item("diamond_ore"),
+          item("deepslate_diamond_ore"),
+          item("emerald_ore"),
+          item("deepslate_emerald_ore"),
+          item("nether_quartz_ore")
+        ) || firstItem1.equals(
+          item("oak_log"),
+          item("spruce_log"),
+          item("birch_log"),
+          item("jungle_log"),
+          item("acacia_log"),
+          item("dark_oak_log"),
+          item("mangrove_log"),
+          item("cherry_log"),
+          item("pale_oak_log"),
+          item("potato"),
+          item("beef"),
+          item("chicken"),
+          item("mutton"),
+          item("porkchop"),
+          item("rabbit"),
+          item("cod"),
+          item("salmon"),
+          item("kelp")
+        ))) {
       line cooked: item;
       if (firstItem1.equals(item("coal_ore"), item("deepslate_coal_ore")))                                            {cooked = item("coal");}
       if (firstItem1.equals(item("ancient_debris")))                                                                  {cooked = item("netherite_scrap");}
@@ -196,53 +203,54 @@ function ITEMhotPocket(iitem: item) {
       else {contents.set(1, firstItem.setStackSize(length - 1));}
 
       player.setItemInSlot(iitem.setBundleContents(contents), player.fullInventoryItems.find(iitem));
+      return;
     }
   }
 
-  if (sec2 == 1) {
-    if (iitem.hasTag("hotpocket", 4) && firstItem1.equals(
-        item("coal_ore"),
-        item("deepslate_coal_ore"),
-        item("raw_copper"),
-        item("copper_ore"),
-        item("deepslate_copper_ore"),
-        item("raw_iron"),
-        item("iron_ore"),
-        item("deepslate_iron_ore"),
-        item("raw_gold"),
-        item("gold_ore"),
-        item("deepslate_gold_ore"),
-        item("nether_gold_ore"),
-        item("ancient_debris"),
-        item("lapis_ore"),
-        item("deepslate_lapis_ore"),
-        item("redstone_ore"),
-        item("deepslate_redstone_ore"),
-        item("diamond_ore"),
-        item("deepslate_diamond_ore"),
-        item("emerald_ore"),
-        item("deepslate_emerald_ore"),
-        item("nether_quartz_ore")
-      ) || firstItem1.equals(
-        item("oak_log"),
-        item("spruce_log"),
-        item("birch_log"),
-        item("jungle_log"),
-        item("acacia_log"),
-        item("dark_oak_log"),
-        item("mangrove_log"),
-        item("cherry_log"),
-        item("pale_oak_log"),
-        item("potato"),
-        item("beef"),
-        item("chicken"),
-        item("mutton"),
-        item("porkchop"),
-        item("rabbit"),
-        item("cod"),
-        item("salmon"),
-        item("kelp")
-      )) {
+  if (global sec2 == 1) {
+    if (iitem.hasTag("hotpocket", 4) && (firstItem1.equals(
+          item("coal_ore"),
+          item("deepslate_coal_ore"),
+          item("raw_copper"),
+          item("copper_ore"),
+          item("deepslate_copper_ore"),
+          item("raw_iron"),
+          item("iron_ore"),
+          item("deepslate_iron_ore"),
+          item("raw_gold"),
+          item("gold_ore"),
+          item("deepslate_gold_ore"),
+          item("nether_gold_ore"),
+          item("ancient_debris"),
+          item("lapis_ore"),
+          item("deepslate_lapis_ore"),
+          item("redstone_ore"),
+          item("deepslate_redstone_ore"),
+          item("diamond_ore"),
+          item("deepslate_diamond_ore"),
+          item("emerald_ore"),
+          item("deepslate_emerald_ore"),
+          item("nether_quartz_ore")
+        ) || firstItem1.equals(
+          item("oak_log"),
+          item("spruce_log"),
+          item("birch_log"),
+          item("jungle_log"),
+          item("acacia_log"),
+          item("dark_oak_log"),
+          item("mangrove_log"),
+          item("cherry_log"),
+          item("pale_oak_log"),
+          item("potato"),
+          item("beef"),
+          item("chicken"),
+          item("mutton"),
+          item("porkchop"),
+          item("rabbit"),
+          item("cod"),
+          item("salmon"),
+          item("kelp")
+        ))) {
       line cooked: item;
       if (firstItem1.equals(item("coal_ore"), item("deepslate_coal_ore")))                                            {cooked = item("coal");}
       if (firstItem1.equals(item("ancient_debris")))                                                                  {cooked = item("netherite_scrap");}
@@ -276,6 +284,7 @@ function ITEMhotPocket(iitem: item) {
       else {contents.set(1, firstItem.setStackSize(length - 1));}
 
       player.setItemInSlot(iitem.setBundleContents(contents), player.fullInventoryItems.find(iitem));
+      return;
     }
   }
 }
