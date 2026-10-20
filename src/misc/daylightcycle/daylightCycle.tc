@@ -13,13 +13,17 @@
  * of them (GitHub issue #37).
  *
  * While terrainGen() runs (`Generating == 1`) the loop pauses, holding an empty boss bar in
- * slot 4. Each second it also starts persec() for every player (the status-bar HUD).
+ * slot 4. Each second it also starts persec() for every player (the status-bar HUD),
+ * advances the TIMERS() counters behind `sec2`/`sec5`, and starts TIMED_ITEMS() for every
+ * player (items/itemTriggers.tc: the hot pockets).
  */
 process dayNightCycle() {
   /** Time of day, 0-24000, pushed to every player each second. Uppercase on purpose: @time and full regens write it too, and a lowercase `time` would be a different global (closed GitHub issue #30). */
   declare global TIME: num = 900;
 
+  /** 1 on the loops where TIMERS(2) fires, else 0. Written every loop; nothing reads it yet. */
   declare global sec2: num;
+  /** 1 on the loops where TIMERS(5) fires, else 0: the tick ITEMhotPocket() cooks on. Comes round every 6 loops, not 5 (GitHub issue #82). */
   declare global sec5: num;
 
   allPlayers.setBossBar(s"", 1, 1, 4, color="White", skyEffect="None");
@@ -206,6 +210,16 @@ function debugSkills(): txt {
   return s"<green>%entry(%uuid_skills,farming)-%entry(%uuid_skills,farming_XP)</green> <gray>%entry(%uuid_skills,mining)-%entry(%uuid_skills,mining_XP)</gray> <gold>%entry(%uuid_skills,forging)-%entry(%uuid_skills,forging_XP)</gold> <aqua>%entry(%uuid_skills,fishing)-%entry(%uuid_skills,fishing_XP)</aqua> <red>%entry(%uuid_skills,combat)-%entry(%uuid_skills,combat_XP)</red> Total: %var(%uuid-level-progress)";
 }
 
+/**
+ * Shared "every N loops" counter for dayNightCycle(), which calls it once per loop (about a
+ * second) and stores the result in `sec2`/`sec5`. Each `count` gets its own counter global,
+ * `"gameTime-<count>"`, created on first use. Returns 1 when the counter equals `count`,
+ * else 0. `"past-<count>"` is declared alongside it but never used.
+ *
+ * BUG: the counter resets only after passing `count` (to 0, not 1), so it cycles through
+ * `count + 1` values and returns 1 every `count + 1` calls: TIMERS(5) every 6 s. See GitHub
+ * issue #82.
+ */
 function TIMERS(count: num): num {
   if !(var.exists(global "gameTime-%var(count)")) {
     declare global "gameTime-%var(count)": num = 0;

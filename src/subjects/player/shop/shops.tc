@@ -16,7 +16,8 @@ function shopMenus() {
  * dispatch-by-name idiom the command router uses in cmds/commandParcer.tc.
  *
  * Until a new player's first level-up, `%uuid-level-progress` is unset, so the title looks
- * up `shop-level_` and shows no glyph. See GitHub issue #33.
+ * up `shop-level_` and shows no glyph. Setting it from the skills on join is part of
+ * GitHub issue #68.
  */
 function startShop(shop: num) {
 
@@ -34,16 +35,15 @@ function startShop(shop: num) {
  * player/shop/items.tc). Each table key is the total skill level that unlocks the entry. An
  * unlocked entry shows its `display` item with one lore line per `cost` item ("have/need",
  * green when covered, yellow by fraction otherwise, red when none). A locked one shows a red
- * pane naming the level. Slots are filled in table order from slot 1. The finished menu is
- * cached per player in `"<funName>-<uuid>-menuItems"` and reused while their total level
- * hasn't changed. `funName` is the shop function's name ("shop1"), which names those cache
- * globals. The two `print()` calls are leftover debug output.
+ * pane naming the level. Slots are filled in table order from slot 1, rebuilt with fresh
+ * counts on every open (the per-player menu cache was removed in fd6bbd7, closed GitHub
+ * issue #78). `funName` (the shop function's name, "shop1") is unused since then, and so is
+ * `inventoryItemsMC`.
  *
- * Nothing is bought yet: the display items carry no tag that clickMenuSlot reads, and the
- * entries' `real` item is never handed out (GitHub issue #33).
- *
- * BUG: the cache is keyed on level alone, so the "have" counts stay as they were when the
- * menu was first built until a skill levels up. See GitHub issue #78.
+ * Each unlocked entry is tagged `"realitemtobuy"` with its `real` key. Clicking it runs
+ * index() (player/shop/index.tc) through clickMenuSlot.tc. The menu isn't redrawn after a
+ * purchase, and index() charges from its own price list rather than this entry's `cost`
+ * (GitHub issue #81).
  *
  * BUG: the "have" count is the size of the first matching stack only (`find()` returns one
  * slot), so a cost split across stacks is undercounted. See GitHub issue #79.

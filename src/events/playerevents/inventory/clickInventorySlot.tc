@@ -1,3 +1,10 @@
+/**
+ * Routes clicks on a slot of the player's own inventory (not a custom menu; those go to
+ * clickMenuSlot.tc) to the held-item handlers (items/itemTriggers.tc) as interaction
+ * "Inventory", passing the clicked item. The click itself isn't cancelled. None of the
+ * handlers has an "Inventory" branch yet, but the house builder runs its preview loop for
+ * any interaction, so this is one more way to stack those loops (GitHub issue #75).
+ */
 playerevent clickInventorySlot {
   ITEM_TRIGGER("Inventory", event.clickedSlotItem);
 }

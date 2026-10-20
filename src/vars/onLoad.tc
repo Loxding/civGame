@@ -120,7 +120,7 @@ process onJoin(override?: num) {
   declare global "%uuid_Saturate_icon": txt = COOLDOWN_ICONS[3];
 
   declare global "%uuid-mini": str = fontChanger("%default");
-  /** Total skill level (the sum of the five levels), which the shop's level locks compare against. Declared with no value, so it isn't reset here: XPCheck() recomputes it after a level-up and `@level` after a change, and until then a new player's is unset (GitHub issues #33 and #68). */
+  /** Total skill level (the sum of the five levels), which the shop's level locks compare against. Declared with no value, so it isn't reset here: XPCheck() recomputes it after a level-up and `@level` after a change, and until then a new player's is unset (GitHub issue #68). */
   declare global "%uuid-level-progress": num;
   /** Multiplier on XPCheck()'s level-up threshold. Always 1: nothing else writes it yet (GitHub issue #80). */
   declare global "%uuid-level": num = 1;

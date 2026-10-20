@@ -4,8 +4,10 @@
  * far; nothing is built, and `interactionType`/`multi` are read but unused.
  *
  * BUG: the loop runs inside the calling event's thread with no "already previewing" check,
- * so every click, sneak or slot change while holding it starts another overlapping loop.
- * See GitHub issue #75.
+ * so every click, sneak, slot change or inventory click while holding it starts another
+ * overlapping loop. The trailing `endthread` only ends this loop's own event thread once it
+ * finishes; it doesn't stop the others, and it skips any ITEM_TRIGGER() handlers listed
+ * after this one. See GitHub issue #75.
  */
 function ITEMhouseBuilder() {
 

@@ -11,6 +11,10 @@
  * no name those commands act on the clicker, which is what @doctor's "(A)" row relies on,
  * but it also means clicking Kill/Kick in the @commands menu kills or kicks the clicker
  * (GitHub issue #62).
+ *
+ * Shop entries use a second tag: shopItems() (player/shop/shops.tc) tags each unlocked
+ * entry with `"realitemtobuy"` (its `real` key), and a click passes that to index()
+ * (player/shop/index.tc), which runs the purchase. The menu stays open afterwards.
  */
 playerevent clickMenuSlot {
   if (event.clickedSlotItem.hasTag("command")) {

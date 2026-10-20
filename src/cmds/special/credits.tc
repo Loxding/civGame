@@ -1,3 +1,9 @@
+/**
+ * `@credits` — work in progress. Opens an empty inventory menu. It isn't in the `commands`
+ * table (cmds/commandParcer.tc) yet, so typing it reports "does not exist". The credits text
+ * itself currently lives in the tab-list footer (TAB_FOOTER_TOP/BOTTOM in createTabList()).
+ * See GitHub issue #84.
+ */
 function credits() {
   player.showInventoryMenu();
 }

@@ -1,7 +1,8 @@
 /**
  * Shared dispatcher for the tagged tool items. Every interaction event passes in what kind
  * of interaction it was and which item was involved: "LC" (leftClick), "RC" (rightClick),
- * "Crouch" (sneak), "Slot" (changeSlot), "swapHands" and "Drop" (dropItem).
+ * "Crouch" (sneak), "Slot" (changeSlot), "swapHands", "Drop" (dropItem) and "Inventory"
+ * (clickInventorySlot, a click on the item inside the player's own inventory).
  *
  * Items tagged `nodrop` can't be dropped. Otherwise, if the item isn't on cooldown, the
  * interaction type and item are copied into `local` variables (thread-scoped, so the
@@ -24,6 +25,14 @@ function ITEM_TRIGGER(interactionType: str, iitem: item) {
   if (eitem.hasTag("skillviewer")) {ITEMskillViewer();}
 }
 
+/**
+ * The clock-driven counterpart to ITEM_TRIGGER(): items that act on their own rather than
+ * on an interaction. dayNightCycle() starts it once a second for every player (`For each in
+ * selection`), and it calls the matching handler for each tagged item in the player's 36
+ * hotbar/main-inventory slots (`fullInventoryItems`, so not the off hand or armour). Each
+ * handler decides from the TIMERS() globals (`sec2`, `sec5`) whether this second is one it
+ * acts on. Only hot pockets (ITEMhotPocket()) use it so far.
+ */
 process TIMED_ITEMS() {
 
   // ADD TIMED ITEMS BELOW THIS

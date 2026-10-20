@@ -1,3 +1,16 @@
+/**
+ * Buys a shop entry. clickMenuSlot.tc calls this with the clicked display item's
+ * `"realitemtobuy"` tag, which is the entry's `real` key from a `shopNItems` table (e.g.
+ * "movement_gem"). Needs a free inventory slot (Has Room For Item with no item checks for
+ * an empty slot). It looks the key up in `indexedItems`, built on first use, where each
+ * value is `[item to give, cost item, cost item, …]`. If the player has every cost item
+ * (DF's Has Item; whether that checks the stack amount is unverified), it removes them,
+ * gives the item and confirms with a hover showing its name and lore.
+ *
+ * BUG: these costs are a second copy of the shop table's `cost` and have already drifted
+ * (no acacia boat here), and a key missing from `indexedItems` "succeeds" with nothing
+ * given or taken. See GitHub issue #81.
+ */
 function index(tag: str) {
   if !(player.hasRoomForItem()) {notice(s"You don't have enough inventory space to trade.", 3); return;}
 

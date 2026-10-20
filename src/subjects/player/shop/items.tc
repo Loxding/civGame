@@ -3,12 +3,13 @@
  * (playerevents/interaction/rightClick.tc -> shopMenus() -> startShop(1) -> here, via dynamic
  * dispatch on the name "shop1"). Builds the global `shop1Items` table once and hands it to
  * shopItems() (player/shop/shops.tc). Each entry is keyed by the total skill level that
- * unlocks it: `display` is what the menu shows (items/shopDisplayItems.tcil), `real` is what
- * a purchase should give (items/buyableItems.tcil) and `cost` is what it takes. One entry so
- * far: a movement gem for 64 oak logs + 64 cobblestone, open from level 0.
+ * unlocks it: `display` is what the menu shows (items/shopDisplayItems.tcil), `real` is the
+ * key index() (player/shop/index.tc) looks up in its own `indexedItems` table to find what
+ * to give and charge, and `cost` is what the menu shows as the price. One entry so far: a
+ * movement gem for 64 oak logs + 64 cobblestone + an acacia boat, from total level 4.
  *
- * Clicking an entry does nothing yet: playerevents/inventory/clickMenuSlot.tc only
- * understands a `"command"` tag. See GitHub issue #33.
+ * BUG: the purchase charges `indexedItems`' cost, which has no acacia boat, not the `cost`
+ * shown here, so the boat is displayed but never taken. See GitHub issue #81.
  */
 function shop1() {
   if !(var.exists(global shop1Items)) {

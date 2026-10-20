@@ -10,11 +10,13 @@
  * `...vars` names and writes one global per pair, so e.g. the clock HUD in
  * misc/daylightcycle/daylightCycle.tc can just write `%var(clock_icon_middle)`.
  *
- * Returns the lore index the *next* call should start from, which is how a single item
- * with more glyphs than one call can name gets read in several passes: pass the previous
- * call's return value as `startIndex` (see loadClockIcons() and loadManaIcons() below).
- * Without `startIndex` it reads from the top and adds 1 to account for the 1-based index;
- * with it, `Additive` drops to 0 so the offsets don't double-count.
+ * Returns the lore index a *next* call should start from, so one item with more glyphs
+ * than one call can name could be read in several passes by passing the previous call's
+ * return value as `startIndex`. Without `startIndex` it reads from the top and adds 1 to
+ * account for the 1-based index; with it, `Additive` drops to 0 so the offsets don't
+ * double-count. No caller chains passes any more: since 8ef91b1 the large sets (clock,
+ * mana, shop level) use foxheadmaker_extraction_list() below, and the remaining callers
+ * (compass, shop, count10, skill bars) each make a single call from the top.
  *
  * Note the two inner `line items`/`line vars` declarations deliberately shadow the
  * parameters of the same name.
@@ -37,24 +39,13 @@ function foxheadmaker_extraction(headchar_item: item, ...vars: str, startIndex?:
 
 /**
  * @author TheFoxPlush, LoadingYT
- * Extracts icon characters from a font-head item's lore lines and binds each one to a
- * global named after the matching entry in `vars` (so e.g. passing "COOLDOWN_ICON" pairs
- * that name with the item's first lore line, "SECOND_ICON" with the second, etc.), letting
- * later code reference the icon glyph by name instead of the raw item/lore index.
+ * The list form of foxheadmaker_extraction() above: zips a font-head item's lore lines
+ * against `names`, in order, and writes one global per pair (`names[1]` gets the first lore
+ * line's glyph, and so on). Taking a list instead of variadic names means one call can
+ * cover a whole head, however many glyphs it has, so there's no `startIndex`, no chaining
+ * and no return value. Used by loadClockIcons(), loadManaIcons() and loadShopXPIcons().
  *
- * "Font heads" are custom-texture player heads whose glyphs are stored one per lore line
- * on a single item in items/icons.tcil. This zips that lore list against the variadic
- * `...vars` names and writes one global per pair, so e.g. the clock HUD in
- * misc/daylightcycle/daylightCycle.tc can just write `%var(clock_icon_middle)`.
- *
- * Returns the lore index the *next* call should start from, which is how a single item
- * with more glyphs than one call can name gets read in several passes: pass the previous
- * call's return value as `startIndex` (see loadClockIcons() and loadManaIcons() below).
- * Without `startIndex` it reads from the top and adds 1 to account for the 1-based index;
- * with it, `Additive` drops to 0 so the offsets don't double-count.
- *
- * Note the two inner `line items`/`line vars` declarations deliberately shadow the
- * parameters of the same name.
+ * The inner `line names` deliberately shadows the parameter of the same name.
  */
 function foxheadmaker_extraction_list(headchar_item: item, names: list[str]) {
   line items: list[txt] = headchar_item.getLore();
@@ -88,16 +79,17 @@ function loadIcons() {
 }
 
 /**
- * The clock HUD glyphs. Split across two calls because items/icons.tcil's `clock.png` head
- * carries more glyphs than one call names: the second pass resumes at `length`, the index
- * the first pass returned. Names follow the pattern daylightCycle.tc's clock() builds at
- * runtime — `clock_icon_start_<h1>`, `clock_icon_time_<h1><h2>`, `clock_icon_middle`,
- * `clock_icon_end_<00|15|30|45>` — so renaming one here silently breaks that lookup.
+ * The clock HUD glyphs from items/icons.tcil's `clock.png` head, named in lore order and
+ * read in one foxheadmaker_extraction_list() call. Names follow the pattern
+ * daylightCycle.tc's clock() builds at runtime — `clock_icon_start_<h1>`,
+ * `clock_icon_time_<h1><h2>`, `clock_icon_middle`, `clock_icon_end_<00|15|30|45>` — so
+ * renaming one here silently breaks that lookup.
  *
  * The texture's "2" decade is drawn 1,2,3,4. `time_24` is shown for the single step where
  * dayNightCycle()'s `wrap(0, 24020)` leaves TIME at 24000. The "0" that decade needs was
  * added as the head's 42nd glyph, which is why `time_20` sits out of order just before the
- * `end_*` names (closed GitHub issue #39). The two passes name 24 + 22 = 46 glyphs, matching the head's 46 lore lines.
+ * `end_*` names (closed GitHub issue #39). The list names 46 glyphs, matching the head's 46
+ * lore lines.
  */
 function loadClockIcons() {
 
@@ -122,7 +114,7 @@ function loadCompassIcons() {
   );
 }
 
-/** Shop UI glyphs, for the shop menus (player/shop/). Not referenced anywhere yet — the shop itself is still a stub, GitHub issue #33. */
+/** Shop UI glyphs, meant for the shop menus (player/shop/). Not referenced anywhere yet: the shop menus draw their title from the `shop-level_*` set instead. */
 function loadShopIcons() {
   foxheadmaker_extraction(litem("icons", "shop.png"),
     "shop_icon_1", "shop_icon_2", "shop_icon_3", "shop_icon_4", "shop_icon_5",
@@ -142,9 +134,9 @@ function loadCount10Icons() {
 
 /**
  * The mana bar glyphs: a left cap, fill, middle and right cap per frame, across 33 frames
- * of a fill animation (132 glyphs, matching the head's 132 lore lines). Needs six chained
- * passes over the same `mana-frame.png` head, each resuming from the previous pass's
- * returned index. Loaded but not referenced anywhere in src/ yet — there's no mana system
+ * of a fill animation (132 glyphs, matching the head's 132 lore lines), read from the
+ * `mana-frame.png` head in one foxheadmaker_extraction_list() call. Loaded but not
+ * referenced anywhere in src/ yet — there's no mana system
  * built on top of them (GitHub issue #50 sketches one).
  *
  * Frame numbering is octal-ish (…_07 is followed by …_10, not …_08), matching how the
@@ -192,8 +184,8 @@ function loadManaIcons() {
 
 /**
  * Shop level glyphs, one per level (51 in total, `shop-level_0` … `shop-level_50`). startShop()
- * (player/shop/shops.tc) shows the player's one in the shop menu's title. Extracted in passes of
- * 24, chained through the returned index.
+ * (player/shop/shops.tc) shows the player's one in the shop menu's title. Read in one
+ * foxheadmaker_extraction_list() call.
  */
 function loadShopXPIcons() {
   line names: list[str] = [
