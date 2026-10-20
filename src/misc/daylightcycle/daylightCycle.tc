@@ -23,7 +23,7 @@ process dayNightCycle() {
 
   /** 1 on the loops where TIMERS(2) fires, else 0. Written every loop; nothing reads it yet. */
   declare global sec2: num;
-  /** 1 on the loops where TIMERS(5) fires, else 0: the tick ITEMhotPocket() cooks on. Comes round every 6 loops, not 5 (GitHub issue #82). */
+  /** 1 on the loops where TIMERS(5) fires, else 0: the tick ITEMhotPocket() cooks on, every 5 loops. */
   declare global sec5: num;
 
   allPlayers.setBossBar(s"", 1, 1, 4, color="White", skyEffect="None");
@@ -213,22 +213,23 @@ function debugSkills(): txt {
 /**
  * Shared "every N loops" counter for dayNightCycle(), which calls it once per loop (about a
  * second) and stores the result in `sec2`/`sec5`. Each `count` gets its own counter global,
- * `"gameTime-<count>"`, created on first use. Returns 1 when the counter equals `count`,
- * else 0. `"past-<count>"` is declared alongside it but never used.
- *
- * BUG: the counter resets only after passing `count` (to 0, not 1), so it cycles through
- * `count + 1` values and returns 1 every `count + 1` calls: TIMERS(5) every 6 s. See GitHub
- * issue #82.
+ * `"gameTime-<count>"`, created on first use. The counter cycles through `0 … count - 1`
+ * (`maxCount`) and the function returns 1 when it reaches `maxCount`, so TIMERS(n) fires
+ * once every n calls. (It used to cycle through `count + 1` values, so TIMERS(5) fired every
+ * 6 s: closed GitHub issue #82.) `"past-<count>"` is declared alongside it but never used.
  */
 function TIMERS(count: num): num {
+
+  line maxCount = count - 1;
+
   if !(var.exists(global "gameTime-%var(count)")) {
     declare global "gameTime-%var(count)": num = 0;
     declare global "past-%var(count)": num = 0;
   }
 
   global "gameTime-%var(count)"++;
-  if (global "gameTime-%var(count)" > count) {global "gameTime-%var(count)" = 0;}
+  if (global "gameTime-%var(count)" > maxCount) {global "gameTime-%var(count)" = 0;}
 
-  if (global "gameTime-%var(count)" == count) {return 1;}
+  if (global "gameTime-%var(count)" == maxCount) {return 1;}
   else {return 0;}
 }

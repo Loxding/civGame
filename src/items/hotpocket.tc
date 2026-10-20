@@ -13,8 +13,7 @@
  *
  * BUG: only the first stack is ever considered, so once something this pocket can't cook
  * sits at the front, nothing behind it is cooked again. A pocket in the off hand is never
- * looked at. See GitHub issue #85. The `sec5` tick itself comes every 6 s, not 5 (GitHub
- * issue #82).
+ * looked at. See GitHub issue #85.
  */
 function ITEMhotPocket(iitem: item) {
   line contents: list[item] = iitem.getBundleContents();
