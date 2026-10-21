@@ -1,104 +1,3 @@
-/**
- * Tops up passive mobs (sheep/cow/chicken/pig) in Corner1..Corner2 up to a target count
- * (half of `safeDistance`), skipping the top-up entirely if there are already enough.
- * Started from dayNightCycle() at dawn (time 1000) and from `@passivemobs`.
- * Passes `0` for withinArea()'s playerCount param on purpose — see withinArea()'s doc
- * comment in worldgen/terrainGen.tc: 0 disables the growth-ring exclusion so mobs can
- * spawn anywhere in the current safe area, not just in a newly-grown ring.
- *
- * A spot is only used if the block under the first air is grass or dirt, which keeps mobs
- * off tree canopies (GitHub issue #6). Plants aren't air, though, so a column with grass or
- * flowers on it fails that check too, and a failed roll is skipped rather than retried —
- * each top-up spawns fewer mobs than `repeatFor`. See GitHub issue #60.
- */
-process spawnMobs(Corner1: loc, Corner2: loc) {
-
-  line repeatFor: num = (safeDistance * 0.5).ceil();
-
-  select entitiesByCondition(entity.hasTag("PassiveMob"));
-  if (game.selectionSize >= repeatFor) {return;}
-  repeatFor -= game.selectionSize;
-  select reset;
-
-  line location: loc;
-  line count: num;
-  line mobs: list[item] = [item("sheep_spawn_egg"), item("cow_spawn_egg"), item("chicken_spawn_egg"), item("pig_spawn_egg")];
-  line mobsLength: num = mobs.len();
-
-  repeat (repeatFor) {
-    wait(1);
-
-    do {
-      location = loc.random(Corner1, Corner2).align();
-    } while (withinArea(0, location) == 0)
-
-    while !(game.blockEquals(location, item("air"))) {
-      location = location.shiftOnAxis(1, coord="Y");
-    }
-
-    if (!game.blockEquals(location.shiftOnAxis(-1, coord="Y"), item("grass_block"), item("dirt"))) {continue;}
-
-    game.spawnMob(mobs[n"%random(1,%var(mobsLength))"], location);
-    entity.setTag("PassiveMob", 0);
-  }
-}
-
-/**
- * Same top-up pattern as spawnMobs() but for hostiles (zombie/skeleton/spider/creeper).
- * Each spawned mob gets a `no_burn_helmet` (see items/mobItems.tcil) so it survives into
- * daylight; dayNightCycle() strips that helmet off again at dawn so they burn normally.
- * Skeletons additionally get a bow. Started from dayNightCycle() at dusk (time 13000) and
- * from `@hostilemobs`.
- *
- * A spot whose block below is leaves is skipped (not retried), so hostiles don't spawn on
- * tree canopies (GitHub issue #6).
- *
- * Only zombies and skeletons burn in daylight, so spiders/creepers survive every dawn and
- * gradually take over the shared cap. See GitHub issue #46.
- */
-process spawnHostileMobs(Corner1: loc, Corner2: loc) {
-
-  line repeatFor: num = (safeDistance * 0.5).ceil();
-
-  select entitiesByCondition(entity.hasTag("HostileMob"));
-  if (game.selectionSize >= repeatFor) {return;}
-  repeatFor -= game.selectionSize;
-  select reset;
-
-  line location: loc;
-  line count: num;
-  line mobs: list[item] = [item("zombie_spawn_egg"), item("skeleton_spawn_egg"), item("spider_spawn_egg"), item("creeper_spawn_egg")];
-  line mobsLength: num = mobs.len();
-  line mob: item;
-  line handSlot: item;
-
-  repeat (repeatFor) {
-    wait(1);
-
-    do {
-      location = loc.random(Corner1, Corner2).align();
-    } while (withinArea(0, location) == 0)
-
-    while !(game.blockEquals(location, item("air"))) {
-      location = location.shiftOnAxis(1, coord="Y");
-    }
-
-    if (game.blockEquals(location.shiftOnAxis(-1, coord="Y"),
-        item("oak_leaves"), item("spruce_leaves"), item("birch_leaves"),
-        item("jungle_leaves"), item("acacia_leaves"), item("dark_oak_leaves"),
-        item("mangrove_leaves"), item("cherry_leaves"), item("pale_oak_leaves")
-      )) {continue;}
-
-    mob = mobs[n"%random(1,%var(mobsLength))"];
-    if (mob == item("skeleton_spawn_egg")) {handSlot = item("bow");} else {handSlot = item("air");}
-
-    game.spawnMob(mob, location);
-    entity.setTag("HostileMob", 0);
-    entity.setEquipmentItem(litem("mobItems", "no_burn_helmet"), slot="Head");
-    entity.setEquipmentItem(handSlot, slot="Main hand");
-  }
-}
-
 function lootTables() {
   declare global hostileArmor = {
     helmet:     [item("leather_helmet"),     item("iron_helmet"),     item("golden_helmet")],
@@ -139,7 +38,7 @@ process hostileSpawn(Corner1: loc, Corner2: loc) {
     };
   }
 
-  start spawnMobs_beta(Corner1, Corner2, hostileMobList, "HostileMob");
+  start spawnMobs(Corner1, Corner2, hostileMobList, "HostileMob");
 }
 
 process passiveSpawn(Corner1: loc, Corner2: loc) {
@@ -159,10 +58,10 @@ process passiveSpawn(Corner1: loc, Corner2: loc) {
     };
   }
 
-  start spawnMobs_beta(Corner1, Corner2, passiveMobList, "PassiveMob");
+  start spawnMobs(Corner1, Corner2, passiveMobList, "PassiveMob");
 }
 
-process spawnMobs_beta(Corner1: loc, Corner2: loc, mobDict: dict, tag: str) {
+process spawnMobs(Corner1: loc, Corner2: loc, mobDict: dict, tag: str) {
 
   line safeBlocks: list[item] = mobDict.get("safeBlocks") as list[item];
   mobDict.remove("safeBlocks");
@@ -230,5 +129,106 @@ process spawnMobs_beta(Corner1: loc, Corner2: loc, mobDict: dict, tag: str) {
     }
 
     select reset();
+  }
+}
+
+/**
+ * Tops up passive mobs (sheep/cow/chicken/pig) in Corner1..Corner2 up to a target count
+ * (half of `safeDistance`), skipping the top-up entirely if there are already enough.
+ * Started from dayNightCycle() at dawn (time 1000) and from `@passivemobs`.
+ * Passes `0` for withinArea()'s playerCount param on purpose — see withinArea()'s doc
+ * comment in worldgen/terrainGen.tc: 0 disables the growth-ring exclusion so mobs can
+ * spawn anywhere in the current safe area, not just in a newly-grown ring.
+ *
+ * A spot is only used if the block under the first air is grass or dirt, which keeps mobs
+ * off tree canopies (GitHub issue #6). Plants aren't air, though, so a column with grass or
+ * flowers on it fails that check too, and a failed roll is skipped rather than retried —
+ * each top-up spawns fewer mobs than `repeatFor`. See GitHub issue #60.
+ */
+process spawnMobs_legacy(Corner1: loc, Corner2: loc) {
+
+  line repeatFor: num = (safeDistance * 0.5).ceil();
+
+  select entitiesByCondition(entity.hasTag("PassiveMob"));
+  if (game.selectionSize >= repeatFor) {return;}
+  repeatFor -= game.selectionSize;
+  select reset;
+
+  line location: loc;
+  line count: num;
+  line mobs: list[item] = [item("sheep_spawn_egg"), item("cow_spawn_egg"), item("chicken_spawn_egg"), item("pig_spawn_egg")];
+  line mobsLength: num = mobs.len();
+
+  repeat (repeatFor) {
+    wait(1);
+
+    do {
+      location = loc.random(Corner1, Corner2).align();
+    } while (withinArea(0, location) == 0)
+
+    while !(game.blockEquals(location, item("air"))) {
+      location = location.shiftOnAxis(1, coord="Y");
+    }
+
+    if (!game.blockEquals(location.shiftOnAxis(-1, coord="Y"), item("grass_block"), item("dirt"))) {continue;}
+
+    game.spawnMob(mobs[n"%random(1,%var(mobsLength))"], location);
+    entity.setTag("PassiveMob", 0);
+  }
+}
+
+/**
+ * Same top-up pattern as spawnMobs() but for hostiles (zombie/skeleton/spider/creeper).
+ * Each spawned mob gets a `no_burn_helmet` (see items/mobItems.tcil) so it survives into
+ * daylight; dayNightCycle() strips that helmet off again at dawn so they burn normally.
+ * Skeletons additionally get a bow. Started from dayNightCycle() at dusk (time 13000) and
+ * from `@hostilemobs`.
+ *
+ * A spot whose block below is leaves is skipped (not retried), so hostiles don't spawn on
+ * tree canopies (GitHub issue #6).
+ *
+ * Only zombies and skeletons burn in daylight, so spiders/creepers survive every dawn and
+ * gradually take over the shared cap. See GitHub issue #46.
+ */
+process spawnHostileMobs_legacy(Corner1: loc, Corner2: loc) {
+
+  line repeatFor: num = (safeDistance * 0.5).ceil();
+
+  select entitiesByCondition(entity.hasTag("HostileMob"));
+  if (game.selectionSize >= repeatFor) {return;}
+  repeatFor -= game.selectionSize;
+  select reset;
+
+  line location: loc;
+  line count: num;
+  line mobs: list[item] = [item("zombie_spawn_egg"), item("skeleton_spawn_egg"), item("spider_spawn_egg"), item("creeper_spawn_egg")];
+  line mobsLength: num = mobs.len();
+  line mob: item;
+  line handSlot: item;
+
+  repeat (repeatFor) {
+    wait(1);
+
+    do {
+      location = loc.random(Corner1, Corner2).align();
+    } while (withinArea(0, location) == 0)
+
+    while !(game.blockEquals(location, item("air"))) {
+      location = location.shiftOnAxis(1, coord="Y");
+    }
+
+    if (game.blockEquals(location.shiftOnAxis(-1, coord="Y"),
+        item("oak_leaves"), item("spruce_leaves"), item("birch_leaves"),
+        item("jungle_leaves"), item("acacia_leaves"), item("dark_oak_leaves"),
+        item("mangrove_leaves"), item("cherry_leaves"), item("pale_oak_leaves")
+      )) {continue;}
+
+    mob = mobs[n"%random(1,%var(mobsLength))"];
+    if (mob == item("skeleton_spawn_egg")) {handSlot = item("bow");} else {handSlot = item("air");}
+
+    game.spawnMob(mob, location);
+    entity.setTag("HostileMob", 0);
+    entity.setEquipmentItem(litem("mobItems", "no_burn_helmet"), slot="Head");
+    entity.setEquipmentItem(handSlot, slot="Main hand");
   }
 }
