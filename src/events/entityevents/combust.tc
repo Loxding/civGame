@@ -1,7 +1,25 @@
+/**
+ * Creeper explosions only (despite the file name, this is the Entity Explode event, not
+ * Combust). The explosion itself isn't cancelled; the block damage is done by hand in
+ * creeperGoBoom().
+ */
 entityevent explode {
   if (entity.isType(item("creeper_spawn_egg"))) {start creeperGoBoom();}
 }
 
+/**
+ * Hand-made creeper block damage. Blocks the blast reached that have no collision box
+ * (plants, torches) are broken at once. Everything else it reached shows a crack animation
+ * for 5 s and is kept in the global `weakBlocks` meanwhile, and a second explosion that
+ * reaches a weak block breaks it and spawns its drops. Reads `event.affectedBlocks` from
+ * the explode event that started it.
+ *
+ * BUG: `weakBlocks.append(event.affectedBlocks)` adds the whole list as one nested element,
+ * so the weak-block check never matches a location, nothing is ever broken by a second
+ * explosion, and the per-location cleanup never removes the list, so `weakBlocks` grows
+ * with every explosion until the plot restarts. Once that's fixed, the weak-block drops may
+ * come out doubled (spawnItem plus Break Block's own drop). See GitHub issue #89.
+ */
 process creeperGoBoom() {
 
   if !(var.exists(global weakBlocks)) {

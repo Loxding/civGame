@@ -1,7 +1,16 @@
 /**
- * `@credits` — work in progress. Opens a menu of contributor heads, named by looking each
- * UUID up on Mojang's API. The credits text itself still lives in the tab-list footer
- * (TAB_FOOTER_TOP/BOTTOM in createTabList()). See GitHub issue #84.
+ * `@credits` — opens a three-row menu with one head per entry in the global `contributors`
+ * table (UUID -> name colours and rank badges), named by looking each UUID up on Mojang's
+ * profile API. This is the only place the credits are written: the tab-list footer that
+ * used to carry them is now empty (closed GitHub issue #84).
+ *
+ * The finished menu is cached in the global `creditsMenu`. The `blank_slot_hidden` pane put
+ * in its last slot marks it as complete, so a build that was cut short (the player closed
+ * the menu, or a lookup failed and closed it) isn't reused and is rebuilt on the next call.
+ * Both globals are unsaved, so each plot restart looks the names up again.
+ *
+ * The badges are the same five glyphs getRank() uses as rank icons, copied by hand; GitHub
+ * issue #90 suggests one shared table.
  */
 function credits() {
   if (var.exists(global creditsMenu) && global creditsMenu.contains(litem("menuItems", "blank_slot_hidden"))) {

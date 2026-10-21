@@ -1,9 +1,10 @@
 /**
  * One-time setup of the static header/footer text templates (declared as globals here so
  * tabUpdate() can freely re-read them every time it recomputes the tab list). Called once
- * from varsOnLoad(). The header is the plot title and whitelist status; the footer is the
- * credits (developer, then testers), with tabUpdate()'s empty `tab_footer_middle` between
- * the two halves. GitHub issue #84 suggests reusing the footer text for `@credits`.
+ * from varsOnLoad(). The header is the plot title and whitelist status. The footer is
+ * empty: both footer globals are `""` since ca3a276 moved the credits into `@credits`
+ * (cmds/default/credits.tc), and tabUpdate()'s `tab_footer_middle` is empty too. GitHub
+ * issue #90 suggests a footer line pointing players at `@credits`.
  */
 function createTabList() {
 
