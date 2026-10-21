@@ -1,0 +1,34 @@
+entityevent explode {
+  if (entity.isType(item("creeper_spawn_egg"))) {start creeperGoBoom();}
+}
+
+process creeperGoBoom() {
+
+  if !(var.exists(global weakBlocks)) {
+    declare global weakBlocks: list[loc] = [];
+  }
+
+  for (line i of weakBlocks) {
+    if (event.affectedBlocks.contains(i)) {
+      game.spawnItem(game.getBlockDrops(i) as item, i);
+      game.breakBlock(i);
+    }
+  }
+
+  weakBlocks.append(event.affectedBlocks);
+
+  line emptyList = [];
+  for (line l of event.affectedBlocks) {
+    if (game.getBlockCollisionShape(l) == emptyList) {
+      game.breakBlock(l);
+    }
+  }
+  for (line s of range(10, 0, -1)) {
+    allPlayers.displayBlockFracture(event.affectedBlocks, s);
+    wait(0.5, unit="Seconds");
+  }
+
+  for (line l of event.affectedBlocks) {
+    global weakBlocks.removeValue(l);
+  }
+}

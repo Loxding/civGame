@@ -1,3 +1,9 @@
+/**
+ * Armour pools for the hostile table's `lootTable` field: each key is an armour slot and each
+ * value the pieces spawnMobs() picks from, with a 1-in-10 roll per slot. Built into the global
+ * `hostileArmor` on the first hostile top-up after a plot start and never rebuilt, so an edit
+ * here only applies after a restart (GitHub issue #88).
+ */
 function lootTables() {
   declare global hostileArmor = {
     helmet:     [item("leather_helmet"),     item("iron_helmet"),     item("golden_helmet")],
@@ -7,16 +13,37 @@ function lootTables() {
   };
 }
 
+/**
+ * The blocks a mob may spawn on top of, one list per table (its `safeBlocks` entry).
+ * spawnMobs() checks the block under the first air above its random spot, so leaving leaves
+ * out is what keeps mobs off tree canopies (GitHub issue #6). Built once per plot start, like
+ * lootTables() (GitHub issue #88).
+ *
+ * BUG: plants aren't listed either, so every column with short grass or a flower on it is
+ * rejected, for hostiles as well as passive mobs. See GitHub issue #60.
+ */
 function canSpawnOnTable() {
   declare global safeBlocksPassive = [
-    item("grass_block")
+    item("grass_block"), item("dirt"), item("coarse_dirt"), item("rooted_dirt"), item("dirt_path")
   ];
 
   declare global safeBlocksHostile = [
-    item("grass_block"), item("deepslate"), item("stone")
+    item("grass_block"), item("deepslate"), item("stone"), item("dirt"), item("coarse_dirt"), item("rooted_dirt"), item("dirt_path")
   ];
 }
 
+/**
+ * Hostile top-up, started from dayNightCycle() at dusk (TIME 13000) and from `@hostilemobs`
+ * (and, by mistake, from `@help`: GitHub issue #87). Builds the global `hostileMobList` on
+ * first use and hands it to spawnMobs() with the `HostileMob` tag. Each entry is keyed by mob
+ * name (`<name>_spawn_egg` has to exist) and holds its `chance` weight (they add up to 1)
+ * plus optional equipment: fixed `head`/`chest`/`legs`/`feet`/`mainhand`/`offhand` items and a
+ * `lootTable` of random armour. The three mobs that burn in daylight wear the
+ * `no_burn_helmet`, which dayNightCycle() strips at dawn so they burn.
+ *
+ * BUG: the other five (spider, creeper, enderman, slime, witch, 41% of rolls) never burn,
+ * so they survive every dawn and gradually take over the shared cap. See GitHub issue #46.
+ */
 process hostileSpawn(Corner1: loc, Corner2: loc) {
 
   if !(var.exists(global safeBlocksHostile)) {call canSpawnOnTable();}
@@ -41,6 +68,11 @@ process hostileSpawn(Corner1: loc, Corner2: loc) {
   start spawnMobs(Corner1, Corner2, hostileMobList, "HostileMob");
 }
 
+/**
+ * Passive top-up, started from dayNightCycle() at dawn (TIME 1000) and from `@passivemobs`
+ * (and from `@help`, GitHub issue #87). Same table shape as hostileSpawn(), tagged
+ * `PassiveMob`: sheep, cow, chicken, pig, horse and rabbit, with no equipment.
+ */
 process passiveSpawn(Corner1: loc, Corner2: loc) {
 
   if !(var.exists(global safeBlocksPassive)) {call canSpawnOnTable();}
@@ -61,6 +93,24 @@ process passiveSpawn(Corner1: loc, Corner2: loc) {
   start spawnMobs(Corner1, Corner2, passiveMobList, "PassiveMob");
 }
 
+/**
+ * Shared top-up for both mob tables. Counts the entities already tagged `tag` and spawns the
+ * shortfall against a cap of half of `safeDistance` (rounded up), one per tick. Each goes at
+ * a random spot in Corner1..Corner2 that withinArea(0, …) puts inside the safe circle (0
+ * switches off its growth-ring exclusion), raised to the first air block, and only if the
+ * block below is in the table's `safeBlocks`. That entry is removed from this process's copy
+ * of the table first, so every remaining key is a mob.
+ *
+ * The mob is a weighted pick: `chances` holds the running total of the `chance` weights, and
+ * a roll from 0 to 1 in steps of 0.01 takes the first mob whose running total it doesn't
+ * exceed. The mob gets `tag` = 0, its fixed equipment, and a 1-in-10 roll per `lootTable`
+ * slot. GitHub issue #88 has a roll that doesn't rely on the weights adding up to exactly 1.
+ *
+ * BUG: a rejected spot is skipped, not retried, so each top-up falls short, by a lot now that
+ * plant-covered columns are rejected too (canSpawnOnTable()). See GitHub issue #60. The count
+ * is taken once up front, so overlapping runs each spawn the whole shortfall (GitHub issue
+ * #87).
+ */
 process spawnMobs(Corner1: loc, Corner2: loc, mobDict: dict, tag: str) {
 
   line safeBlocks: list[item] = mobDict.get("safeBlocks") as list[item];
@@ -133,17 +183,9 @@ process spawnMobs(Corner1: loc, Corner2: loc, mobDict: dict, tag: str) {
 }
 
 /**
- * Tops up passive mobs (sheep/cow/chicken/pig) in Corner1..Corner2 up to a target count
- * (half of `safeDistance`), skipping the top-up entirely if there are already enough.
- * Started from dayNightCycle() at dawn (time 1000) and from `@passivemobs`.
- * Passes `0` for withinArea()'s playerCount param on purpose — see withinArea()'s doc
- * comment in worldgen/terrainGen.tc: 0 disables the growth-ring exclusion so mobs can
- * spawn anywhere in the current safe area, not just in a newly-grown ring.
- *
- * A spot is only used if the block under the first air is grass or dirt, which keeps mobs
- * off tree canopies (GitHub issue #6). Plants aren't air, though, so a column with grass or
- * flowers on it fails that check too, and a failed roll is skipped rather than retried —
- * each top-up spawns fewer mobs than `repeatFor`. See GitHub issue #60.
+ * UNUSED since 2038040: the old hard-coded passive top-up (sheep/cow/chicken/pig), renamed
+ * rather than deleted when spawnMobs() replaced it. Nothing calls it or
+ * spawnHostileMobs_legacy() below; GitHub issue #88 suggests deleting both.
  */
 process spawnMobs_legacy(Corner1: loc, Corner2: loc) {
 
@@ -177,19 +219,7 @@ process spawnMobs_legacy(Corner1: loc, Corner2: loc) {
   }
 }
 
-/**
- * Same top-up pattern as spawnMobs() but for hostiles (zombie/skeleton/spider/creeper).
- * Each spawned mob gets a `no_burn_helmet` (see items/mobItems.tcil) so it survives into
- * daylight; dayNightCycle() strips that helmet off again at dawn so they burn normally.
- * Skeletons additionally get a bow. Started from dayNightCycle() at dusk (time 13000) and
- * from `@hostilemobs`.
- *
- * A spot whose block below is leaves is skipped (not retried), so hostiles don't spawn on
- * tree canopies (GitHub issue #6).
- *
- * Only zombies and skeletons burn in daylight, so spiders/creepers survive every dawn and
- * gradually take over the shared cap. See GitHub issue #46.
- */
+/** UNUSED since 2038040: the old hard-coded hostile top-up (zombie/skeleton/spider/creeper), replaced by hostileSpawn() and spawnMobs(). See spawnMobs_legacy() above and GitHub issue #88. */
 process spawnHostileMobs_legacy(Corner1: loc, Corner2: loc) {
 
   line repeatFor: num = (safeDistance * 0.5).ceil();

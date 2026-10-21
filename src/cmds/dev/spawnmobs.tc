@@ -1,4 +1,4 @@
-/** `@passivemobs` — manually tops up passive mobs (sheep/cow/chicken/pig) across the current play area. See entity/spawn.tc for the actual spawn logic. */
+/** `@passivemobs` — manually runs passiveSpawn() (sheep, cow, chicken, pig, horse, rabbit) across the current play area. See entity/spawn.tc for the actual spawn logic. */
 function passivemobs() {start passiveSpawn(PlaySpaceCorner1, PlaySpaceCorner2);}
-/** `@hostilemobs` — manually tops up hostile mobs (zombie/skeleton/spider/creeper), each fitted with a no-burn helmet + bow (skeletons). See entity/spawn.tc. */
+/** `@hostilemobs` — manually runs hostileSpawn(): eight weighted mob types, where the three that burn in daylight get a no-burn helmet and skeletons a bow. See entity/spawn.tc. */
 function hostilemobs() {start hostileSpawn(PlaySpaceCorner1, PlaySpaceCorner2);}
