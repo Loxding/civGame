@@ -43,7 +43,7 @@ function terrainGen(
   if (playerCount == 0) {
     select entitiesByCondition(entity.hasTag("HostileMob") || entity.hasTag("PassiveMob"));
     selectedEntity.remove();
-    select reset;
+    select reset();
     call clearMap();
     call genFloor();
   }

@@ -40,7 +40,7 @@ process dayNightCycle() {
     TIME += 20;
     TIME = TIME.wrap(0, 24020);
     if (TIME == 1000) {
-      start spawnMobs(PlaySpaceCorner1, PlaySpaceCorner2);
+      start passiveSpawn(PlaySpaceCorner1, PlaySpaceCorner2);
       select entitiesByCondition(entity.hasTag("HostileMob"));
       filter byCondition(selectedEntity.armorItems.contains(litem("mobItems", "no_burn_helmet")));
       selectedEntity.setEquipmentItem(item("air"), slot="Head");
@@ -48,7 +48,7 @@ process dayNightCycle() {
     }
 
     if (TIME == 13000) {
-      start spawnHostileMobs(PlaySpaceCorner1, PlaySpaceCorner2);
+      start hostileSpawn(PlaySpaceCorner1, PlaySpaceCorner2);
     }
 
     if (TIME == 6000) {spawnTrader();}

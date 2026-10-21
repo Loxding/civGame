@@ -98,3 +98,137 @@ process spawnHostileMobs(Corner1: loc, Corner2: loc) {
     entity.setEquipmentItem(handSlot, slot="Main hand");
   }
 }
+
+function lootTables() {
+  declare global hostileArmor = {
+    helmet:     [item("leather_helmet"),     item("iron_helmet"),     item("golden_helmet")],
+    chestplate: [item("leather_chestplate"), item("iron_chestplate"), item("golden_chestplate")],
+    leggings:   [item("leather_leggings"),   item("iron_leggings"),   item("golden_leggings")],
+    boots:      [item("leather_boots"),      item("iron_boots"),      item("golden_boots")]
+  };
+}
+
+function canSpawnOnTable() {
+  declare global safeBlocksPassive = [
+    item("grass_block")
+  ];
+
+  declare global safeBlocksHostile = [
+    item("grass_block"), item("deepslate"), item("stone")
+  ];
+}
+
+process hostileSpawn(Corner1: loc, Corner2: loc) {
+
+  if !(var.exists(global safeBlocksHostile)) {call canSpawnOnTable();}
+
+  if !(var.exists(global hostileArmor)) {call lootTables();}
+
+  if !(var.exists(global hostileMobList)) {
+    declare global hostileMobList = {
+      safeBlocks: safeBlocksHostile,
+
+      spider:          {chance: 0.1},
+      creeper:         {chance: 0.2},
+      enderman:        {chance: 0.05},
+      skeleton:        {chance: 0.2, lootTable: hostileArmor, head: litem("mobItems", "no_burn_helmet"), mainhand: item("bow")},
+      slime:           {chance: 0.04},
+      witch:           {chance: 0.02},
+      zombie:          {chance: 0.35, lootTable: hostileArmor, head: litem("mobItems", "no_burn_helmet")},
+      zombie_villager: {chance: 0.04, lootTable: hostileArmor, head: litem("mobItems", "no_burn_helmet")}
+    };
+  }
+
+  start spawnMobs_beta(Corner1, Corner2, hostileMobList, "HostileMob");
+}
+
+process passiveSpawn(Corner1: loc, Corner2: loc) {
+
+  if !(var.exists(global safeBlocksPassive)) {call canSpawnOnTable();}
+
+  if !(var.exists(global passiveMobList)) {
+    declare global passiveMobList = {
+      safeBlocks: safeBlocksPassive,
+
+      sheep:   {chance: 0.2},
+      cow:     {chance: 0.2},
+      chicken: {chance: 0.3},
+      pig:     {chance: 0.2},
+      horse:   {chance: 0.05},
+      rabbit:  {chance: 0.05}
+    };
+  }
+
+  start spawnMobs_beta(Corner1, Corner2, passiveMobList, "PassiveMob");
+}
+
+process spawnMobs_beta(Corner1: loc, Corner2: loc, mobDict: dict, tag: str) {
+
+  line safeBlocks: list[item] = mobDict.get("safeBlocks") as list[item];
+  mobDict.remove("safeBlocks");
+
+  line repeatFor: num = (safeDistance * 0.5).ceil();
+
+  select entitiesByCondition(entity.hasTag(tag));
+  if (game.selectionSize >= repeatFor) {return;}
+  repeatFor -= game.selectionSize;
+  select reset;
+
+  line keys: list[str] = mobDict.getKeys();
+  line values: list[dict] = mobDict.getValues() as list[dict];
+  line chances: list[num];
+
+  line count: num;
+  for (line a of values) {
+    count += a["chance"] as num;
+    chances.append(count);
+  }
+
+  line location: loc;
+  line count: num;
+
+  repeat (repeatFor) {
+    wait(1);
+
+    do {location = loc.random(Corner1, Corner2).align();} while (withinArea(0, location) == 0)
+
+    while !(game.blockEquals(location, item("air"))) {location = location.shiftOnAxis(1, coord="Y");}
+
+    if !(game.blockEquals(location.shiftOnAxis(-1, coord="Y"), safeBlocks as item)) {continue;}
+
+    line mobName: str = keys.get(1);
+    line mob: item = item("%var(mobName)_spawn_egg");
+    line selectedMobNum: num = n"%math(%random(0,100) * 0.01)";
+    for (line i of chances) {
+      if (selectedMobNum > i) {
+        mobName = keys.get(chances.find(i) + 1);
+        mob = item("%var(mobName)_spawn_egg");
+      }
+    }
+
+    game.spawnMob(mob, location);
+    select lastEntity();
+    entity.setTag(tag, 0);
+
+    line mobData: dict = mobDict[mobName] as dict;
+    if (mobData.hasKey("head")) {entity.setEquipmentItem(mobData["head"] as item, slot="Head");}
+    if (mobData.hasKey("chest")) {entity.setEquipmentItem(mobData["chest"] as item, slot="Body");}
+    if (mobData.hasKey("legs")) {entity.setEquipmentItem(mobData["legs"] as item, slot="Legs");}
+    if (mobData.hasKey("feet")) {entity.setEquipmentItem(mobData["feet"] as item, slot="Feet");}
+    if (mobData.hasKey("mainhand")) {entity.setEquipmentItem(mobData["mainhand"] as item, slot="Main hand");}
+    if (mobData.hasKey("offhand")) {entity.setEquipmentItem(mobData["offhand"] as item, slot="Off hand");}
+
+    if (mobData.hasKey("lootTable")) {
+      line table: dict[list] = mobData["lootTable"] as dict[list];
+
+      if (n"%random(1,10)" == 1 && table.hasKey("helmet")) { entity.setEquipmentItem(table["helmet"].randomize().get(1) as item, slot="Head");}
+      if (n"%random(1,10)" == 1 && table.hasKey("chestplate")) { entity.setEquipmentItem(table["chestplate"].randomize().get(1) as item, slot="Body");}
+      if (n"%random(1,10)" == 1 && table.hasKey("leggings")) { entity.setEquipmentItem(table["leggings"].randomize().get(1) as item, slot="Legs");}
+      if (n"%random(1,10)" == 1 && table.hasKey("boots")) { entity.setEquipmentItem(table["boots"].randomize().get(1) as item, slot="Feet");}
+      if (n"%random(1,10)" == 1 && table.hasKey("mainhand")) { entity.setEquipmentItem(table["mainhand"].randomize().get(1) as item, slot="Main hand");}
+      if (n"%random(1,10)" == 1 && table.hasKey("offhand")) { entity.setEquipmentItem(table["offhand"].randomize().get(1) as item, slot="Off hand");}
+    }
+
+    select reset();
+  }
+}
