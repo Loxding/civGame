@@ -1,0 +1,65 @@
+/**
+ * `@credits` — work in progress. Opens a menu of contributor heads, named by looking each
+ * UUID up on Mojang's API. The credits text itself still lives in the tab-list footer
+ * (TAB_FOOTER_TOP/BOTTOM in createTabList()). See GitHub issue #84.
+ */
+function credits() {
+  if (var.exists(global creditsMenu) && global creditsMenu.contains(litem("menuItems", "blank_slot_hidden"))) {
+    player.showInventoryMenu(global creditsMenu);
+    player.setInventoryMenuName(s"<shadow:dark_gray:1>Credits");
+    return;
+  } else {
+    var.purgeMatching("creditsMenu");
+  }
+
+  if !(var.exists(global contributors)) {
+    line badges = [
+      "<light_purple>♫</light_purple>",
+      "<red>♬</red>",
+      "<green>♪</green>",
+      "<aqua>♩</aqua>",
+      "<gold>⭐</gold>"
+    ];
+    declare global contributors: dict = {
+      "047047de-98a7-42c7-a537-1c60a54c0046": {colors: "gradient:light_purple:white:aqua", badges: "%index(badges,1) %index(badges,5)"}, // LoadingYT
+      "201ddb38-e919-4ea1-8b03-29ffeeb68e88": {colors: "white", badges: "%index(badges,4)"}, // Yellowsam
+      "e5482333-d658-4198-b864-d155c9ed58e1": {colors: "white", badges: "%index(badges,4)"}, // MythicalG0d
+      "e6351f72-b6c2-4be3-b1b0-aec812076960": {colors: "white", badges: "%index(badges,4)"}, // MrSpiccce
+      "042758b4-f0fc-4104-8524-02b4ec6dedf9": {colors: "white", badges: "%index(badges,4)"}, // andezhuoer
+    };
+  }
+
+  line a = litem("menuItems", "blank_slot");
+  line b: list[item] = [a, a, a, a, a, a, a, a, a];
+  line c: list[item] = [b, b, b].flatten();
+  player.showInventoryMenu(c);
+  player.setInventoryMenuName(s"Loading Profiles...");
+
+  line values = contributors.getValues();
+  line count: num;
+  for (line k, line v of contributors) {
+    count++;
+    line head = item("player_head").setHeadTexture(k);
+    line response: dict = var.getWebResponse("https://api.minecraftservices.com/minecraft/profile/lookup/%var(k)", method="Get");
+    line profile: dict = response["json"] as dict;
+
+    line currentData = values[count];
+
+    if ("%entry(profile,name)" == "0") {
+      notice(s"<hover:show_text:Failed to Load Player Names>Something went wrong.", 1);
+      player.closeInventory();
+      return;
+    }
+
+    line head = head
+    .setName(txt.parseExpression("<%entry(currentData,colors)>%entry(profile,name)</%entry(currentData,colors)> %entry(currentData,badges)"))
+    // .addLore(s"<strikethrough><space:30></strikethrough>")
+    // .addLore(s"<strikethrough><space:30></strikethrough>")
+    ;
+    player.setInventoryMenuItem(count, head);
+  }
+
+  player.setInventoryMenuItem(player.inventoryMenuItems.len(), litem("menuItems", "blank_slot_hidden"));
+  player.setInventoryMenuName(s"<shadow:dark_gray:1>Credits");
+  declare global creditsMenu = player.inventoryMenuItems;
+}
