@@ -1,0 +1,3 @@
+playerevent consumeItem {
+  ITEM_TRIGGER("eat", event.item);
+}

@@ -1,0 +1,35 @@
+function ITEmskillScroll() {
+  if (local interactionType == "eat") {
+
+    for (line k, line v of global "%uuid_skills") {
+      if (k.contains("_XP")) {break;}
+
+      if (v > 0) {
+        line amount = v * 0.1;
+        line "%var(k)_level" = txt.parseExpression("<shadow:dark_gray:1><transition:white:red:%var(amount)><key:enchantment.level.%var(v)></transition></shadow>", allowed="Full");
+      } else {
+        line "%var(k)_level" = s"<gray><shadow:dark_gray:1>No XP Yet</shadow></gray>";
+      }
+    }
+
+    line bar = s"\n<gray><shadow:dark_gray:1><strikethrough><space:28></strikethrough></shadow></gray>\n";
+
+    line farming: txt = s"ꜰᴀʀᴍɪɴɢ:   %var(farming_level)";
+    line mining: txt =  s"ᴍɪɴɪɴɢ:     %var(mining_level)";
+    line forging: txt = s"ꜰᴏʀɢɪɴɢ:   %var(forging_level)";
+    line fishing: txt = s"ꜰɪꜱʜɪɴɢ:   <b> </b>%var(fishing_level)";
+    line combat: txt =  s"ᴄᴏᴍʙᴀᴛ:    %var(combat_level)";
+
+    line allbars: txt = s"<white><shadow:gray:1>%var(farming)%var(bar)%var(mining)%var(bar)%var(forging)%var(bar)%var(fishing)%var(bar)%var(combat)</shadow></white>\n\n\n<dark_gray><shadow:gray:0.5>More Information On Skills In the Following Pages ----⏵";
+
+    line farming: txt = s"Harvest and plant crops to get farming XP, using more complex crops gives you more XP. \n[Add list of crops and their XP]";
+    line mining: txt =  s"Mine ores and stone to gain mining XP, better ores = more XP \n[Add list of ores and their XP]";
+    line forging: txt = s"Chop trees, break foliage to gain forging XP.";
+    line fishing: txt = s"Fish to get XP, not much else to say, this is pretty simple right now";
+    line combat: txt =  s"Fight players or mobs to gain combat XP\n" + txt.parseExpression("<%index(noticeColors,1)><b>!</b> Important <b>!</b></%index(noticeColors,1)>") + s"\nMurdering other players does not give XP if they don't attack you with equal force!";
+
+    line book = item("written_book").setBookText(allbars, farming, mining, forging, fishing, combat);
+
+    player.openBook(book);
+  }
+}

@@ -1,3 +1,4 @@
 .terracotta/
 .terracotta
 textures/*.ase
+textures/*.aseprite
