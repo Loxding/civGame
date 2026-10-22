@@ -66,6 +66,7 @@ function credits() {
     // .addLore(s"<strikethrough><space:30></strikethrough>")
     ;
     player.setInventoryMenuItem(count, head);
+    wait(1);
   }
 
   player.setInventoryMenuItem(player.inventoryMenuItems.len(), litem("menuItems", "blank_slot_hidden"));

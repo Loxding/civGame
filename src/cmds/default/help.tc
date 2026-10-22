@@ -17,7 +17,4 @@ function help(args: list[str]) {
   );
   player.setInventoryMenuName(s"ʜᴇʟᴘ ᴍᴇɴᴜ", align="Centered");
   player.removeInventoryMenuRow(2);
-
-  start passiveSpawn(PlaySpaceCorner1, PlaySpaceCorner2);
-  start hostileSpawn(PlaySpaceCorner1, PlaySpaceCorner2);
 }

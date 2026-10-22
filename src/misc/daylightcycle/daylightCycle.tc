@@ -47,9 +47,9 @@ process dayNightCycle() {
       select reset;
     }
 
-    if (TIME == 13000) {
-      start hostileSpawn(PlaySpaceCorner1, PlaySpaceCorner2);
-    }
+    if (TIME == 13000) {start hostileSpawn(PlaySpaceCorner1, PlaySpaceCorner2);}
+    if (TIME == 17500) {start hostileSpawn(PlaySpaceCorner1, PlaySpaceCorner2);}
+    if (TIME == 22000) {start hostileSpawn(PlaySpaceCorner1, PlaySpaceCorner2);}
 
     if (TIME == 6000) {spawnTrader();}
     if (TIME == 8000) {moveTrader();}

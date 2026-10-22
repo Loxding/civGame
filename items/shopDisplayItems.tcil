@@ -6,6 +6,11 @@
       "data": "{components:{\"minecraft:custom_data\":{PublicBukkitValues:{\"hypercube:nodrop\":1.0d}},\"minecraft:custom_name\":{extra:[{color:\"#FFDB98\",text:\"Movement Gem\"}],italic:0b,text:\"\"},\"minecraft:enchantment_glint_override\":0b,\"minecraft:enchantments\":{\"minecraft:vanishing_curse\":1},\"minecraft:lore\":[{bold:0b,color:\"white\",extra:[{color:\"gray\",text:\"Can be used to get around in\"}],italic:0b,obfuscated:0b,strikethrough:0b,text:\"\",underlined:0b},{bold:0b,color:\"white\",extra:[{color:\"gray\",text:\"a more efficent way.\"}],italic:0b,obfuscated:0b,strikethrough:0b,text:\"\",underlined:0b}],\"minecraft:max_stack_size\":1,\"minecraft:tooltip_display\":{hidden_components:[\"minecraft:enchantments\"]}},count:1,id:\"minecraft:amethyst_shard\"}",
       "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAzElEQVR4Xu2SMQrCQBQFcy1PYeMpbLyHoGewt/QYClZewQuk1ggL0wysyO7qNyEPXpGw+2dYftfNmdMom+Vx+KS+1ywG5ep71WHw83x/29Vim+r71QkTAHza96kGDo9b6vXQp05HwE+OADV4t76kjl8AMIMtwH/OAR6/gJfNAn5qCxSDSZiAwRZg2QzkuxhMwgQ80PXy+XwxmHig+3UBBngwQH9XP7nzNwJuTqgZmBgcLuAnbrZsuYQLEIsARsjnmydcgAD8OZiEC0w+L/y3134LnsOFAAAAAElFTkSuQmCC",
       "version": 4440
+    },
+    "warm_pocket_inedible": {
+      "data": "{components:{\"minecraft:custom_data\":{PublicBukkitValues:{\"hypercube:hotpocket\":1.0d}},\"minecraft:custom_name\":{extra:[{color:\"#995500\",extra:[\"Warm Pocket \",{color:\"gray\",text:\"(Inedible)\"}],text:\"\"}],italic:0b,text:\"\"},\"minecraft:lore\":[{bold:0b,color:\"white\",extra:[{color:\"gray\",text:\"Good For Cooking Food\"}],italic:0b,obfuscated:0b,strikethrough:0b,text:\"\",underlined:0b}],\"minecraft:tooltip_display\":{hidden_components:[\"minecraft:bundle_contents\"]}},count:1,id:\"minecraft:brown_bundle\"}",
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA70lEQVR4Xu2UsQkCMRhGbxILZxC0tXID4RobJxAbW1vBxs7eBawcwAmcwN4lTgx84D0IucTIfwY/eEUumu9x+bWq/onMYTFp3tnMhi34+ewxE1DhbVc7tK7HgxYU0nOeF53eCTxOa4dP5LyaOrjPczvHXEDxiWjNKypHYDsfNS8ux6VDB/NVi+xDaCagAkGR+3Xv0Fr7gudFx0xAhRw2oX0W6/nHV2AmEComFOAwlivAPx5eQfLP0VxAXwwJEAolD2NvBLpeRUggehjNBfTKfCIhWPx7AopEfEKEhcnFirkAQyEfKsxWrLDIx9cEis0TzGbEDU8ZKCUAAAAASUVORK5CYII=",
+      "version": 4440
     }
   },
   "lastEditedWithExtensionVersion": "0.0.6"

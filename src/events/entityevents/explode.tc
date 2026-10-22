@@ -34,6 +34,7 @@ process creeperGoBoom() {
   }
 
   weakBlocks.append(event.affectedBlocks);
+  weakBlocks = weakBlocks.flatten();
 
   line emptyList = [];
   for (line l of event.affectedBlocks) {

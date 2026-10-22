@@ -170,12 +170,12 @@ process spawnMobs(Corner1: loc, Corner2: loc, mobDict: dict, tag: str) {
     if (mobData.hasKey("lootTable")) {
       line table: dict[list] = mobData["lootTable"] as dict[list];
 
-      if (n"%random(1,10)" == 1 && table.hasKey("helmet")) { entity.setEquipmentItem(table["helmet"].randomize().get(1) as item, slot="Head");}
-      if (n"%random(1,10)" == 1 && table.hasKey("chestplate")) { entity.setEquipmentItem(table["chestplate"].randomize().get(1) as item, slot="Body");}
-      if (n"%random(1,10)" == 1 && table.hasKey("leggings")) { entity.setEquipmentItem(table["leggings"].randomize().get(1) as item, slot="Legs");}
-      if (n"%random(1,10)" == 1 && table.hasKey("boots")) { entity.setEquipmentItem(table["boots"].randomize().get(1) as item, slot="Feet");}
-      if (n"%random(1,10)" == 1 && table.hasKey("mainhand")) { entity.setEquipmentItem(table["mainhand"].randomize().get(1) as item, slot="Main hand");}
-      if (n"%random(1,10)" == 1 && table.hasKey("offhand")) { entity.setEquipmentItem(table["offhand"].randomize().get(1) as item, slot="Off hand");}
+      if (n"%random(1,16)" == 1 && table.hasKey("helmet")) { entity.setEquipmentItem(table["helmet"].randomize().get(1) as item, slot="Head");}
+      if (n"%random(1,16)" == 1 && table.hasKey("chestplate")) { entity.setEquipmentItem(table["chestplate"].randomize().get(1) as item, slot="Body");}
+      if (n"%random(1,16)" == 1 && table.hasKey("leggings")) { entity.setEquipmentItem(table["leggings"].randomize().get(1) as item, slot="Legs");}
+      if (n"%random(1,16)" == 1 && table.hasKey("boots")) { entity.setEquipmentItem(table["boots"].randomize().get(1) as item, slot="Feet");}
+      if (n"%random(1,16)" == 1 && table.hasKey("mainhand")) { entity.setEquipmentItem(table["mainhand"].randomize().get(1) as item, slot="Main hand");}
+      if (n"%random(1,16)" == 1 && table.hasKey("offhand")) { entity.setEquipmentItem(table["offhand"].randomize().get(1) as item, slot="Off hand");}
     }
 
     select reset();

@@ -1,0 +1,21 @@
+/**
+ * `@summon <mob> [amount]` — spawns `amount` (default 1, clamped to 1-50) of a mob at your
+ * feet. `<mob>` is the Minecraft id without the `_spawn_egg` suffix (`zombie`, `iron_golem`),
+ * built into a spawn egg the same way spawnMobs() in entity/spawn.tc does.
+ *
+ * The mobs get no `PassiveMob`/`HostileMob` tag, so they don't count toward spawnMobs()'s
+ * population cap and a full regen's tagged-mob cleanup leaves them alone.
+ */
+function summon(args: list[str]) {
+  if (args.len() < 2) {
+    notice(s"Usage: @summon <mob> [amount]", 3);
+    return;
+  }
+
+  line mobName: str = args[2].setCase(case="lowercase");
+  line amount: num = 1;
+  if (args.len() > 2) {amount = num.clamp(num.round(n"%index(args, 3)"), 1, 50);}
+
+  repeat (amount) {game.spawnMob(item("%var(mobName)_spawn_egg"), default.location);}
+  notice(s"Summoned %var(amount) %var(mobName)", 5);
+}
