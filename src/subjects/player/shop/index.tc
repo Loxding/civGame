@@ -16,6 +16,7 @@ function index(tag: str) {
 
   if !(var.exists(indexedItems)) {
     declare global indexedItems: dict[list[item]] = {
+      "skill_scroll": [litem("buyableItems", "skill_scroll"), item("paper", 8), item("copper_nugget")],
       "warm_pocket_inedible": [litem("buyableItems", "warm_pocket_inedible"), item("leather", 8), item("smoker")],
       "movement_gem": [litem("buyableItems", "movement_gem"), item("oak_log", 64), item("cobblestone", 32), item("coal", 16)]
     };

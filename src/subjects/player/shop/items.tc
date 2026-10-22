@@ -14,8 +14,9 @@
 function shop1() {
   if !(var.exists(global shop1Items)) {
     declare global shop1Items: dict[dict] = {
-      "2": {display: litem("shopDisplayItems", "warm_pocket_inedible"), real: "warm_pocket_inedible", cost: [item("leather", 8), item("smoker")]},
-      "8": {display: litem("shopDisplayItems", "movement_gem"), real: "movement_gem", cost: [item("oak_log", 64), item("cobblestone", 32), item("coal", 16)]},
+      "3": {display: litem("shopDisplayItems", "skill_scroll"), real: "skill_scroll", cost: [item("paper", 8), item("copper_nugget")]},
+      "8": {display: litem("shopDisplayItems", "warm_pocket_inedible"), real: "warm_pocket_inedible", cost: [item("leather", 8), item("smoker")]},
+      "12": {display: litem("shopDisplayItems", "movement_gem"), real: "movement_gem", cost: [item("oak_log", 64), item("cobblestone", 32), item("coal", 16)]},
     };
   }
   call shopItems(shop1Items, "shop1");

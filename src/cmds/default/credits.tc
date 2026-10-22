@@ -29,12 +29,13 @@ function credits() {
       "<aqua>♩</aqua>",
       "<gold>⭐</gold>"
     ];
+
     declare global contributors: dict = {
-      "047047de-98a7-42c7-a537-1c60a54c0046": {colors: "gradient:light_purple:white:aqua", badges: "%index(badges,1) %index(badges,5)"}, // LoadingYT
-      "201ddb38-e919-4ea1-8b03-29ffeeb68e88": {colors: "white", badges: "%index(badges,4)"}, // Yellowsam
-      "e5482333-d658-4198-b864-d155c9ed58e1": {colors: "white", badges: "%index(badges,4)"}, // MythicalG0d
-      "e6351f72-b6c2-4be3-b1b0-aec812076960": {colors: "white", badges: "%index(badges,4)"}, // MrSpiccce
-      "042758b4-f0fc-4104-8524-02b4ec6dedf9": {colors: "white", badges: "%index(badges,4)"}, // andezhuoer
+      "047047de-98a7-42c7-a537-1c60a54c0046": {colors: "gradient:light_purple:white:aqua", badges: "%index(badges,1) %index(badges,5)", role: s"%var(ranks-owner)"}, // LoadingYT
+      "201ddb38-e919-4ea1-8b03-29ffeeb68e88": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // Yellowsam
+      "e5482333-d658-4198-b864-d155c9ed58e1": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // MythicalG0d
+      "e6351f72-b6c2-4be3-b1b0-aec812076960": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // MrSpiccce
+      "042758b4-f0fc-4104-8524-02b4ec6dedf9": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // andezhuoer
     };
   }
 
@@ -62,6 +63,7 @@ function credits() {
 
     line head = head
     .setName(txt.parseExpression("<%entry(currentData,colors)>%entry(profile,name)</%entry(currentData,colors)> %entry(currentData,badges)"))
+    .addLore(s"<i>%entry(currentData,role)</i>")
     // .addLore(s"<strikethrough><space:30></strikethrough>")
     // .addLore(s"<strikethrough><space:30></strikethrough>")
     ;

@@ -76,6 +76,8 @@ function loadIcons() {
   call loadShopXPIcons();
 
   call loadSkillIcons();
+
+  call loadRankIcons();
 }
 
 /**
@@ -208,5 +210,11 @@ function loadSkillIcons() {
   foxheadmaker_extraction(litem("icons", "skill-levels.png"),
     "skill-s_f", "skill-m_f", "skill-l_f",
     "skill-s_e", "skill-m_e", "skill-l_e",
+  );
+}
+
+function loadRankIcons() {
+  foxheadmaker_extraction(litem("icons", "ranks.png"),
+    "ranks-tester", "ranks-builder", "ranks-dev", "ranks-owner"
   );
 }
