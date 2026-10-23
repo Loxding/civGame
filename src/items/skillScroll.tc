@@ -1,3 +1,19 @@
+/**
+ * Skill scroll (items tagged `skillscroll`, a one-use edible item sold in shop 1). Eating it
+ * ("eat", from `playerevent consumeItem`) opens a written book: a first page with each
+ * skill's level from `"%uuid_skills"` as a roman numeral (tinted from white toward red as
+ * it nears 10), then one page per skill on how to earn its XP. A skill at level 0 reads
+ * "No XP Yet", even if it has XP towards level 1.
+ *
+ * The loop tells levels from XP entries by stopping at the first key containing `_XP`, so it
+ * relies on onJoin() declaring the five levels before the five XP entries. The roman numeral
+ * uses `<key:…>` (the keybind tag) with a translation key. That most likely displays because
+ * the client translates a keybind name it doesn't know (unverified); `<lang:…>` is the
+ * translation tag proper.
+ * GitHub issue #80 suggests one shared list of skill names; #77 has a progress readout.
+ * (The `ITEm` capitalisation differs from the other `ITEM<name>()` handlers; the call in
+ * ITEM_TRIGGER() matches it.)
+ */
 function ITEmskillScroll() {
   if (local interactionType == "eat") {
 

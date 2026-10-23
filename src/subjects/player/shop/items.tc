@@ -5,11 +5,13 @@
  * shopItems() (player/shop/shops.tc). Each entry is keyed by the total skill level that
  * unlocks it: `display` is what the menu shows (items/shopDisplayItems.tcil), `real` is the
  * key index() (player/shop/index.tc) looks up in its own `indexedItems` table to find what
- * to give and charge, and `cost` is what the menu shows as the price. One entry so far: a
- * movement gem for 64 oak logs + 64 cobblestone + an acacia boat, from total level 4.
+ * to give and charge, and `cost` is what the menu shows as the price. Three entries: a skill
+ * scroll (level 3), a warm pocket (level 8) and a movement gem (level 12).
  *
- * BUG: the purchase charges `indexedItems`' cost, which has no acacia boat, not the `cost`
- * shown here, so the boat is displayed but never taken. See GitHub issue #81.
+ * BUG: every price here is copied by hand into index()'s `indexedItems`, which is what a
+ * purchase actually charges. The two match today, but nothing keeps them in step, and a
+ * `real` key missing there is handed out free with nothing given. Both tables are cached
+ * until a plot restart. See GitHub issue #81.
  */
 function shop1() {
   if !(var.exists(global shop1Items)) {

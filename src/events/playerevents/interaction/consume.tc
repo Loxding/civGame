@@ -1,3 +1,4 @@
+/** Routes a finished eat/drink to the held-item handlers (items/itemTriggers.tc) as interaction "eat", passing the consumed item. Only the skill scroll reacts to it so far. */
 playerevent consumeItem {
   ITEM_TRIGGER("eat", event.item);
 }

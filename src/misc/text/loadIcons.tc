@@ -16,7 +16,7 @@
  * account for the 1-based index; with it, `Additive` drops to 0 so the offsets don't
  * double-count. No caller chains passes any more: since 8ef91b1 the large sets (clock,
  * mana, shop level) use foxheadmaker_extraction_list() below, and the remaining callers
- * (compass, shop, count10, skill bars) each make a single call from the top.
+ * (compass, shop, count10, skill bars, ranks) each make a single call from the top.
  *
  * Note the two inner `line items`/`line vars` declarations deliberately shadow the
  * parameters of the same name.
@@ -78,6 +78,8 @@ function loadIcons() {
   call loadSkillIcons();
 
   call loadRankIcons();
+
+  call loadFunnyIcons();
 }
 
 /**
@@ -213,8 +215,13 @@ function loadSkillIcons() {
   );
 }
 
+/** The four rank glyphs from the `ranks.png` head. Used only by @credits so far, for each contributor's role line (cmds/default/credits.tc); nametags, chat and the tab list still use getRank()'s unicode icons (GitHub issue #90). */
 function loadRankIcons() {
   foxheadmaker_extraction(litem("icons", "ranks.png"),
     "ranks-tester", "ranks-builder", "ranks-dev", "ranks-owner"
   );
+}
+
+function loadFunnyIcons() {
+  foxheadmaker_extraction(litem("icons", "twitter-verified.png"), "twitter-verified");
 }

@@ -3,11 +3,8 @@
  * rows pattern as @doctor/@gamemode, but every slot is filler (`blank_slot`); no help
  * content is ever placed in it. items/helpMenu.tcil exists as an
  * item library for this screen, but it contains zero items, so there's nothing to wire up
- * yet. See GitHub issue #17 for building it from the `commands` table instead.
- *
- * BUG: it also starts both mob top-ups (passiveSpawn()/hostileSpawn()), apparently a test
- * hook. `@help` is permLvl 0, so any player can spawn burn-proof hostiles in daylight, and
- * each quick repeat spawns the whole shortfall again, past the cap. See GitHub issue #87.
+ * yet. See GitHub issue #17 for building it from the `commands` table instead. (It used to
+ * start both mob top-ups as well, closed GitHub issue #87.)
  */
 function help(args: list[str]) {
   line a = litem("menuItems", "blank_slot");

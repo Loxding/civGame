@@ -1,16 +1,25 @@
 /**
- * `@credits` — opens a three-row menu with one head per entry in the global `contributors`
- * table (UUID -> name colours and rank badges), named by looking each UUID up on Mojang's
- * profile API. This is the only place the credits are written: the tab-list footer that
- * used to carry them is now empty (closed GitHub issue #84).
+ * `@credits` — opens a menu with one head per entry in the global `contributors` table
+ * (UUID -> name colours, badges, and a `role` lore line drawn from the `ranks-*` glyphs that
+ * loadRankIcons() loads), named by looking each UUID up on Mojang's profile API. It starts
+ * at one row and gains a row for every nine heads. This is the only place the credits are
+ * written: the tab-list footer that used to carry them is now empty (closed GitHub issue #84).
  *
- * The finished menu is cached in the global `creditsMenu`. The `blank_slot_hidden` pane put
- * in its last slot marks it as complete, so a build that was cut short (the player closed
- * the menu, or a lookup failed and closed it) isn't reused and is rebuilt on the next call.
- * Both globals are unsaved, so each plot restart looks the names up again.
+ * A lookup that returns an `errorMessage` stops the build straight away. One that comes back
+ * with no name is retried up to five more times, a second apart, before giving up. Either way
+ * the menu is closed with a notice.
  *
- * The badges are the same five glyphs getRank() uses as rank icons, copied by hand; GitHub
- * issue #90 suggests one shared table.
+ * The finished menu is cached in the global `creditsMenu`, with a `creditsgenerated` tag on
+ * its first head marking it complete, so a build that was cut short isn't reused and is
+ * rebuilt on the next call. Both globals are unsaved, so each plot restart looks the names
+ * up again.
+ *
+ * The first five badges are the rank icons getRank() uses, copied by hand; the last two are
+ * credit-only. GitHub issue #90 suggests one shared rank table.
+ *
+ * BUG (latent): the cached path adds at most one extra row, so past 18 contributors the
+ * rest don't appear when the menu is reopened. The build loop can also write into, and then
+ * cache, a different menu the player opened mid-build. See GitHub issue #92.
  */
 function credits() {
   if (var.exists(global creditsMenu) && global creditsMenu[1].hasTag("creditsgenerated", 1)) {
@@ -40,12 +49,14 @@ function credits() {
       "<aqua>♩</aqua>",
       "<gold>⭐</gold>",
 
+      "<#ACFFAC>⏏</#ACFFAC>", // sponsor
+
       "<#00AAAA>✎</#00AAAA>", // Quality Feedback
-      "<#5555FF>✉</#5555FF>" // Bug report
+      "<#5555FF>✉</#5555FF>", // Bug report
     ];
 
     declare global contributors: dict = {
-      "047047de-98a7-42c7-a537-1c60a54c0046": {colors: "gradient:light_purple:white:aqua", badges: "%index(badges,1) %index(badges,5) %index(badges,6) %index(badges,7)", role: s"%var(ranks-owner)"}, // LoadingYT
+      "047047de-98a7-42c7-a537-1c60a54c0046": {colors: "gradient:light_purple:white:aqua", badges: "%index(badges,1)", role: s"%var(ranks-owner)"}, // LoadingYT
       "201ddb38-e919-4ea1-8b03-29ffeeb68e88": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // Yellowsam
       "e5482333-d658-4198-b864-d155c9ed58e1": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // MythicalG0d
       "e6351f72-b6c2-4be3-b1b0-aec812076960": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // MrSpiccce

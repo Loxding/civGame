@@ -13,6 +13,11 @@
  * source that ranking from. Not a bug — just not wired up yet.
  */
 function getRank() {
+
+  if !(var.exists(global sponsors)) {
+    declare global sponsors = [];
+  }
+
   declare global "%uuid_COLOR_1": str = "#ffffff";
   declare global "%uuid_COLOR_2": str = "#ffffff";
   declare global "%uuid_ICON_BEFORE": str = "";
@@ -21,6 +26,11 @@ function getRank() {
   if (player.hasVIP()) {
     global "%uuid_COLOR_1" = "#FFAA00";
     global "%uuid_ICON_BEFORE" = "<gold>⭐</gold> ";
+  }
+
+  if (sponsors.contains("%uuid")) {
+    global "%uuid_COLOR_1" = "#ACFFAC";
+    global "%uuid_ICON_BEFORE" = "<#ACFFAC>⏏</#ACFFAC> ";
   }
 
   if (player.hasPlotPermission(permission="Whitelisted")) {

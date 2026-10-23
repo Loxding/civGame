@@ -1,8 +1,9 @@
 /**
  * Shared dispatcher for the tagged tool items. Every interaction event passes in what kind
  * of interaction it was and which item was involved: "LC" (leftClick), "RC" (rightClick),
- * "Crouch" (sneak), "Slot" (changeSlot), "swapHands", "Drop" (dropItem) and "Inventory"
- * (clickInventorySlot, a click on the item inside the player's own inventory).
+ * "Crouch" (sneak), "Slot" (changeSlot), "swapHands", "Drop" (dropItem), "Inventory"
+ * (clickInventorySlot, a click on the item inside the player's own inventory) and "eat"
+ * (consumeItem, fired once the item has been eaten).
  *
  * Items tagged `nodrop` can't be dropped. Otherwise, if the item isn't on cooldown, the
  * interaction type and item are copied into `local` variables (thread-scoped, so the

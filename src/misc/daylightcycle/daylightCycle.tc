@@ -8,9 +8,9 @@
  *   6000   the wandering trader spawns (spawnTrader)
  *   8000, 10000   it relocates (moveTrader)
  *   12500  it despawns
- *   13000  dusk: hostile mob top-up
+ *   13000, 17500, 22000   hostile mob top-ups, from dusk through the night
  * Because these are exact matches, a TIME off the 20-step grid (e.g. from @time) skips all
- * of them (GitHub issue #37).
+ * of them (GitHub issue #37). GitHub issue #93 suggests one TIME -> handler table instead.
  *
  * While terrainGen() runs (`Generating == 1`) the loop pauses, holding an empty boss bar in
  * slot 4. Each second it also starts persec() for every player (the status-bar HUD),

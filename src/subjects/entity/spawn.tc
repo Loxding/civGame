@@ -1,6 +1,6 @@
 /**
  * Armour pools for the hostile table's `lootTable` field: each key is an armour slot and each
- * value the pieces spawnMobs() picks from, with a 1-in-10 roll per slot. Built into the global
+ * value the pieces spawnMobs() picks from, with a 1-in-16 roll per slot. Built into the global
  * `hostileArmor` on the first hostile top-up after a plot start and never rebuilt, so an edit
  * here only applies after a restart (GitHub issue #88).
  */
@@ -33,9 +33,9 @@ function canSpawnOnTable() {
 }
 
 /**
- * Hostile top-up, started from dayNightCycle() at dusk (TIME 13000) and from `@hostilemobs`
- * (and, by mistake, from `@help`: GitHub issue #87). Builds the global `hostileMobList` on
- * first use and hands it to spawnMobs() with the `HostileMob` tag. Each entry is keyed by mob
+ * Hostile top-up, started from dayNightCycle() three times a night (TIME 13000, 17500 and
+ * 22000) and from `@hostilemobs`. Builds the global `hostileMobList` on first use and hands
+ * it to spawnMobs() with the `HostileMob` tag. Each entry is keyed by mob
  * name (`<name>_spawn_egg` has to exist) and holds its `chance` weight (they add up to 1)
  * plus optional equipment: fixed `head`/`chest`/`legs`/`feet`/`mainhand`/`offhand` items and a
  * `lootTable` of random armour. The three mobs that burn in daylight wear the
@@ -69,8 +69,8 @@ process hostileSpawn(Corner1: loc, Corner2: loc) {
 }
 
 /**
- * Passive top-up, started from dayNightCycle() at dawn (TIME 1000) and from `@passivemobs`
- * (and from `@help`, GitHub issue #87). Same table shape as hostileSpawn(), tagged
+ * Passive top-up, started from dayNightCycle() at dawn (TIME 1000) and from `@passivemobs`.
+ * Same table shape as hostileSpawn(), tagged
  * `PassiveMob`: sheep, cow, chicken, pig, horse and rabbit, with no equipment.
  */
 process passiveSpawn(Corner1: loc, Corner2: loc) {
@@ -103,13 +103,13 @@ process passiveSpawn(Corner1: loc, Corner2: loc) {
  *
  * The mob is a weighted pick: `chances` holds the running total of the `chance` weights, and
  * a roll from 0 to 1 in steps of 0.01 takes the first mob whose running total it doesn't
- * exceed. The mob gets `tag` = 0, its fixed equipment, and a 1-in-10 roll per `lootTable`
+ * exceed. The mob gets `tag` = 0, its fixed equipment, and a 1-in-16 roll per `lootTable`
  * slot. GitHub issue #88 has a roll that doesn't rely on the weights adding up to exactly 1.
  *
  * BUG: a rejected spot is skipped, not retried, so each top-up falls short, by a lot now that
  * plant-covered columns are rejected too (canSpawnOnTable()). See GitHub issue #60. The count
- * is taken once up front, so overlapping runs each spawn the whole shortfall (GitHub issue
- * #87).
+ * is taken once up front, so two runs that overlap (a manual `@hostilemobs` during a
+ * scheduled top-up) each spawn the whole shortfall (closed GitHub issue #87).
  */
 process spawnMobs(Corner1: loc, Corner2: loc, mobDict: dict, tag: str) {
 

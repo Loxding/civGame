@@ -7,9 +7,9 @@
  * (DF's Has Item; whether that checks the stack amount is unverified), it removes them,
  * gives the item and confirms with a hover showing its name and lore.
  *
- * BUG: these costs are a second copy of the shop table's `cost` and have already drifted
- * (no acacia boat here), and a key missing from `indexedItems` "succeeds" with nothing
- * given or taken. See GitHub issue #81.
+ * BUG: these costs are a hand-kept second copy of the shop table's `cost` (they match again
+ * since d0f9009), and a key missing from `indexedItems` "succeeds" with nothing given or
+ * taken. See GitHub issue #81.
  */
 function index(tag: str) {
   if !(player.hasRoomForItem()) {notice(s"You don't have enough inventory space to trade.", 3); return;}
