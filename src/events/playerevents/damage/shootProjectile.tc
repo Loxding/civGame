@@ -1,2 +1,3 @@
+/** Empty placeholder for DiamondFire's Player Shoot Projectile event, added in 0191f15 for a feature that isn't built yet. Nothing is wired to it, and shots aren't cancelled. */
 playerevent shootProjectile {
 }

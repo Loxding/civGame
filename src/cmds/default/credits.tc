@@ -14,8 +14,10 @@
  * rebuilt on the next call. Both globals are unsaved, so each plot restart looks the names
  * up again.
  *
- * The first five badges are the rank icons getRank() uses, copied by hand; the last two are
- * credit-only. GitHub issue #90 suggests one shared rank table.
+ * Badges are picked by position (`%index(badges,N)`). The first six are the rank icons
+ * getRank() uses, copied by hand, including the sponsor one no contributor has yet (GitHub
+ * issue #94); the last two are credit-only. Inserting a badge renumbers the ones after it.
+ * GitHub issue #90 suggests one shared rank table with named entries.
  *
  * BUG (latent): the cached path adds at most one extra row, so past 18 contributors the
  * rest don't appear when the menu is reopened. The build loop can also write into, and then

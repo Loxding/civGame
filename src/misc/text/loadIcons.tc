@@ -222,6 +222,7 @@ function loadRankIcons() {
   );
 }
 
+/** A single `twitter-verified` glyph from the `twitter-verified.png` head. Loaded but not referenced anywhere in src/ yet. */
 function loadFunnyIcons() {
   foxheadmaker_extraction(litem("icons", "twitter-verified.png"), "twitter-verified");
 }

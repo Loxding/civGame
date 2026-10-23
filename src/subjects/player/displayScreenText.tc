@@ -7,8 +7,8 @@
  *
  * BUG: the hide/show lines pass `%uuid`, the player's own UUID, to setEntityHidden, so the
  * viewing player is hidden from everyone (and never un-hidden) while the screen itself
- * stays visible to all. The pitch loop may also be reading the display's pitch rather than
- * the player's, since an entity selection is active (unverified). See GitHub issue #72.
+ * stays visible to all. See GitHub issue #72. (The pitch loop does read the player: a bare
+ * `player.<gameValue>` compiles with no target, so the selected display doesn't redirect it.)
  */
 process screenUI(ID: str, uuid: str = player.uuid, content?: txt, scale: num = 0.04, X: num = 0, Y: num = -0.21, Z: num = -0.25, anchorAboveEye: num = 0.18) {
 

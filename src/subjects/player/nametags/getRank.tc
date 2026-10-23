@@ -1,10 +1,16 @@
 /**
  * Sets this player's per-player rank appearance globals (`%uuid_COLOR_1/2`,
- * `%uuid_ICON_BEFORE/AFTER`) by checking DF plot permissions from lowest to highest and
- * letting later, higher checks overwrite earlier ones — so a player who matches multiple
- * tiers ends up with the highest one's look. These four globals are the single source of
- * truth for nametag color/icon, chat formatting, and tab-list rendering (CLAUDE.md:
- * "rank appearance is changed in getRank() only"). Called once from onJoin().
+ * `%uuid_ICON_BEFORE/AFTER`) by checking the tiers from lowest to highest (VIP, sponsor,
+ * then the DF plot permissions Whitelisted, Builder, Developer, Owner) and letting later,
+ * higher checks overwrite earlier ones — so a player who matches multiple tiers ends up
+ * with the highest one's look. These four globals drive nametag color/icon, chat
+ * formatting, and tab-list rendering. Called once from onJoin(). @credits copies the icons
+ * into its own badge list by hand (GitHub issue #90).
+ *
+ * The sponsor tier applies to UUIDs in the global `sponsors`, which is created here as an
+ * empty list and filled nowhere, so no one gets it yet. Because of the `var.exists` guard, a
+ * UUID added to that literal would only apply after a plot restart. GitHub issue #94 has
+ * two ways to fill it.
  *
  * `%uuid_COLOR_2` and `%uuid_ICON_AFTER` are intentionally left unset by every rank tier
  * below (both stay at their defaults — "white" and "" — for everyone right now). They're
