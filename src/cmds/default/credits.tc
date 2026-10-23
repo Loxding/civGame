@@ -13,9 +13,20 @@
  * issue #90 suggests one shared table.
  */
 function credits() {
-  if (var.exists(global creditsMenu) && global creditsMenu.contains(litem("menuItems", "blank_slot_hidden"))) {
-    player.showInventoryMenu(global creditsMenu);
-    player.setInventoryMenuName(s"<shadow:dark_gray:1>Credits");
+  if (var.exists(global creditsMenu) && global creditsMenu[1].hasTag("creditsgenerated", 1)) {
+
+    player.showInventoryMenu();
+    player.removeInventoryMenuRow(2);
+    player.setInventoryMenuName(s"<shadow:dark_gray:1>Credits", align="Centered");
+
+    line length: num = creditsMenu.len();
+    line count: num;
+    line lineCount: num = 1;
+    for (line c of creditsMenu) {
+      count++;
+      player.setInventoryMenuItem(count, c);
+      if (length > n"%math(9*%var(lineCount))") {player.addInventoryMenuRow(); length -= 9; lineCount++;}
+    }
     return;
   } else {
     var.purgeMatching("creditsMenu");
@@ -27,11 +38,14 @@ function credits() {
       "<red>♬</red>",
       "<green>♪</green>",
       "<aqua>♩</aqua>",
-      "<gold>⭐</gold>"
+      "<gold>⭐</gold>",
+
+      "<#00AAAA>✎</#00AAAA>", // Quality Feedback
+      "<#5555FF>✉</#5555FF>" // Bug report
     ];
 
     declare global contributors: dict = {
-      "047047de-98a7-42c7-a537-1c60a54c0046": {colors: "gradient:light_purple:white:aqua", badges: "%index(badges,1) %index(badges,5)", role: s"%var(ranks-owner)"}, // LoadingYT
+      "047047de-98a7-42c7-a537-1c60a54c0046": {colors: "gradient:light_purple:white:aqua", badges: "%index(badges,1) %index(badges,5) %index(badges,6) %index(badges,7)", role: s"%var(ranks-owner)"}, // LoadingYT
       "201ddb38-e919-4ea1-8b03-29ffeeb68e88": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // Yellowsam
       "e5482333-d658-4198-b864-d155c9ed58e1": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // MythicalG0d
       "e6351f72-b6c2-4be3-b1b0-aec812076960": {colors: "white", badges: "%index(badges,4)", role: s"%var(ranks-tester)"}, // MrSpiccce
@@ -41,19 +55,45 @@ function credits() {
 
   line a = litem("menuItems", "blank_slot");
   line b: list[item] = [a, a, a, a, a, a, a, a, a];
-  line c: list[item] = [b, b, b].flatten();
-  player.showInventoryMenu(c);
+  // line c: list[item] = [b, b, b].flatten();
+  player.showInventoryMenu(b);
+  player.removeInventoryMenuRow(2);
   player.setInventoryMenuName(s"Loading Profiles...");
 
   line values = contributors.getValues();
   line count: num;
+  line lineCount: num = 1;
   for (line k, line v of contributors) {
     count++;
+
+    if (count > n"%math(9*%var(lineCount))") {player.addInventoryMenuRow(b); lineCount++;}
+
     line head = item("player_head").setHeadTexture(k);
     line response: dict = var.getWebResponse("https://api.minecraftservices.com/minecraft/profile/lookup/%var(k)", method="Get");
     line profile: dict = response["json"] as dict;
 
     line currentData = values[count];
+
+    if (profile.hasKey("errorMessage")) {
+      notice(s"<hover:show_text:%entry(profile,errorMessage)>Something went wrong.", 1);
+      print("%entry(profile,errorMessage)");
+      player.closeInventory();
+      return;
+    }
+
+    line tried: num = 0;
+    while ("%entry(profile,name)" == "0" && tried <= 4) {
+
+      player.setInventoryMenuItem(count, item("yellow_stained_glass_pane").setName(s"<yellow>Failed </yellow>" + n"%math(1+%var(tried))" + s"<yellow> Times, Retrying</yellow>"));
+
+      wait(1, unit="Seconds");
+      tried++;
+
+      line response: dict = var.getWebResponse("https://api.minecraftservices.com/minecraft/profile/lookup/%var(k)", method="Get");
+      line profile: dict = response["json"] as dict;
+
+      line currentData = values[count];
+    }
 
     if ("%entry(profile,name)" == "0") {
       notice(s"<hover:show_text:Failed to Load Player Names>Something went wrong.", 1);
@@ -71,7 +111,7 @@ function credits() {
     wait(1);
   }
 
-  player.setInventoryMenuItem(player.inventoryMenuItems.len(), litem("menuItems", "blank_slot_hidden"));
+  player.setInventoryMenuItem(1, player.inventoryMenuItems[1].setTag("creditsgenerated", 1));
   player.setInventoryMenuName(s"<shadow:dark_gray:1>Credits");
   declare global creditsMenu = player.inventoryMenuItems;
 }
