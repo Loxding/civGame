@@ -62,7 +62,7 @@ function joinLeaveMessage(isJoin?: num) {
 function playerSettings() {
   //player.setReducedDebugInfoEnabled();
   player.enableBlockModification();
-  player.setCurrentHealth(16);
-  player.setMaxHealth(16);
+  player.setCurrentHealth(12);
   player.setDeathDropsEnabled();
+  setSkillAttributes();
 }
