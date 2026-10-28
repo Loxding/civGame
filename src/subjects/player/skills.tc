@@ -4,9 +4,10 @@
  * place-and-break earns next to nothing). XP lands in the per-player `"%uuid_skills"` dict
  * declared in onJoin(); XPCheck() (vars/onLoad.tc) turns it into levels.
  *
- * Balance: XPCheck() charges `1 + level` XP per level, so a skill takes 55 XP to reach level
- * 10. Break rewards are sized so that level 1 (1 XP) is a few units of the skill's main
- * activity: about 50 stone, 10 logs, 10 crops, 5 fruit blocks, 4 fish or 2 hostile mobs.
+ * Balance: XPCheck() charges `(1 + level) * 0.5` XP per level (the 0.5 is the skills dict's
+ * `level` entry), so a skill takes 27.5 XP to reach level 10. The break rewards were sized when
+ * level 1 cost 1 XP, as a few units of the skill's main activity (about 50 stone, 10 logs, 10
+ * crops, 5 fruit blocks, 4 fish or 2 hostile mobs); with the 0.5 multiplier it takes half that.
  * Placing a block subtracts 80% of its break reward, because some players build with these
  * blocks, so a place-and-break loop still nets 20% of one reward per cycle. Ores are the
  * exception: placing one subtracts the whole reward. Change a break reward and its place

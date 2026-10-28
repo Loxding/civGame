@@ -3,6 +3,9 @@
  * 2 mining, 3 forging, 4 fishing, 5 combat; the level is clamped to 0-10 (XPCheck()'s cap).
  * The skill's stored XP is left alone, and `"%uuid-level-progress"` (the sum of the five
  * levels) is recomputed the same way XPCheck() does.
+ *
+ * BUG: it doesn't call setSkillAttributes(), so the new level's stat bonus (max health, mining
+ * efficiency, …) only applies at the player's next level-up or join. See GitHub issue #95.
  */
 function level(args: list[str]) {
   if (args.len() < 3) {
@@ -22,5 +25,6 @@ function level(args: list[str]) {
   line skillName: str = skillNames[skillIndex];
   global "%uuid_skills"[skillName] = newLevel;
   global "%uuid-level-progress" = num.add(n"%entry(%uuid_skills,farming)", n"%entry(%uuid_skills,mining)", n"%entry(%uuid_skills,forging)", n"%entry(%uuid_skills,fishing)", n"%entry(%uuid_skills,combat)");
+  setSkillAttributes();
   notice(s"Set %var(skillName) to level %var(newLevel)", 5);
 }

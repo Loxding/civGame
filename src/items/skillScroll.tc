@@ -10,7 +10,10 @@
  * uses `<key:…>` (the keybind tag) with a translation key. That most likely displays because
  * the client translates a keybind name it doesn't know (unverified); `<lang:…>` is the
  * translation tag proper.
- * GitHub issue #80 suggests one shared list of skill names; #77 has a progress readout.
+ * The per-skill guide pages are still partly placeholder text ("[Add list of …]"), and none of
+ * them mentions the stat each skill raises (setSkillAttributes()); GitHub issue #96 has
+ * wording drawn from skills.tc's rewards. #80 suggests one shared list of skill names; #77 has
+ * a progress readout.
  * (The `ITEm` capitalisation differs from the other `ITEM<name>()` handlers; the call in
  * ITEM_TRIGGER() matches it.)
  */

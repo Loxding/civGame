@@ -122,13 +122,12 @@ process onJoin(override?: num) {
   declare global "%uuid-mini": str = fontChanger("%default");
   /** Total skill level (the sum of the five levels), which the shop's level locks compare against. Declared with no value, so it isn't reset here: XPCheck() recomputes it after a level-up and `@level` after a change, and until then a new player's is unset (GitHub issue #68). */
   declare global "%uuid-level-progress": num;
-  /** Multiplier on XPCheck()'s level-up threshold. Always 1: nothing else writes it yet (GitHub issue #80). */
 
   /** PvP damage this player has dealt / received that hasn't yet been "traded" for combat XP (see combatSkills()). */
   declare global "%uuid-combat-DEALT": num;
   declare global "%uuid-combat-RECIEVED": num;
 
-  /** Skill levels (`farming`, `mining`, …) and the XP toward each one's next level (`<skill>_XP`). Written by subjects/player/skills.tc, levelled by XPCheck(). Reset on every join (GitHub issue #68). */
+  /** Skill levels (`farming`, `mining`, …), the XP toward each one's next level (`<skill>_XP`), `evolveCount` (meant to add 10 levels' worth of bonus per evolve in setSkillAttributes(); nothing raises it yet) and `level`, the multiplier on XPCheck()'s level-up cost. Written by subjects/player/skills.tc, levelled by XPCheck(). Reset on every join (GitHub issue #68). */
   declare global "%uuid_skills": dict[num] = {
     farming: 0,
     mining: 0,
@@ -225,14 +224,15 @@ process maxPlayers(override?: num) {
 
 /**
  * Per-player level-up loop, started by onJoin(); runs while the player is on the plot. Every
- * 10 seconds, for each skill below level 10 whose XP has reached `(1 + level) * %uuid-level`,
- * it subtracts `1 + level` and raises the level by one (so at most one level per skill per
- * check). If anything levelled, it recomputes `%uuid-level-progress`, the total the shop
- * unlocks against. Silent: nothing tells the player (GitHub issue #77).
+ * 10 seconds it walks the five skills in `skillNames`, a tick apart, and for each one below
+ * level 10 whose XP has reached `(1 + level) * <the skills dict's "level" entry>` (0.5 from
+ * onJoin(), so 27.5 XP takes a skill from 0 to 10) it subtracts that same amount and raises
+ * the level by one, so at most one level per skill per check. If anything levelled, it
+ * recomputes `%uuid-level-progress`, the total the shop unlocks against, and re-applies the
+ * stat bonuses with setSkillAttributes(). Silent: nothing tells the player (GitHub issue #77).
  *
- * BUG (latent): the threshold is multiplied by `%uuid-level` but the subtraction isn't. It's
- * harmless while `%uuid-level` is always 1. GitHub issue #80 suggests one loop over the skill
- * names in place of the five copied lines, which fixes both at once.
+ * `skillNames` is a second copy of `@level`'s list, and the total-level sum is written out
+ * again in `@level`; GitHub issue #80 suggests one shared list and helper.
  */
 process XPCheck() {
   line m: num;
@@ -263,17 +263,31 @@ process XPCheck() {
   }
 }
 
+/**
+ * Turns this player's skill levels into stats: farming raises maximum health (base 12),
+ * mining mining efficiency (base 0), forging safe fall distance (base 2), fishing luck
+ * (base 0) and combat attack damage (base 0.1), each by 0.02 per level. It also sets block
+ * break speed to 0.5 and submerged mining speed to 0.1 for everyone. Called on join from
+ * playerSettings() (playerevents/plot/join.tc) and by XPCheck() after a level-up. The skills
+ * are read through `%uuid` (the default player) while the `player.*` actions follow any active
+ * selection, so a caller must not leave a different player selected.
+ *
+ * BUG: `evolveCount` in each `%math(10 * evolveCount)` is a bare word, not the skills-dict
+ * entry, which would be `%entry(%uuid_skills,evolveCount)`. What DiamondFire makes of it is
+ * unconfirmed. `@level` also doesn't call this, so a level it sets has no effect on the
+ * stats until the next level-up. See GitHub issue #95.
+ */
 function setSkillAttributes() {
   // Farming
-  player.setHealthAttribute(n"%math(%math(%math(%math(10 * evolveCount) + %entry(%uuid_skills,farming)) * 0.02) + 12)", attr="Maximum health");
+  player.setHealthAttribute(n"%math(%math(%math(%math(10 * %entry(%uuid_skills,evolveCount)) + %entry(%uuid_skills,farming)) * 0.02) + 12)", attr="Maximum health");
   // Mining
-  player.setMiningAttribute(n"%math(%math(%math(10 * evolveCount) + %entry(%uuid_skills,mining)) * 0.02)", attr="Mining efficiency");
+  player.setMiningAttribute(n"%math(%math(%math(10 * %entry(%uuid_skills,evolveCount)) + %entry(%uuid_skills,mining)) * 0.02)", attr="Mining efficiency");
   // Forging
-  player.setFallingAttribute(n"%math(%math(%math(%math(10 * evolveCount) + %entry(%uuid_skills,forging)) * 0.02) + 2)", attr="Safe fall distance");
+  player.setFallingAttribute(n"%math(%math(%math(%math(10 * %entry(%uuid_skills,evolveCount)) + %entry(%uuid_skills,forging)) * 0.02) + 2)", attr="Safe fall distance");
   // Fishing
-  player.setMiscellaneousAttribute(n"%math(%math(%math(10 * evolveCount) + %entry(%uuid_skills,fishing)) * 0.02)", attr="Luck");
+  player.setMiscellaneousAttribute(n"%math(%math(%math(10 * %entry(%uuid_skills,evolveCount)) + %entry(%uuid_skills,fishing)) * 0.02)", attr="Luck");
   // Combat
-  player.setCombatAttribute(n"%math(%math(%math(%math(10 * evolveCount) + %entry(%uuid_skills,combat)) * 0.02) + 0.1)", attr="Attack damage");
+  player.setCombatAttribute(n"%math(%math(%math(%math(10 * %entry(%uuid_skills,evolveCount)) + %entry(%uuid_skills,combat)) * 0.02) + 0.1)", attr="Attack damage");
 
   player.setMiningAttribute(0.5, attr="Block break speed");
   player.setMiningAttribute(0.1, attr="Submerged mining speed");

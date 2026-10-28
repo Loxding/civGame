@@ -58,7 +58,7 @@ function joinLeaveMessage(isJoin?: num) {
   }
 }
 
-/** Baseline per-join player setup: allow block edits, set health/hunger to the project's 8-heart cap, and enable death drops. */
+/** Baseline per-join player setup: allow block edits, set current health to 12 (6 hearts), enable death drops, and apply the skill stat bonuses with setSkillAttributes() (vars/onLoad.tc), which is also what sets max health: 12 plus the farming bonus. */
 function playerSettings() {
   //player.setReducedDebugInfoEnabled();
   player.enableBlockModification();
