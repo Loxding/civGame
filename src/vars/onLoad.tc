@@ -266,16 +266,17 @@ process XPCheck() {
 /**
  * Turns this player's skill levels into stats: farming raises maximum health (base 12),
  * mining mining efficiency (base 0), forging safe fall distance (base 2), fishing luck
- * (base 0) and combat attack damage (base 0.1), each by 0.02 per level. It also sets block
- * break speed to 0.5 and submerged mining speed to 0.1 for everyone. Called on join from
- * playerSettings() (playerevents/plot/join.tc) and by XPCheck() after a level-up. The skills
+ * (base 0) and combat attack damage (base 0.1), each by 0.02 per level, plus 10 levels' worth
+ * per `evolveCount` in the skills dict (always 0 so far). It also sets block break speed to
+ * 0.5 and submerged mining speed to 0.1 for everyone. Called on join from playerSettings()
+ * (playerevents/plot/join.tc), by XPCheck() after a level-up, and by `@level`. The skills
  * are read through `%uuid` (the default player) while the `player.*` actions follow any active
- * selection, so a caller must not leave a different player selected.
+ * selection, so a caller must not leave a different player selected. The 0.02 and the 10 are
+ * written into all five lines; GitHub issue #98 suggests one helper and named constants.
  *
- * BUG: `evolveCount` in each `%math(10 * evolveCount)` is a bare word, not the skills-dict
- * entry, which would be `%entry(%uuid_skills,evolveCount)`. What DiamondFire makes of it is
- * unconfirmed. `@level` also doesn't call this, so a level it sets has no effect on the
- * stats until the next level-up. See GitHub issue #95.
+ * BUG (unconfirmed): `playerevent respawn` doesn't call this, so if DiamondFire resets
+ * attributes on death a respawned player has vanilla stats until their next level-up or join.
+ * See GitHub issue #97.
  */
 function setSkillAttributes() {
   // Farming

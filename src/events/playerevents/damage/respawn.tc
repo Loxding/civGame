@@ -7,6 +7,10 @@
  * BUG: once `genCount` is 1 the gate never waits, so a respawn during a growth step can
  * land in the not-yet-generated ring, and one during an @regenmap wipe lands on a
  * half-built island. See GitHub issue #65.
+ *
+ * BUG (unconfirmed): it never calls setSkillAttributes() (vars/onLoad.tc), so if attributes
+ * reset on death the player respawns with vanilla max health and attack damage instead of the
+ * project's 12 HP / 0.1 bases plus their skill bonuses. See GitHub issue #97.
  */
 playerevent respawn {
   while (global Generating == 1 && genCount < 1) {

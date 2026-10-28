@@ -2,10 +2,8 @@
  * `@level <skill> <level>` — sets your level in one skill. Skills are numbered 1 farming,
  * 2 mining, 3 forging, 4 fishing, 5 combat; the level is clamped to 0-10 (XPCheck()'s cap).
  * The skill's stored XP is left alone, and `"%uuid-level-progress"` (the sum of the five
- * levels) is recomputed the same way XPCheck() does.
- *
- * BUG: it doesn't call setSkillAttributes(), so the new level's stat bonus (max health, mining
- * efficiency, …) only applies at the player's next level-up or join. See GitHub issue #95.
+ * levels) is recomputed the same way XPCheck() does. It then re-applies the stat bonuses with
+ * setSkillAttributes(), so the new level's bonus takes effect straight away.
  */
 function level(args: list[str]) {
   if (args.len() < 3) {
